@@ -1,0 +1,662 @@
+{
+  "schema": 1,
+  "generated_from": {
+    "blackarch_pkgbuilds_commit": "f29fceb1ed9259e4f7b41664e4525c763da18503",
+    "commit_date": "2026-12-18"
+  },
+  "policy": "Offensive-capable tools are for own labs and authorized assessments only. membership: primary-source = BlackArch PKGBUILD read; indirect = dependency of blackarch-officials; unverified = not checked offline.",
+  "tools": [
+    {
+      "package": "nmap",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "network-discovery",
+      "docs": "https://archlinux.org/packages/?name=nmap",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true,
+      "dual_use": true,
+      "note": "Arch page (stored copy 2026-12-02) lists license LicenseRef-Nmap-Public-Source-License-Version-0.95, which is not OSI approved: review before redistributing the ISO."
+    },
+    {
+      "package": "wireshark-cli",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "traffic-analysis",
+      "docs": "https://archlinux.org/packages/?name=wireshark-cli",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true
+    },
+    {
+      "package": "tcpdump",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "traffic-analysis",
+      "docs": "https://archlinux.org/packages/?name=tcpdump",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true
+    },
+    {
+      "package": "sqlmap",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "web-assessment",
+      "docs": "https://archlinux.org/packages/?name=sqlmap",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true,
+      "dual_use": true
+    },
+    {
+      "package": "ffuf",
+      "tier": "security-core",
+      "origin": "blackarch",
+      "category": "web-assessment",
+      "docs": "https://github.com/ffuf/ffuf",
+      "evidence": "BlackArch/blackarch packages/ffuf/PKGBUILD at commit f29fceb (2026-12-18): pkgver v2.3.0.r7.g8d65e03, license MIT",
+      "membership": "primary-source",
+      "in_default_iso": true,
+      "dual_use": true,
+      "note": "BlackArch builds a git snapshot; Arch may carry its own release. With the planned repository order (core, extra, multilib, blackarch) the Arch package wins if it exists."
+    },
+    {
+      "package": "gobuster",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "web-assessment",
+      "docs": "https://archlinux.org/packages/?name=gobuster",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true,
+      "dual_use": true
+    },
+    {
+      "package": "john",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "password-audit",
+      "docs": "https://archlinux.org/packages/?name=john",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true,
+      "dual_use": true
+    },
+    {
+      "package": "radare2",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "reverse-engineering",
+      "docs": "https://archlinux.org/packages/?name=radare2",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true
+    },
+    {
+      "package": "sleuthkit",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "forensics",
+      "docs": "https://archlinux.org/packages/?name=sleuthkit",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true
+    },
+    {
+      "package": "yara",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "malware-analysis",
+      "docs": "https://archlinux.org/packages/?name=yara",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true
+    },
+    {
+      "package": "clamav",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "malware-analysis",
+      "docs": "https://archlinux.org/packages/?name=clamav",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "note": "Signature database is not shipped; freshclam downloads it on demand."
+    },
+    {
+      "package": "lynis",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "defensive-audit",
+      "docs": "https://archlinux.org/packages/?name=lynis",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true
+    },
+    {
+      "package": "binwalk",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "firmware-analysis",
+      "docs": "https://archlinux.org/packages/?name=binwalk",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true
+    },
+    {
+      "package": "hydra",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "password-audit",
+      "docs": "https://archlinux.org/packages/?name=hydra",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true,
+      "dual_use": true
+    },
+    {
+      "package": "aircrack-ng",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "wireless-assessment",
+      "docs": "https://archlinux.org/packages/?name=aircrack-ng",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true,
+      "dual_use": true
+    },
+    {
+      "package": "masscan",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "network-discovery",
+      "docs": "https://archlinux.org/packages/?name=masscan",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true,
+      "dual_use": true
+    },
+    {
+      "package": "socat",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "network-utility",
+      "docs": "https://archlinux.org/packages/?name=socat",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true,
+      "dual_use": true
+    },
+    {
+      "package": "nikto",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "web-assessment",
+      "docs": "https://archlinux.org/packages/?name=nikto",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true,
+      "dual_use": true
+    },
+    {
+      "package": "arp-scan",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "network-discovery",
+      "docs": "https://archlinux.org/packages/?name=arp-scan",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true,
+      "dual_use": true
+    },
+    {
+      "package": "openbsd-netcat",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "network-utility",
+      "docs": "https://archlinux.org/packages/?name=openbsd-netcat",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": true
+    },
+    {
+      "package": "mtr",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "network-diagnostics",
+      "docs": "https://archlinux.org/packages/?name=mtr",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true
+    },
+    {
+      "package": "traceroute",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "network-diagnostics",
+      "docs": "https://archlinux.org/packages/?name=traceroute",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true
+    },
+    {
+      "package": "whois",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "network-diagnostics",
+      "docs": "https://archlinux.org/packages/?name=whois",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "iperf3",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "network-diagnostics",
+      "docs": "https://archlinux.org/packages/?name=iperf3",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "wireshark-qt",
+      "tier": "security-heavy",
+      "origin": "arch",
+      "category": "traffic-analysis",
+      "docs": "https://archlinux.org/packages/?name=wireshark-qt",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": false
+    },
+    {
+      "package": "hashcat",
+      "tier": "security-heavy",
+      "origin": "arch",
+      "category": "password-audit",
+      "docs": "https://archlinux.org/packages/?name=hashcat",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": false,
+      "dual_use": true
+    },
+    {
+      "package": "ghidra",
+      "tier": "security-heavy",
+      "origin": "arch",
+      "category": "reverse-engineering",
+      "docs": "https://archlinux.org/packages/?name=ghidra",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": false
+    },
+    {
+      "package": "cutter",
+      "tier": "security-heavy",
+      "origin": "arch",
+      "category": "reverse-engineering",
+      "docs": "https://archlinux.org/packages/?name=cutter",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": false,
+      "note": "Not found in blackarch-officials nor as a BlackArch PKGBUILD; Arch availability must be verified at build time."
+    },
+    {
+      "package": "zaproxy",
+      "tier": "security-heavy",
+      "origin": "arch",
+      "category": "web-assessment",
+      "docs": "https://archlinux.org/packages/?name=zaproxy",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": false,
+      "dual_use": true
+    },
+    {
+      "package": "burpsuite",
+      "tier": "security-heavy",
+      "origin": "blackarch",
+      "category": "web-assessment",
+      "docs": "https://portswigger.net/burp/releases",
+      "evidence": "BlackArch/blackarch packages/burpsuite/PKGBUILD at commit f29fceb (2026-12-18): pkgver 2026.12.2, license custom",
+      "membership": "primary-source",
+      "in_default_iso": false,
+      "dual_use": true,
+      "note": "BlackArch PKGBUILD declares license 'custom' (proprietary Community Edition): review before redistributing; kept out of the default ISO."
+    },
+    {
+      "package": "autopsy",
+      "tier": "security-heavy",
+      "origin": "blackarch",
+      "category": "forensics",
+      "docs": "https://github.com/sleuthkit/autopsy",
+      "evidence": "BlackArch/blackarch packages/autopsy/PKGBUILD at commit f29fceb (2026-12-18): pkgver 4.23.1, license MIT, Apache-2.0",
+      "membership": "primary-source",
+      "in_default_iso": false
+    },
+    {
+      "package": "nuclei",
+      "tier": "security-heavy",
+      "origin": "blackarch",
+      "category": "web-assessment",
+      "docs": "https://github.com/projectdiscovery/nuclei",
+      "evidence": "BlackArch/blackarch packages/nuclei/PKGBUILD at commit f29fceb (2026-12-18): pkgver v3.11.1.r1268.g556c98f, license MIT",
+      "membership": "primary-source",
+      "in_default_iso": false,
+      "dual_use": true
+    },
+    {
+      "package": "zeek",
+      "tier": "security-heavy",
+      "origin": "blackarch",
+      "category": "network-monitoring",
+      "docs": "https://github.com/zeek/zeek",
+      "evidence": "BlackArch/blackarch packages/zeek/PKGBUILD at commit f29fceb (2026-12-18): pkgver v9.1.0.dev.r868.gcb5b30b, license BSD-3-Clause",
+      "membership": "primary-source",
+      "in_default_iso": false
+    },
+    {
+      "package": "suricata",
+      "tier": "security-heavy",
+      "origin": "blackarch",
+      "category": "network-monitoring",
+      "docs": "https://suricata.io/download/",
+      "evidence": "BlackArch/blackarch packages/suricata/PKGBUILD at commit f29fceb (2026-12-18): pkgver 6.0.20, license GPL2",
+      "membership": "primary-source",
+      "in_default_iso": false,
+      "note": "BlackArch carries an older release (6.0.20 at the recorded commit); with the planned repository order an Arch package wins if it exists."
+    },
+    {
+      "package": "gcc",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=gcc",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "make",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=make",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "cmake",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=cmake",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "ninja",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=ninja",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "binutils",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=binutils",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "pkgconf",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=pkgconf",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "autoconf",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=autoconf",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "automake",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=automake",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "libtool",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=libtool",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "bison",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=bison",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "flex",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=flex",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "m4",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=m4",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "patch",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=patch",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "fakeroot",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=fakeroot",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "gdb",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=gdb",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true
+    },
+    {
+      "package": "valgrind",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=valgrind",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true
+    },
+    {
+      "package": "strace",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=strace",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true
+    },
+    {
+      "package": "ltrace",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=ltrace",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true
+    },
+    {
+      "package": "python-pip",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=python-pip",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "nodejs",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=nodejs",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "npm",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=npm",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "sqlite",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=sqlite",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true
+    },
+    {
+      "package": "clang",
+      "tier": "development-extended",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=clang",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": false
+    },
+    {
+      "package": "llvm",
+      "tier": "development-extended",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=llvm",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": false
+    },
+    {
+      "package": "lldb",
+      "tier": "development-extended",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=lldb",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": false
+    },
+    {
+      "package": "rust",
+      "tier": "development-extended",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=rust",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": false
+    },
+    {
+      "package": "go",
+      "tier": "development-extended",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=go",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": false
+    },
+    {
+      "package": "jdk-openjdk",
+      "tier": "development-extended",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=jdk-openjdk",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": false
+    },
+    {
+      "package": "typescript",
+      "tier": "development-extended",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=typescript",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": false
+    }
+  ]
+}

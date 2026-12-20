@@ -1,0 +1,20 @@
+# Regular expressions (case-insensitive, matched against package names).
+# NIGHTMARE AI is PLANNED / NOT INSTALLED in v1: no models, no inference runtimes.
+^ollama
+llama[-._]?cpp
+^llamafile
+^gpt4all
+^koboldcpp
+whisper[-._]?cpp
+^ggml
+onnxruntime
+^python-(torch|pytorch|tensorflow|keras|transformers|jax|jaxlib|onnx|openvino|diffusers)
+^(torch|pytorch|tensorflow|libtorch)
+^vllm
+^openvino
+^cuda$
+^open-webui
+^lmstudio
+^stable-diffusion
+^comfyui
+^text-generation

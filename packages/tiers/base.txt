@@ -1,0 +1,94 @@
+# Tier "base": system, boot, recovery, network, identity and BlackArch plumbing.
+# Always part of every image. One package per line; '#' starts a comment.
+# Reference for the system part: upstream archiso releng profile v92 (configs/releng/packages.x86_64).
+
+# --- core system ---
+base
+linux
+linux-firmware
+linux-firmware-marvell   # not part of the linux-firmware meta since the 2025 split; upstream releng lists it
+sof-firmware
+amd-ucode
+intel-ucode
+kbd
+terminus-font
+archlinux-keyring
+
+# --- archiso / boot chain (PXE/NFS hooks intentionally NOT used: no netboot in v1) ---
+mkinitcpio
+mkinitcpio-archiso
+syslinux
+grub
+edk2-shell
+memtest86+
+memtest86+-efi
+efibootmgr
+mtools
+dosfstools
+squashfs-tools
+arch-install-scripts
+plymouth
+
+# --- shell, editors, basics ---
+bash
+zsh
+sudo
+nano
+vim
+less
+man-db
+man-pages
+tmux
+git
+curl
+wget
+rsync
+openssh                  # client + sshd binaries; sshd.service is NOT enabled (see docs/SECURITY-MODEL.md)
+python                   # Nightmare Owner Console (standard library only)
+
+# --- storage and recovery ---
+lvm2
+mdadm
+cryptsetup
+btrfs-progs
+xfsprogs
+e2fsprogs
+exfatprogs
+f2fs-tools
+ntfsprogs
+parted
+gptfdisk
+gpart
+ddrescue
+testdisk
+smartmontools
+nvme-cli
+hdparm
+sdparm
+lsscsi
+usbutils
+pciutils
+dmidecode
+
+# --- network ---
+networkmanager
+wpa_supplicant
+iw
+ethtool
+wireless-regdb
+usb_modeswitch
+nftables
+bind                     # dig / nslookup (same as upstream releng)
+
+# --- identity and authentication ---
+libpwquality
+google-authenticator-libpam
+pam-u2f
+libfido2
+
+# --- BlackArch integration (repository trust + mirror list) ---
+blackarch-keyring
+blackarch-mirrorlist
+
+# --- virtual machine guest ---
+qemu-guest-agent

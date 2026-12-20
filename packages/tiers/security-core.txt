@@ -1,0 +1,26 @@
+# Tier "security-core": light command-line tools that ship inside the ISO.
+# Heavy GUIs, Java tools and big databases live in security-heavy (on demand).
+nmap
+wireshark-cli            # provides tshark
+tcpdump
+sqlmap
+ffuf                     # resolved by repo order (Arch or BlackArch); exercises the [blackarch] repo at build time
+gobuster
+john
+radare2
+sleuthkit
+yara
+clamav                   # signature database is NOT shipped (downloaded by freshclam on demand)
+lynis
+binwalk
+hydra
+aircrack-ng
+masscan
+socat
+nikto
+arp-scan
+openbsd-netcat
+mtr
+traceroute
+whois
+iperf3

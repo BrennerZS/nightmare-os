@@ -1,0 +1,8 @@
+# Tier "development-extended": NOT in the ISO by default; install on demand (Store, phase 2).
+clang
+llvm
+lldb
+rust
+go
+jdk-openjdk
+typescript

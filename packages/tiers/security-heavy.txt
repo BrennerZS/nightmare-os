@@ -1,0 +1,12 @@
+# Tier "security-heavy": NOT in the ISO by default (project rule: heavy tools install on demand).
+# Select with NM_TIERS=security-core,security-heavy,... only after checking the size headroom.
+wireshark-qt
+hashcat
+ghidra
+cutter
+zaproxy
+burpsuite                # BlackArch; proprietary Community Edition, license 'custom': review before redistributing
+autopsy                  # BlackArch; Java
+nuclei                   # BlackArch (Go, large static binary)
+zeek                     # BlackArch; SOC tier candidate
+suricata                 # BlackArch carries an older release; Arch repo wins when it has the package

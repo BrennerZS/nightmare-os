@@ -1,0 +1,11 @@
+# Pinned PRIMARY-key fingerprints allowed to sign the blackarch-keyring package.
+# Source (primary): BlackArch/blackarch-site, file strap.sh, variable KEYRING_SIGNERS,
+#   commit 0d003267a2819917feaf87f281d4df015afc5fa6 (2026-12-13); strap.sh sha1 d338a4bb95d9e09f97508da68ac9e17d963b85f6
+#   matches checksums/strap in the same commit.
+# scripts/setup-blackarch-host.sh verifies the keyring signature against exactly this list and
+# scripts/check-blackarch-drift.sh warns when upstream strap.sh lists different signers.
+# If BlackArch rotates keys, update this file deliberately and record why in CHANGELOG.md.
+8F9A9793CB8591147C2EC70566E0CDBD1E01F333
+A0917C4147A37007CB54C1CFD295AA940EFDDF62
+4345771566D76038C7FEB43863EC0ADBEA87E4E3
+F9A6E68A711354D84A9B91637533BAFE69A25079

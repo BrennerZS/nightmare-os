@@ -1,0 +1,17 @@
+# Build outputs (never commit ISOs, work dirs or credentials)
+/build/
+/out/
+/work/
+*.iso
+*.iso.*
+*.credentials.txt
+*.sfs
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store
+# Local secrets
+*.key
+*.pem
+.env

@@ -1,0 +1,23 @@
+# Packages the profile depends on. check-packages fails if any is missing from tier "base".
+base
+linux
+linux-firmware
+mkinitcpio
+mkinitcpio-archiso    # archiso documents it as mandatory (issue #30)
+syslinux              # mkarchiso copies the BIOS boot files from the image
+grub
+plymouth
+python
+sudo
+openssh
+networkmanager
+nftables
+kbd
+terminus-font
+libpwquality
+google-authenticator-libpam
+pam-u2f
+libfido2
+archlinux-keyring
+blackarch-keyring
+blackarch-mirrorlist

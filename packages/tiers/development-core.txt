@@ -1,0 +1,23 @@
+# Tier "development-core": C/C++, Python, JavaScript, SQL, debugging. Part of the default ISO.
+gcc
+make
+cmake
+ninja
+binutils
+pkgconf
+autoconf
+automake
+libtool
+bison
+flex
+m4
+patch
+fakeroot
+gdb
+valgrind
+strace
+ltrace
+python-pip
+nodejs
+npm
+sqlite
