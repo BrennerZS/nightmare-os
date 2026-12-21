@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Applies the Nightmare OS PAM policy to the stock Arch PAM files.
+#
+# - removes 'nullok' from pam_unix (no empty passwords),
+# - enforces password quality (pam_pwquality) on password changes,
+# - adds optional second factors (TOTP and FIDO2) to console login and sudo,
+# - registers the session hook that activates the owner role after the first password change.
+#
+# Second factors are enforced for every user who has enrolled one and skipped for users who
+# have not (nullok / nouserok); the Owner Console refuses sensitive operations until the
+# operator has enrolled one, which is where "MFA required" is enforced.
+#
+# The script is idempotent and exits non-zero when an anchor line is missing, so a change in
+# the layout of the upstream PAM files fails the image build instead of silently weakening it.
+set -euo pipefail
+
+PAM_DIR=${NM_PAM_DIR:-/etc/pam.d}
+# The literal ${USER} is expanded by the PAM module, not by the shell.
+# shellcheck disable=SC2016
+GA_LINE='auth       required                    pam_google_authenticator.so secret=/etc/nightmare/mfa/${USER}.totp user=root nullok'
+U2F_LINE='auth       required                    pam_u2f.so          authfile=/etc/nightmare/u2f_mappings cue nouserok'
+PWQ_LINE='password   required                    pam_pwquality.so    retry=3'
+HOOK_LINE='session    optional                    pam_exec.so         quiet /usr/lib/nightmare/pam-session-hook'
+
+die() { printf 'pam-apply: ERROR: %s\n' "$*" >&2; exit 1; }
+
+file_of() {
+    local f="$PAM_DIR/$1"
+    [[ -f $f ]] || die "missing PAM file: $f"
+    printf '%s' "$f"
+}
+
+# insert_relative <before|after> <file> <anchor ERE> <line>
+insert_relative() {
+    local where=$1 file=$2 anchor=$3 line=$4 tmp
+    if grep -qF -- "$line" "$file"; then return 0; fi
+    grep -Eq -- "$anchor" "$file" || die "anchor not found in $file: $anchor"
+    tmp=$(mktemp)
+    ANCHOR=$anchor LINE=$line WHERE=$where awk '
+        BEGIN { done = 0 }
+        {
+            if (!done && $0 ~ ENVIRON["ANCHOR"]) {
+                if (ENVIRON["WHERE"] == "before") { print ENVIRON["LINE"]; print; }
+                else { print; print ENVIRON["LINE"]; }
+                done = 1
+            } else { print }
+        }' "$file" >"$tmp"
+    cat "$tmp" >"$file"
+    rm -f "$tmp"
+}
+
+strip_nullok() {
+    local file=$1
+    sed -i -E '/pam_unix\.so/ s/[[:space:]]+nullok([[:space:]]|$)/\1/g' "$file"
+    if grep -E 'pam_unix\.so' "$file" | grep -q 'nullok'; then die "nullok could not be removed from $file"; fi
+}
+
+main() {
+    local auth login f
+    auth=$(file_of system-auth)
+    login=$(file_of system-login)
+
+    strip_nullok "$auth"
+    grep -Eq '^password[[:space:]]+.*pam_unix\.so' "$auth" || die "no password pam_unix line in $auth"
+    insert_relative before "$auth" '^password[[:space:]]+.*pam_unix\.so' "$PWQ_LINE"
+
+    insert_relative after "$login" '^auth[[:space:]]+include[[:space:]]+system-auth' "$GA_LINE"
+    insert_relative after "$login" "pam_google_authenticator\\.so" "$U2F_LINE"
+    insert_relative after "$login" '^session[[:space:]]+include[[:space:]]+system-auth' "$HOOK_LINE"
+
+    for f in sudo sudo-i; do
+        if [[ -f $PAM_DIR/$f ]]; then
+            insert_relative after "$PAM_DIR/$f" '^auth[[:space:]]+include[[:space:]]+system-auth' "$GA_LINE"
+            insert_relative after "$PAM_DIR/$f" "pam_google_authenticator\\.so" "$U2F_LINE"
+        elif [[ $f == sudo ]]; then
+            die "missing PAM file: $PAM_DIR/sudo"
+        fi
+    done
+    printf 'pam-apply: PAM policy applied in %s\n' "$PAM_DIR" >&2
+}
+
+main "$@"

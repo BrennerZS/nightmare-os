@@ -1,0 +1,2 @@
+/usr/bin/nightmare 0:0:755
+/usr/bin/nightmare-owner 0:0:755

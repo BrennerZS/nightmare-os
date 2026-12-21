@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# Nightmare OS image finalizer. BUILD TIME ONLY.
+#
+# Runs once, inside the image root, as a pacman PostTransaction hook after every package of
+# packages.x86_64 has been installed (see /etc/pacman.d/hooks/99-nightmare-finalize.hook).
+# It changes files that packages own (pacman.conf, locale.gen, os-release, skel, PAM) and
+# that is why it is done here instead of shipping replacements in airootfs: pacman would
+# otherwise see them as conflicts or .pacnew files.
+#
+# Rules: fail loudly (a failed build is better than an insecure image), be idempotent, and
+# delete the build-time hook and this script when everything succeeded.
+set -euo pipefail
+
+STAGE=/usr/share/nightmare/image
+HOOK_DIR=/etc/pacman.d/hooks
+HOOK_MARKER='remove from airootfs!'
+BASHRC_LINE='[ -r /usr/share/nightmare/shell/nightmare.bashrc ] && . /usr/share/nightmare/shell/nightmare.bashrc'
+
+log() { printf 'nightmare-finalize: %s\n' "$*" >&2; }
+die() { log "ERROR: $*"; exit 1; }
+need() { [[ -e $1 ]] || die "required path is missing: $1"; }
+
+step_pacman_conf() {
+    need "$STAGE/pacman.conf"
+    install -Dm644 "$STAGE/pacman.conf" /etc/pacman.conf
+    grep -q '^\[blackarch\]' /etc/pacman.conf || die "pacman.conf lacks the [blackarch] repository"
+}
+
+step_locale() {
+    need /etc/locale.gen
+    sed -i -E 's/^#(en_US\.UTF-8 UTF-8)/\1/; s/^#(pt_BR\.UTF-8 UTF-8)/\1/' /etc/locale.gen
+    grep -q '^en_US\.UTF-8 UTF-8' /etc/locale.gen || die "en_US.UTF-8 not enabled in locale.gen"
+    grep -q '^pt_BR\.UTF-8 UTF-8' /etc/locale.gen || die "pt_BR.UTF-8 not enabled in locale.gen"
+    locale-gen >/dev/null
+}
+
+step_os_release() {
+    need "$STAGE/os-release"
+    install -Dm644 "$STAGE/os-release" /usr/lib/os-release
+    ln -sf ../usr/lib/os-release /etc/os-release
+    grep -q '^ID=nightmare$' /etc/os-release || die "os-release was not applied"
+}
+
+step_skel() {
+    need /etc/skel/.bashrc
+    if ! grep -qxF "$BASHRC_LINE" /etc/skel/.bashrc; then
+        printf '\n# Nightmare OS shell environment\n%s\n' "$BASHRC_LINE" >> /etc/skel/.bashrc
+    fi
+}
+
+step_pam() {
+    need /usr/lib/nightmare/pam-apply
+    /usr/lib/nightmare/pam-apply
+}
+
+step_accounts_layout() {
+    need /usr/lib/sysusers.d/nightmare.conf
+    systemd-sysusers /usr/lib/sysusers.d/nightmare.conf
+    for group in nm-owner nm-admin nm-operator nm-analyst nm-pending; do
+        getent group "$group" >/dev/null || die "group $group was not created"
+    done
+    [[ $(getent group nm-pending | cut -d: -f3) == 939 ]] || die "nm-pending must have GID 939 (passwd refers to it)"
+    systemd-tmpfiles --create /usr/lib/tmpfiles.d/nightmare.conf
+}
+
+step_plymouth() {
+    need "$STAGE/plymouthd.conf"
+    install -Dm644 "$STAGE/plymouthd.conf" /etc/plymouth/plymouthd.conf
+}
+
+step_services() {
+    systemctl enable NetworkManager.service nftables.service nightmare-banner.service systemd-timesyncd.service >/dev/null
+    systemctl set-default multi-user.target >/dev/null
+    local unit
+    for unit in NetworkManager.service nftables.service nightmare-banner.service systemd-timesyncd.service; do
+        [[ $(systemctl is-enabled "$unit") == enabled ]] || die "$unit is not enabled"
+    done
+    # Remote login stays off until an owner decides otherwise.
+    if find /etc/systemd/system -path '*wants*' -name 'ssh*' 2>/dev/null | grep -q .; then
+        die "an ssh unit is enabled; sshd must stay disabled in the image"
+    fi
+}
+
+step_checks() {
+    if grep -rEq -- '--autologin|[[:space:]]-a[[:space:]]' /etc/systemd/system/getty@.service.d 2>/dev/null; then
+        die "automatic login is configured"
+    fi
+    [[ $(passwd -S root | cut -d' ' -f2) == L ]] || die "root account is not locked"
+}
+
+step_initramfs() {
+    # The first mkinitcpio run happens before this hook; run it again so the final plymouth
+    # configuration and drop-ins are the ones embedded in the initramfs.
+    mkinitcpio -P
+    compgen -G '/boot/initramfs-*.img' >/dev/null || die "no initramfs was produced"
+}
+
+step_cleanup() {
+    local hook
+    for hook in "$HOOK_DIR"/*.hook; do
+        [[ -f $hook ]] || continue
+        if grep -qF -- "$HOOK_MARKER" "$hook"; then rm -f -- "$hook"; fi
+    done
+    rm -f -- "$STAGE/pacman.conf" "$STAGE/plymouthd.conf"
+    rm -f -- "${BASH_SOURCE[0]}"
+}
+
+main() {
+    log "start"
+    step_pacman_conf
+    step_locale
+    step_os_release
+    step_skel
+    step_accounts_layout
+    step_pam
+    step_plymouth
+    step_services
+    step_checks
+    step_initramfs
+    step_cleanup
+    log "done"
+}
+
+main "$@"

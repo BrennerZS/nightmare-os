@@ -1,0 +1,10 @@
+NAME="Nightmare OS"
+PRETTY_NAME="Nightmare OS @NM_VERSION@ (@NM_EDITION_LABEL@)"
+ID=nightmare
+ID_LIKE=arch
+BUILD_ID=@NM_ISO_VERSION@
+VERSION_ID=@NM_VERSION@
+ANSI_COLOR="38;2;227;38;54"
+HOME_URL="https://github.com/nightmare-os/nightmare-os"
+DOCUMENTATION_URL="https://github.com/nightmare-os/nightmare-os/tree/main/docs"
+LOGO=nightmare

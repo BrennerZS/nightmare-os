@@ -1,0 +1,11 @@
+# Keeps the Nightmare OS identity when the filesystem package upgrades /usr/lib/os-release.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Path
+Target = usr/lib/os-release
+
+[Action]
+Description = Restoring Nightmare OS identity in os-release...
+When = PostTransaction
+Exec = /usr/bin/install -Dm644 /usr/share/nightmare/image/os-release /usr/lib/os-release

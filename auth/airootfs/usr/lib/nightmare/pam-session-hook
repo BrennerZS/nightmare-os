@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Called by pam_exec at session open (see pam-apply). Activates the owner role once the
+# temporary first-access password has been replaced. Never blocks a login: failures are
+# logged and the account simply stays without administrative rights.
+if ! /usr/bin/nightmare-owner session-hook; then
+    logger -t nightmare -p auth.warning "session hook failed for ${PAM_USER:-unknown}" 2>/dev/null || true
+fi
+exit 0

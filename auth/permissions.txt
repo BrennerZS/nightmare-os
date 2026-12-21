@@ -1,0 +1,3 @@
+/etc/sudoers.d/10-nightmare 0:0:440
+/usr/lib/nightmare/pam-apply 0:0:755
+/usr/lib/nightmare/pam-session-hook 0:0:755

@@ -1,0 +1,14 @@
+# remove from airootfs!
+# Build-time only: applies the image configuration once every package is installed.
+# image-finalize deletes this file when it succeeds, so it never ships in the ISO.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = Applying Nightmare OS image configuration...
+When = PostTransaction
+Depends = bash
+Exec = /usr/lib/nightmare/image-finalize
