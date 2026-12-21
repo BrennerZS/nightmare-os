@@ -1,0 +1,22 @@
+[Unit]
+Description=Nightmare OS first-run setup (production image without default account)
+Documentation=file:///usr/share/doc/nightmare/IDENTITY.md
+# Runs on tty1 before the login prompt, only when the image asks for the wizard and no human
+# account exists yet (ExecCondition exits 1 otherwise, which skips the unit without failing it).
+After=systemd-user-sessions.service plymouth-quit-wait.service
+Before=getty@tty1.service
+ConditionPathExists=/usr/share/nightmare/build-info.json
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/bin/nightmare-owner setup --needed
+ExecStart=/usr/bin/nightmare-owner setup --console
+StandardInput=tty
+StandardOutput=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+RemainAfterExit=no
+
+[Install]
+WantedBy=multi-user.target

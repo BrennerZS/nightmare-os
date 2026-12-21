@@ -85,6 +85,8 @@ libpwquality
 google-authenticator-libpam
 pam-u2f
 libfido2
+openssl                  # password hashing in the Owner Console (openssl passwd -6)
+qrencode                 # QR code for TOTP enrolment on the console
 
 # --- BlackArch integration (repository trust + mirror list) ---
 blackarch-keyring

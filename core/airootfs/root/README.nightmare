@@ -1,0 +1,3 @@
+NIGHTMARE OS: the root account has no password and cannot log in.
+Use an account with the owner or admin role and sudo (second factor required when enrolled).
+Owner Console: sudo nightmare-owner --help

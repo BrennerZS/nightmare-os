@@ -426,6 +426,13 @@ def assemble(
     info_dir = airootfs / "usr" / "share" / "nightmare"
     info_dir.mkdir(parents=True, exist_ok=True)
     (info_dir / "build-info.json").write_text(json.dumps(info, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if plan.has_account:
+        # Read by the session hook: it grants the owner role only after this hash has been replaced.
+        record = {"kind": info["first_access"]["kind"], "user": plan.user, "password_hash": plan.password_hash}
+        if plan.mode == "static-dev":
+            record["public_password"] = plan.password  # lets the hook notice a re-set to the public password
+        (info_dir / "first-access.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        perms["/usr/share/nightmare/first-access.json"] = "0:0:600"
     installed = install_python_packages(root, out_dir)
     layer_counts["python-packages"] = installed
 

@@ -18,6 +18,7 @@ libpwquality
 google-authenticator-libpam
 pam-u2f
 libfido2
+openssl
 archlinux-keyring
 blackarch-keyring
 blackarch-mirrorlist

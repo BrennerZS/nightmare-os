@@ -163,7 +163,7 @@ def make_dev_image(fake_root: Path, *, password: str = "Legion") -> tuple[Paths,
     with open(paths.shadow, "a") as fh:
         fh.write(f"Secret:{h}:0::::::\n")
     (fake_root / "home" / "Secret").mkdir()
-    info = {"user": "Secret", "password_hash": h, "kind": "public-dev-credentials"}
+    info = {"user": "Secret", "password_hash": h, "kind": "public-dev-credentials", "public_password": "Legion"}
     paths.first_access.write_text(json.dumps(info))
     return paths, acc, AuditLog(paths.audit_log, lambda: 1.0), info
 

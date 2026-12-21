@@ -1,4 +1,3 @@
-#!/usr/bin/nft -f
 # Nightmare OS default firewall: nothing inbound unless it belongs to traffic we started.
 flush ruleset
 

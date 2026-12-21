@@ -11,8 +11,6 @@ from .passwords import check_password
 from .paths import Paths
 from .policy import Policy
 
-PUBLIC_DEV_PASSWORD = "Legion"
-
 
 def load_first_access(paths: Paths) -> dict | None:
     try:
@@ -37,7 +35,8 @@ def still_temporary(paths: Paths, accounts: Accounts, info: dict) -> bool:
     current, lastchg = entry
     if lastchg == "0" or current == info["password_hash"]:
         return True
-    if info.get("kind") == "public-dev-credentials" and verify_hash(PUBLIC_DEV_PASSWORD, current, accounts.run):
+    public = info.get("public_password")  # only dev images carry it; production code never names it
+    if public and verify_hash(public, current, accounts.run):
         return True  # re-set to the public password with a fresh salt
     return False
 
