@@ -325,3 +325,17 @@ def test_launchers_run_in_isolated_mode(repo: Path, tmp_path: Path):
         proc = subprocess.run([sys.executable, "-I", str(script), "--help"], capture_output=True, text=True, env={"PYTHONPATH": "/nonexistent"})
         assert proc.returncode == 0 and "usage:" in proc.stdout
     assert (repo / "identity" / "airootfs" / "usr" / "bin" / "nightmare-owner").stat().st_mode & stat.S_IXUSR
+
+
+def test_module_readmes_match_the_status_the_cli_reports(repo: Path):
+    """The honest module table and the module READMEs must not drift apart."""
+    from nightmare_identity.modules import MODULES
+
+    for m in MODULES:
+        readme = repo / m.name / "README.md"
+        assert readme.is_file(), f"module {m.name} has no README"
+        text = readme.read_text()
+        assert f"Status: {m.status}" in text, f"{m.name}: README status differs from modules.py"
+        for heading in ("Responsibility:", "Dependencies:", "Interfaces:", "Tests:", "Rules and limits:"):
+            assert heading in text, f"{m.name}: README lacks {heading}"
+    assert "NIGHTMARE AI - PLANNED / NOT INSTALLED" in (repo / "ai-future/README.md").read_text()

@@ -53,10 +53,15 @@ def otpauth_uri(secret_b32: str, account: str, issuer: str = "Nightmare OS") -> 
 
 
 def generate_scratch_codes(count: int = 5) -> list[str]:
-    """Eight-digit single-use recovery codes (the pam_google_authenticator format)."""
+    """Eight-digit single-use recovery codes (the pam_google_authenticator format).
+
+    The range excludes a leading zero on purpose: pam_google_authenticator parses the stored line
+    with strtol base 0, so "09121528" would be read as (invalid) octal and never match. Found by a
+    flaky compatibility test, not by reading the module source.
+    """
     codes: list[str] = []
     while len(codes) < count:
-        code = str(secrets.randbelow(10**8)).zfill(8)
+        code = str(10_000_000 + secrets.randbelow(90_000_000))
         if code not in codes:
             codes.append(code)
     return codes

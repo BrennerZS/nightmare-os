@@ -123,3 +123,12 @@ def test_file_roundtrip_preserves_state():
 def test_parse_rejects_non_secret_first_line():
     with pytest.raises(ValueError):
         totp.GoogleAuthFile.parse("hello\n")
+
+
+def test_scratch_codes_never_start_with_zero():
+    """A leading zero makes pam_google_authenticator read the code as octal (see generate_scratch_codes)."""
+    from nightmare_identity.totp import generate_scratch_codes
+
+    for _ in range(2000):
+        for code in generate_scratch_codes(5):
+            assert len(code) == 8 and code[0] != "0" and code.isdigit()
