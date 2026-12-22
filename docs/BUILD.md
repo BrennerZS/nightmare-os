@@ -6,9 +6,9 @@ An Arch Linux host (or the privileged `archlinux` container used by `scripts/bui
 
 ## Steps
 
-1. `scripts/setup-blackarch-host.sh` adds the BlackArch repository. It verifies the keyring signature against the pinned primary-key fingerprints in `config/blackarch-signers.txt` and refuses any other signer.
+1. `bash scripts/setup-blackarch-host.sh` adds the BlackArch repository. It verifies the keyring signature against the pinned primary-key fingerprints in `config/blackarch-signers.txt` and refuses any other signer.
 2. `pacman -Syy`.
-3. `scripts/build.sh` with optional `NM_EDITION=dev|production`, `NM_PRODUCTION_MODE=wizard|individual`, `NM_TIERS=base,security-core,...`.
+3. `bash scripts/build.sh` with optional `NM_EDITION=dev|production`, `NM_PRODUCTION_MODE=wizard|individual`, `NM_TIERS=base,security-core,...`.
 
 `build.sh` stops at the first failing step: profile assembly and validation, package existence check, `mkarchiso`, the size gate, the package report and checksums.
 

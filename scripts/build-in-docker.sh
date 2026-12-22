@@ -11,7 +11,7 @@ exec docker run --rm --privileged \
     -e NM_EDITION -e NM_PRODUCTION_MODE -e NM_TIERS \
     archlinux:latest bash -euo pipefail -c '
         pacman -Syu --noconfirm archiso python git base-devel libarchive gnupg curl
-        scripts/setup-blackarch-host.sh
+        bash scripts/setup-blackarch-host.sh
         pacman -Syy --noconfirm
-        scripts/build.sh
+        bash scripts/build.sh
     '

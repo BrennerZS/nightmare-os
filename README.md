@@ -12,4 +12,4 @@ Honest status: the profile assembles and validates, the boot menus render in rea
 * NIGHTMARE AI: PLANNED / NOT INSTALLED.
 * Palette: #050505 #101010 #F5F5F5 #A6A6A6 #E32636 #9F1423 #FF781F #D95716.
 
-Quick start: `make test-fast`, `make assemble`, then on an Arch host `sudo scripts/build.sh`.
+Quick start: `make test-fast`, `make assemble`, then on an Arch host `sudo bash scripts/build.sh`.

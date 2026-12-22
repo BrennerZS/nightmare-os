@@ -41,7 +41,7 @@ log "1/5 assembling profile (edition=$edition)"
 
 if [[ ${NM_SKIP_PACKAGE_CHECK:-0} != 1 ]]; then
     log "2/5 checking packages against the configured repositories"
-    "$repo/scripts/verify-packages.sh" "$profile/packages.x86_64"
+    bash "$repo/scripts/verify-packages.sh" "$profile/packages.x86_64"
 else
     log "2/5 package check SKIPPED (NM_SKIP_PACKAGE_CHECK=1): not a valid release build"
 fi

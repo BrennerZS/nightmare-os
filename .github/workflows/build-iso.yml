@@ -26,9 +26,15 @@ jobs:
           NM_EDITION: ${{ inputs.edition }}
           NM_TIERS: ${{ inputs.tiers }}
           NM_PRODUCTION_MODE: wizard
-        run: scripts/build-in-docker.sh
+        run: bash scripts/build-in-docker.sh
       - name: Verify the ISO structure
-        run: scripts/verify-iso.sh "$(ls build/out/nightmare-os-*.iso | head -n1)"
+        run: |
+          iso="$(find build/out -maxdepth 1 -type f -name 'nightmare-os-*.iso' -print -quit)"
+          if [[ -z "$iso" ]]; then
+            echo "ERROR: build completed without producing a Nightmare OS ISO" >&2
+            exit 1
+          fi
+          bash scripts/verify-iso.sh "$iso"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
