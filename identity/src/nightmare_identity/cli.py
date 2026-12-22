@@ -81,9 +81,27 @@ def mfa_path(paths: Paths, user: str) -> Path:
     return paths.mfa_dir / f"{user}.totp"
 
 
-def detect_actor(paths: Paths, euid: int, uid: int, env: dict[str, str]) -> tuple[str, int]:
-    """Who is really asking. Under sudo the original user is named by SUDO_UID (set by sudo)."""
-    real = int(env["SUDO_UID"]) if euid == 0 and env.get("SUDO_UID", "").isdigit() else uid
+def read_loginuid() -> int | None:
+    """Audit login UID of this process: set once at login by pam_loginuid and not changeable by the user."""
+    try:
+        value = int(Path("/proc/self/loginuid").read_text().strip())
+    except (OSError, ValueError):
+        return None
+    return None if value in (4294967295, -1) else value
+
+
+def detect_actor(paths: Paths, euid: int, uid: int, env: dict[str, str], loginuid: int | None = None) -> tuple[str, int]:
+    """Who is really asking.
+
+    The kernel's login UID wins when present: SUDO_UID is only an environment variable, and
+    ``sudo env SUDO_UID=0 ...`` would forge it. It is the fallback where no login UID exists (tests, containers).
+    """
+    if euid == 0 and loginuid is not None:
+        real = loginuid
+    elif euid == 0 and env.get("SUDO_UID", "").isdigit():
+        real = int(env["SUDO_UID"])
+    else:
+        real = uid
     if paths.passwd.is_file():
         for line in paths.passwd.read_text(encoding="utf-8").splitlines():
             parts = line.split(":")
@@ -92,11 +110,11 @@ def detect_actor(paths: Paths, euid: int, uid: int, env: dict[str, str]) -> tupl
     return ("root" if real == 0 else f"uid{real}"), real
 
 
-def build_context(args: argparse.Namespace, env: dict[str, str], prompter: Prompter, clock: Callable[[], float], runner: Runner, euid: int, uid: int, out: TextIO) -> Context:
+def build_context(args: argparse.Namespace, env: dict[str, str], prompter: Prompter, clock: Callable[[], float], runner: Runner, euid: int, uid: int, out: TextIO, loginuid: int | None = None) -> Context:
     paths = Paths(Path(getattr(args, "root", "/") or "/"))
     policy = load_policy(paths.policy_file)
     accounts = Accounts(paths, runner)
-    actor, actor_uid = detect_actor(paths, euid, uid, env)
+    actor, actor_uid = detect_actor(paths, euid, uid, env, loginuid)
     if actor == "root":
         role: rbac.Role | None = rbac.BY_NAME["owner"]
     else:
@@ -380,8 +398,9 @@ def cmd_audit_export(ctx: Context, args: argparse.Namespace) -> int:
         return 1
     if not confirm(ctx, "EXPORT AUDIT", "audit.export", args.file):
         return 1
-    shutil.copyfile(ctx.paths.audit_log, args.file)
-    os.chmod(args.file, 0o600)
+    fd = os.open(args.file, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)  # never follows a symlink, never overwrites
+    with os.fdopen(fd, "wb") as dst, open(ctx.paths.audit_log, "rb") as src:
+        shutil.copyfileobj(src, dst)
     ctx.audit.append(ctx.actor, "audit.export", args.file)
     ctx.say(ctx.msg("owner.done"))
     return 0
@@ -578,6 +597,7 @@ def main(
     euid: int | None = None,
     uid: int | None = None,
     out: TextIO | None = None,
+    loginuid: int | None | object = None,
 ) -> int:
     parser = public_parser() if prog == "nightmare" else owner_parser()
     args = parser.parse_args(argv)
@@ -585,7 +605,7 @@ def main(
     if args.cmd == "session-hook":
         args.root = "/"  # the PAM hook never honours a caller-supplied root
     try:
-        ctx = build_context(args, env, prompter or Prompter(), clock, runner, os.geteuid() if euid is None else euid, os.getuid() if uid is None else uid, out or sys.stdout)
+        ctx = build_context(args, env, prompter or Prompter(), clock, runner, os.geteuid() if euid is None else euid, os.getuid() if uid is None else uid, out or sys.stdout, loginuid=read_loginuid() if (euid is None and loginuid is None) else loginuid)  # type: ignore[arg-type]
     except PolicyError as exc:
         print(f"policy error (refusing to run with an unreadable or weakened policy): {exc}", file=sys.stderr)
         return 2

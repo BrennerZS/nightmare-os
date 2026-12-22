@@ -339,3 +339,27 @@ def test_module_readmes_match_the_status_the_cli_reports(repo: Path):
         for heading in ("Responsibility:", "Dependencies:", "Interfaces:", "Tests:", "Rules and limits:"):
             assert heading in text, f"{m.name}: README lacks {heading}"
     assert "NIGHTMARE AI - PLANNED / NOT INSTALLED" in (repo / "ai-future/README.md").read_text()
+
+
+def test_login_uid_beats_a_forged_sudo_uid(system, run_cli, fake_root):
+    """`sudo env SUDO_UID=0 nightmare-owner ...` must not turn bob into root/owner."""
+    import argparse
+    import io
+
+    args = argparse.Namespace(root=str(fake_root))
+    ctx = cli.build_context(args, {"SUDO_UID": "0"}, cli.Prompter(), lambda: 1.0, cli.default_runner, 0, 0, io.StringIO(), loginuid=1001)
+    assert ctx.actor == "bob" and ctx.actor_role.name == "operator"
+    ctx = cli.build_context(args, {"SUDO_UID": "0"}, cli.Prompter(), lambda: 1.0, cli.default_runner, 0, 0, io.StringIO(), loginuid=None)
+    assert ctx.actor == "root"  # fallback only where no login uid exists
+
+
+def test_audit_export_refuses_symlinks_and_existing_files(system, run_cli, tmp_path: Path):
+    enroll_alice(run_cli)
+    victim = tmp_path / "victim"
+    victim.write_text("keep")
+    link = tmp_path / "link"
+    link.symlink_to(victim)
+    for target in (link, victim):
+        rc, out, _ = run_cli("audit", "export", str(target), env=ALICE, answers=(code(run_cli), "EXPORT AUDIT"))
+        assert rc == 1
+    assert victim.read_text() == "keep"

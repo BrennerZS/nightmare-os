@@ -10,3 +10,5 @@
 * Offensive tools are for own labs and authorized assessments. Nothing here is built to steal credentials, sabotage, or give clandestine access.
 
 Known limits: the dev edition's credentials are public by design; operators and analysts cannot enroll MFA themselves because enrolment needs root; PAM insertion points are matched by anchors and the build fails loudly if the upstream layout changed.
+
+Additional limits: `admin` is root-equivalent through sudo, so the console's RBAC, MFA and audit apply to the console only, not to direct use of shadow-utils by an admin. The audit chain is unkeyed: against someone with root it only helps with an anchor stored off the machine. The console identifies the caller by the kernel login UID (set by pam_loginuid), not by the forgeable SUDO_UID variable.
