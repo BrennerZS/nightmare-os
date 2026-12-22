@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Nightmare
+Description=NIGHTMARE OS boot splash: black, white, red and orange
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/nightmare
+ScriptFile=/usr/share/plymouth/themes/nightmare/nightmare.script

@@ -1,0 +1,74 @@
+# NIGHTMARE OS Plymouth theme (script module). Black background, mark, wordmark, thin red progress bar.
+# Written for this project. Not yet run on real hardware (see docs/TESTING.md).
+
+Window.SetBackgroundTopColor(0.020, 0.020, 0.020);
+Window.SetBackgroundBottomColor(0.020, 0.020, 0.020);
+
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+
+mark.image = Image("mark.png");
+mark.sprite = Sprite(mark.image);
+mark.sprite.SetX(screen_w / 2 - mark.image.GetWidth() / 2);
+mark.sprite.SetY(screen_h / 2 - mark.image.GetHeight() / 2 - 70);
+
+word.image = Image("wordmark.png");
+word.sprite = Sprite(word.image);
+word.sprite.SetX(screen_w / 2 - word.image.GetWidth() / 2);
+word.sprite.SetY(screen_h / 2 + 60);
+
+track.image = Image("bar-track.png");
+track.sprite = Sprite(track.image);
+track.x = screen_w / 2 - track.image.GetWidth() / 2;
+track.y = screen_h / 2 + 140;
+track.sprite.SetX(track.x);
+track.sprite.SetY(track.y);
+
+fill.image = Image("bar-fill.png");
+fill.sprite = Sprite(fill.image);
+fill.sprite.SetX(track.x);
+fill.sprite.SetY(track.y);
+fill.sprite.SetOpacity(1);
+
+fun progress_callback(duration, progress) {
+    width = Math.Int(track.image.GetWidth() * progress);
+    if (width < 1) width = 1;
+    fill.sprite.SetImage(fill.image.Scale(width, fill.image.GetHeight()));
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+
+# Passphrase prompt (encrypted persistence). Plain text plus one bullet per typed character.
+prompt.sprite = Sprite();
+bullets.sprite = Sprite();
+
+fun password_callback(prompt_text, bullet_count) {
+    prompt_image = Image.Text(prompt_text, 0.96, 0.96, 0.96);
+    prompt.sprite.SetImage(prompt_image);
+    prompt.sprite.SetX(screen_w / 2 - prompt_image.GetWidth() / 2);
+    prompt.sprite.SetY(track.y + 40);
+    prompt.sprite.SetOpacity(1);
+    stars = "";
+    for (i = 0; i < bullet_count; i++) stars += "*";
+    bullets_image = Image.Text(stars, 1.0, 0.47, 0.12);
+    bullets.sprite.SetImage(bullets_image);
+    bullets.sprite.SetX(screen_w / 2 - bullets_image.GetWidth() / 2);
+    bullets.sprite.SetY(track.y + 72);
+    bullets.sprite.SetOpacity(1);
+}
+Plymouth.SetDisplayPasswordFunction(password_callback);
+
+fun normal_callback() {
+    prompt.sprite.SetOpacity(0);
+    bullets.sprite.SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(normal_callback);
+
+# Status messages (for example fsck output) under the bar.
+message.sprite = Sprite();
+fun message_callback(text) {
+    message_image = Image.Text(text, 0.65, 0.65, 0.65);
+    message.sprite.SetImage(message_image);
+    message.sprite.SetX(screen_w / 2 - message_image.GetWidth() / 2);
+    message.sprite.SetY(track.y + 24);
+}
+Plymouth.SetMessageFunction(message_callback);

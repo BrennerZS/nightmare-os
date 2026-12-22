@@ -578,6 +578,11 @@ def validate_profile(profile: Path, cfg: BuildConfig, plan: creds.CredentialPlan
     if "uefi.grub" in bootmodes:
         if not (profile / "grub" / "grub.cfg").is_file():
             err("bootmodes", "uefi.grub needs grub/grub.cfg")
+        else:
+            cfg_text = (profile / "grub" / "grub.cfg").read_text(encoding="utf-8")
+            for ref in re.findall(r"/boot/grub/((?:themes|fonts)/[\w./-]+)", cfg_text):  # unicode.pf2 comes from the GRUB memdisk
+                if not (profile / "grub" / ref).is_file():
+                    err("boot-assets", f"grub.cfg refers to {ref} but the profile has no grub/{ref}")
         if not (profile / "grub" / "loopback.cfg").is_file():
             warn("bootmodes", "grub/loopback.cfg missing: Ventoy/loopback boot will not work")
 

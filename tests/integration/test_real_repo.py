@@ -149,3 +149,18 @@ def test_all_shell_scripts_pass_shellcheck(repo: Path):
     assert len(scripts) >= 3
     proc = subprocess.run(["shellcheck", "-x", *map(str, scripts)], capture_output=True, text=True)
     assert proc.returncode == 0, proc.stdout
+
+
+def test_every_boot_asset_grub_cfg_names_ends_up_in_the_profile(dev):
+    out, _, _ = dev
+    assert (out / "grub/themes/nightmare/theme.txt").is_file()
+    assert (out / "grub/fonts/nightmare-regular.pf2").is_file() and (out / "syslinux/splash.png").is_file()
+    assert (out / "airootfs/usr/share/plymouth/themes/nightmare/nightmare.script").is_file()
+
+
+def test_validator_flags_a_missing_theme(dev, tmp_path: Path):
+    out, cfg, _ = dev
+    copy = tmp_path / "copy"
+    shutil.copytree(out, copy)
+    (copy / "grub/themes/nightmare/theme.txt").unlink()
+    assert "boot-assets" in {f.code for f in validate_profile(copy, cfg)}

@@ -1,0 +1,15 @@
+Third-party material used by the NIGHTMARE OS branding assets
+=============================================================
+
+JetBrains Mono (font)
+  Copyright 2020 JetBrains s.r.o.
+  The PF2 bitmap fonts used by the GRUB theme and the lettering in the boot images were
+  rendered from JetBrains Mono.
+  Licence as declared in the Debian package "fonts-jetbrains-mono" used at build time:
+  Apache License, Version 2.0 (full text: https://www.apache.org/licenses/LICENSE-2.0).
+  NOTE: upstream publishes this font under a different licence in some releases; this must be
+  verified against the release actually used before any public redistribution
+  (see docs/LICENSING.md, open item L-3).
+
+Everything else in this directory (the mark, the layout, the theme) was written for this project
+and is covered by the project licence (GPL-3.0-or-later, see LICENSE in the repository root).
