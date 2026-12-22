@@ -1,0 +1,25 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck grub-common grub-pc-bin grub-efi-amd64-bin xorriso mtools qemu-system-x86 ovmf \
+            fonts-jetbrains-mono nftables libpam-google-authenticator pamtester openssl
+          python3 -m pip install --break-system-packages pytest pillow pexpect pyotp
+      - name: Lint
+        run: make lint
+      - name: Independence guard
+        run: make independence
+      - name: Tests (fast)
+        run: make test-fast
+      - name: Tests (real GRUB in QEMU, software emulation)
+        run: python3 -m pytest tests/boot -q -m qemu

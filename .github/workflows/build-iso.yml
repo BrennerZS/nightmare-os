@@ -1,0 +1,41 @@
+# Builds the ISO in a privileged Arch Linux container and enforces the 5,000,000,000 byte limit.
+# UNTESTED: the authoring sandbox could not reach the Arch or BlackArch mirrors, so the first real
+# run of this workflow is the first real build. Read the log; do not assume it passes.
+name: build-iso
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "dev ships the public temporary account; production ships no default credentials"
+        type: choice
+        options: [dev, production]
+        default: dev
+      tiers:
+        description: "comma separated package tiers (base is always included)"
+        default: "base,security-core,development-core"
+permissions:
+  contents: read
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build inside archlinux (privileged)
+        env:
+          NM_EDITION: ${{ inputs.edition }}
+          NM_TIERS: ${{ inputs.tiers }}
+          NM_PRODUCTION_MODE: wizard
+        run: scripts/build-in-docker.sh
+      - name: Verify the ISO structure
+        run: scripts/verify-iso.sh "$(ls build/out/nightmare-os-*.iso | head -n1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightmare-os-${{ inputs.edition }}
+          path: |
+            build/out/*.iso
+            build/out/*.sha256
+            build/out/*.md
+            build/out/*.json
+          if-no-files-found: warn
