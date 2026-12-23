@@ -10,6 +10,7 @@ PERMISSIONS = (
     "identity.list",
     "identity.manage",
     "identity.role",
+    "identity.reveal",
     "mfa.reset",
     "audit.read",
     "audit.export",

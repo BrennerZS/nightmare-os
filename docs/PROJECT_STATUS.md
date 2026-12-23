@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-23 on branch `sovereign`. Tests: 354 passed offline. Real ISO: never built. Nothing below is rated "good" without a test named next to it.
+Updated 2026-12-23 on branch `sovereign`. Tests: 360 passed offline. Real ISO: never built. Nothing below is rated "good" without a test named next to it.
 
 | Phase | State | Evidence |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ Updated 2026-12-23 on branch `sovereign`. Tests: 354 passed offline. Real ISO: n
 | 2 Foundation | Partly done: roles auditor and user added, permissions and package tiers tested; real build, edition mapping and package verification pending | tests/identity, tests/build |
 | 3 Desktop | Logic only (windows, workspaces, wallpaper settings); no compositor, no rendering | tests/sovereign |
 | 4 Security | Scope gate and hardening checks; passive industrial and GNSS analysers; SOC log analysis; lab ruleset | tests/modules, tests/sovereign |
-| 5 Identity | Owner Console, RBAC with 7 roles, MFA, audit chain exist; Identity Console (CPF, field-level access, retention) not started | tests/identity |
+| 5 Identity | Owner Console, RBAC with 7 roles, MFA, audit chain exist; Identity Console data layer exists (`directory.py`: CPF check digits, masking, legal basis, reveal permission, audit, retention, masked export; tests/identity/test_directory.py); no CLI or screen yet, and the user records are not connected to real accounts | tests/identity |
 | 6 NIGHTMARE core | Controlled execution layer, audit, memory; no model, no voice, no planner | tests/sovereign |
 | 7 Enterprise | Not started (dashboard, updates, backups, sessions views) | none |
 | 8 Performance | Not started; no measurement exists | none |
