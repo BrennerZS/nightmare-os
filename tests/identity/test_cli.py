@@ -308,7 +308,7 @@ def test_about_and_modules_are_honest(run_cli):
     assert "NIGHTMARE AI - PLANNED / NOT INSTALLED" in out and "BUILD FROM ZERO" in out
     rc, out, _ = run_cli("modules", prog="nightmare")
     lines = {ln.split()[0]: ln.split()[1] for ln in out.splitlines()}
-    assert lines["ai-future"] == "PLANNED" and lines["government"] == "PLANNED"
+    assert lines["ai-future"] == "PLANNED" and lines["government"] == "PARTIAL"
     assert set(lines.values()) <= {"PARTIAL", "PLANNED"}  # nothing is claimed as complete
 
 

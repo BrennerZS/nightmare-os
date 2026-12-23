@@ -39,7 +39,7 @@ from . import packages as pk
 from .config import REPO_ROOT, BuildConfig
 
 MARKER = ".nightmare-profile"
-LAYERS = ("core", "auth", "boot", "branding", "identity")
+LAYERS = ("core", "auth", "boot", "branding", "identity", "modules")
 PLACEHOLDER_RE = re.compile(r"@([A-Z][A-Z0-9_]*)@")
 SKIP_NAMES = {".gitkeep", "permissions.txt", ".DS_Store"}
 SLOGAN = "NIGHTMARE OS \u2014 BUILD FROM ZERO. ENGINEER EVERYTHING."
@@ -323,12 +323,14 @@ def _prepare_out_dir(out_dir: Path, root: Path) -> None:
 
 
 def install_python_packages(root: Path, out_dir: Path) -> int:
-    """Copy identity/src/<package> into the image (standard library only, no pip at build time)."""
-    src_root = root / "identity" / "src"
+    """Copy identity/src/<package> and modules/src/<package> into the image (standard library only, no pip at build time)."""
     count = 0
-    if not src_root.is_dir():
-        return 0
-    for pkg_dir in sorted(p for p in src_root.iterdir() if p.is_dir() and (p / "__init__.py").is_file()):
+    pkg_dirs = []
+    for layer in ("identity", "modules"):
+        src_root = root / layer / "src"
+        if src_root.is_dir():
+            pkg_dirs += sorted(p for p in src_root.iterdir() if p.is_dir() and (p / "__init__.py").is_file())
+    for pkg_dir in pkg_dirs:
         dest = out_dir / PYTHON_PACKAGE_DEST / pkg_dir.name
         for path in sorted(pkg_dir.rglob("*")):
             if "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo"} or not path.is_file():
@@ -435,6 +437,11 @@ def assemble(
         perms["/usr/share/nightmare/first-access.json"] = "0:0:600"
     installed = install_python_packages(root, out_dir)
     layer_counts["python-packages"] = installed
+    tiers_dest = info_dir / "tiers"  # read by `nightmare-ops tools`
+    tiers_dest.mkdir(parents=True, exist_ok=True)
+    for tier_file in sorted((root / "packages" / "tiers").glob("*.txt")):
+        shutil.copyfile(tier_file, tiers_dest / tier_file.name)
+        (tiers_dest / tier_file.name).chmod(0o644)
 
     kernel_params = read_kernel_params(root, cfg)
     (out_dir / "profiledef.sh").write_text(

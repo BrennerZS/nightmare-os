@@ -8,6 +8,7 @@ Run `make test-fast` (about 15 s) or `make test` (adds two real-GRUB boots in QE
 | Build and verify scripts | `tests/build/test_scripts.py` | Real scripts; `mkarchiso`, `pacman`, `curl`, `gpg` are fakes |
 | TOTP, audit log, policy, RBAC, accounts, sessions, first access, CLI | `tests/identity` | Real shadow-utils (`useradd --root` in a temporary root), real code |
 | pam_google_authenticator compatibility | `tests/identity/test_pam_compat.py` | Real PAM module through `pamtester` |
+| Operational modules (tools, store, government, intelligence, forensics, industrial, GNSS, SOC, labs, gaming) | `tests/modules` | Synthetic pcap/NMEA/log inputs, injected command runners, `nft -c`; no real network, pacman or devices |
 | pam-apply | `tests/auth` | Real script on fixtures that imitate Arch pambase (fixtures written from memory) |
 | Real repository assembled for each edition | `tests/integration` | Real; also runs `nft -c`, `grub-script-check`, `shellcheck` |
 | Branding | `tests/boot/test_branding.py` | Palette purity, WCAG contrast, committed output equals generator output |

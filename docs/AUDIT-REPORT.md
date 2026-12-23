@@ -28,7 +28,8 @@ Data: 2026-12-22. Regra deste relatório: nada é marcado "Bom" sem evidência e
 | 14. Testes em VM | Parcial | Médio | GRUB UEFI e BIOS no QEMU | 2 testes `qemu` | Sem boot de kernel; sem KVM (emulação lenta) | Alta |
 | 15. Documentação | Existe | Médio | `docs/`, READMEs de módulo conferidos por teste | Teste de coerência dos módulos | Faltam guias de uso final e de solução de problemas | Média |
 | Persistência criptografada | Existe | Médio | `nightmare-persist` com recusas de segurança | 5 testes só com caminhos temporários | Criptografia real não exercitada; integração com o live não existe | Média |
-| Módulos futuros (governo, inteligência, forense, industrial, labs, GNSS, SOC, jogos, loja, IA) | Só README com regras | n/a | `*/README.md` marcados PLANNED | Teste de coerência com `nightmare modules` | Nada implementado, de propósito | Fase 2 |
+| Módulos operacionais (governo, inteligência, forense, industrial, labs, GNSS, SOC, jogos, loja, ferramentas sob demanda) | Existe (motor + CLI `nightmare-ops`, sem interface gráfica) | Médio | 24 testes offline em `tests/modules` com entradas sintéticas (pcap Modbus, NMEA, log sshd), `nft -c`, cadeia de custódia adulterada, recusas de proveniência/revisão | `tests/modules/test_modules.py` | Nenhum teste contra dados, rede, pacman ou dispositivos reais; `lab up --apply` nunca executado; analisadores só em formatos básicos; sem front end | Alta |
+| IA futura (NIGHTMARE AI) | Só status | n/a | `ai-future/README.md` PLANNED / NOT INSTALLED | Teste de coerência | Nada instalado, de propósito (fase 2) | Fase 2 |
 
 ## Defeitos encontrados e corrigidos durante o desenvolvimento
 
