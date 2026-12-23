@@ -43,13 +43,17 @@ def data() -> dict:
     }
 
 
-def render() -> str:
-    tpl = (ROOT / "shell" / "web" / "console.template.html").read_text(encoding="utf-8")
+PAGES = ("console", "desktop")
+
+
+def render(page: str = "console") -> str:
+    tpl = (ROOT / "shell" / "web" / f"{page}.template.html").read_text(encoding="utf-8")
     payload = json.dumps(data(), ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
     return tpl.replace("/*__DATA__*/null", payload)
 
 
 if __name__ == "__main__":
-    out = ROOT / "shell" / "web" / "console.html"
-    out.write_text(render(), encoding="utf-8")
-    print(f"wrote {out}")
+    for page in PAGES:
+        out = ROOT / "shell" / "web" / f"{page}.html"
+        out.write_text(render(page), encoding="utf-8")
+        print(f"wrote {out}")

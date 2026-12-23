@@ -10,4 +10,6 @@ Sovereign branch: auditor and user roles; NIGHTMARE AI controlled execution core
 
 Owner Console and ambient desktop previews (shell/web), design system notes; both tested in headless Chromium.
 
+Nightmare Shell web preview (shell/web/desktop.html) and ADR 0004.
+
 Fixed during development: scratch recovery codes with a leading zero were rejected by pam_google_authenticator (octal parsing); chgrp resolved group names on the host instead of the target root; pytest silently skipped tests/build; the validator flagged the individual-mode hash.
