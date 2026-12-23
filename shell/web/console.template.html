@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nightmare Console</title>
+<style>
+/* Tokens: branding/src/tokens.json palette only. Contrast pairs are checked by tests/sovereign/test_console_page.py */
+:root{--bg:#050505;--surface:#101010;--fg:#F5F5F5;--mute:#A6A6A6;--red:#E32636;--red-d:#9F1423;--org:#FF781F;--org-d:#D95716;
+--line:rgba(166,166,166,.22);--mono:ui-monospace,"JetBrains Mono","DejaVu Sans Mono",Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--t-fast:140ms;--t-base:280ms;--t-slow:900ms;--ease-out:cubic-bezier(.2,.7,.2,1);--ease-snap:cubic-bezier(.3,0,0,1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans)}
+[hidden]{display:none!important}
+a,button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--org);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.mute{color:var(--mute)}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:.01em}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
+button{cursor:pointer;min-height:44px;padding:0 18px;border:1px solid var(--red-d);background:transparent;transition:background var(--t-fast) var(--ease-snap),border-color var(--t-fast)}
+button:hover{border-color:var(--red)}
+button.primary{background:var(--red-d);border-color:var(--red);color:var(--fg);font-weight:700}
+button.primary:hover{background:var(--org);border-color:var(--org);color:var(--bg)}
+button.danger{border-color:var(--org-d);color:var(--org)}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select{width:100%;min-height:44px;padding:0 12px;background:var(--bg);border:1px solid var(--line);border-radius:0}
+input:focus,select:focus{border-color:var(--org)}
+label{display:block;margin:16px 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.ribbon{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:6px 16px;background:var(--org-d);color:var(--bg);font:700 12px var(--mono);letter-spacing:.06em;text-align:center}
+.screen{min-height:100%;padding:0 0 32px}
+/* boot */
+#boot{display:grid;place-items:center;height:100%;padding:24px}
+.boot-box{width:min(560px,100%)}
+.mark{width:72px;height:72px}
+.mark path{fill:none;stroke:var(--fg);stroke-width:5;stroke-dasharray:260;stroke-dashoffset:260;animation:draw var(--t-slow) var(--ease-out) forwards}
+.mark line{stroke:var(--red);stroke-width:6;stroke-dasharray:90;stroke-dashoffset:90;animation:draw 500ms var(--ease-out) 700ms forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.word{margin:18px 0 4px;font:700 28px var(--mono);letter-spacing:.2em}
+.slogan{font:12px var(--mono);letter-spacing:.14em;color:var(--mute)}
+#bootlog{margin:28px 0 0;min-height:150px;font:13px/1.7 var(--mono);color:var(--mute);white-space:pre-wrap}
+#bootlog .ok{color:var(--fg)}#bootlog .warn{color:var(--org)}
+.bar{height:2px;background:var(--line);margin-top:16px}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width var(--t-base) linear}
+.skip{margin-top:20px;font:12px var(--mono);color:var(--mute)}
+/* auth */
+.auth{display:grid;place-items:center;min-height:100%;padding:24px 16px 56px}
+.card{width:min(460px,100%);background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--red);padding:28px}
+.card .mark{width:40px;height:40px;margin-bottom:12px}
+.card .mark path,.card .mark line{animation:none;stroke-dashoffset:0}
+.notice{margin:16px 0;padding:12px 14px;border:1px solid var(--org-d);font-size:14px}
+.notice b{color:var(--org)}
+.cred{font:700 15px var(--mono);color:var(--fg)}
+.err{min-height:22px;margin-top:10px;color:var(--org);font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pw{position:relative}.pw button{position:absolute;right:0;top:0;border:0;min-width:64px;color:var(--mute)}
+.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}.meter i{height:4px;background:var(--line)}.meter i.on{background:var(--org)}.meter i.ok{background:var(--fg)}
+ul.rules{margin:10px 0 0;padding:0;list-style:none;font-size:13px;color:var(--mute)}ul.rules li::before{content:"\2715  ";color:var(--org)}ul.rules li.ok{color:var(--fg)}ul.rules li.ok::before{content:"\2713  ";color:var(--fg)}
+/* app */
+#app{display:grid;grid-template-columns:232px 1fr;min-height:100%}
+nav.rail{border-right:1px solid var(--line);background:var(--surface);padding:16px 0;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:0 16px 16px;font:700 13px var(--mono);letter-spacing:.16em}
+.brand svg{width:26px;height:26px}.brand svg path{fill:none;stroke:var(--fg);stroke-width:5}.brand svg line{stroke:var(--red);stroke-width:6}
+nav.rail a{display:block;padding:11px 16px;border-left:3px solid transparent;color:var(--mute);text-decoration:none;font-size:14px;min-height:44px}
+nav.rail a:hover{color:var(--fg)}nav.rail a[aria-current=page]{color:var(--fg);border-left-color:var(--red);background:rgba(227,38,54,.08)}
+main{padding:24px 28px 64px;min-width:0}
+header.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.chip{display:inline-block;padding:2px 8px;border:1px solid var(--line);font:600 11px var(--mono);letter-spacing:.08em;color:var(--mute)}
+.chip.partial{border-color:var(--org-d);color:var(--org)}.chip.planned{color:var(--mute)}.chip.sample{border-color:var(--org);color:var(--org)}.chip.ok{border-color:var(--fg);color:var(--fg)}.chip.bad{border-color:var(--red);color:var(--red)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.stat{padding:16px;border:1px solid var(--line);background:var(--surface)}.stat .n{font:700 28px var(--mono)}.stat .l{color:var(--mute);font-size:13px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:var(--surface)}
+td.c,th.c{text-align:center}
+.empty{padding:32px;border:1px dashed var(--line);color:var(--mute)}
+.empty b{color:var(--fg);display:block;margin-bottom:6px}
+section.view{animation:in var(--t-base) var(--ease-out)}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+dialog{background:var(--surface);color:var(--fg);border:1px solid var(--red);padding:24px;width:min(480px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(5,5,5,.8)}
+.menu-btn{display:none}
+@media(max-width:760px){#app{grid-template-columns:1fr}nav.rail{position:fixed;inset:0 20% 0 0;z-index:30;transform:translateX(-100%);transition:transform var(--t-base) var(--ease-out);height:100%}nav.rail.open{transform:none}.menu-btn{display:inline-block}main{padding:16px 16px 64px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0s!important;transition-duration:1ms!important}.mark path,.mark line{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="ribbon" role="status">PREVIEW &middot; autenticação simulada, nada aqui fala com o sistema real</div>
+
+<section id="boot" class="screen" aria-label="Inicialização">
+  <div class="boot-box">
+    <svg class="mark" viewBox="0 0 80 80" aria-hidden="true"><path d="M52 10 A30 30 0 1 0 52 70 A23 23 0 1 1 52 10 Z"/><line x1="26" y1="58" x2="62" y2="22"/></svg>
+    <div class="word">NIGHTMARE OS</div>
+    <div class="slogan">BUILD FROM ZERO. ENGINEER EVERYTHING.</div>
+    <pre id="bootlog" aria-live="polite"></pre>
+    <div class="bar"><i id="bootbar"></i></div>
+    <div class="skip">Enter ou toque para pular</div>
+  </div>
+</section>
+
+<section id="login" class="screen" hidden>
+ <div class="auth"><form class="card" id="loginForm" novalidate>
+  <svg class="mark" viewBox="0 0 80 80" aria-hidden="true"><path d="M52 10 A30 30 0 1 0 52 70 A23 23 0 1 1 52 10 Z" fill="none" stroke="#F5F5F5" stroke-width="5"/><line x1="26" y1="58" x2="62" y2="22" stroke="#E32636" stroke-width="6"/></svg>
+  <h1>Entrar</h1>
+  <p class="mute" style="margin:6px 0 0">Advanced Operations Platform</p>
+  <label for="edition">Edição da imagem (preview)</label>
+  <select id="edition"><option value="dev">Desenvolvimento</option><option value="production">Produção</option></select>
+  <div class="notice" id="devNotice"></div>
+  <label for="user">Usuário</label><input id="user" autocomplete="username" autocapitalize="none" spellcheck="false">
+  <label for="pass">Senha</label><div class="pw"><input id="pass" type="password" autocomplete="current-password"><button type="button" id="showpw" aria-pressed="false">Mostrar</button></div>
+  <div class="err" id="loginErr" role="alert"></div>
+  <button class="primary" style="width:100%;margin-top:8px">Entrar</button>
+ </form></div>
+</section>
+
+<section id="change" class="screen" hidden>
+ <div class="auth"><form class="card" id="changeForm" novalidate>
+  <h1>Troque a senha pública</h1>
+  <p class="mute">Sem a troca, a conta fica sem privilégios administrativos. A nova senha segue a política do sistema: 12+ caracteres, 3+ tipos de caractere, diferente da senha pública.</p>
+  <label for="np">Nova senha</label><input id="np" type="password" autocomplete="new-password">
+  <div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <ul class="rules" id="rules"><li data-r="len">12 caracteres ou mais</li><li data-r="cls">3 tipos: minúscula, maiúscula, número, símbolo</li><li data-r="pub">Diferente da senha pública</li><li data-r="same">Confirmação igual</li></ul>
+  <label for="np2">Confirmar</label><input id="np2" type="password" autocomplete="new-password">
+  <p class="notice" id="liveNote" style="font-size:13px"><b>LiveBoot sem persistência:</b> a troca pode se perder ao reiniciar. Use a persistência criptografada opcional (<span class="mono">nightmare-persist</span>) para manter.</p>
+  <div class="err" id="changeErr" role="alert"></div>
+  <button class="primary" id="changeBtn" style="width:100%" disabled>Trocar senha</button>
+ </form></div>
+</section>
+
+<section id="mfa" class="screen" hidden>
+ <div class="auth"><form class="card" id="mfaForm" novalidate>
+  <h1>Segundo fator</h1>
+  <p class="mute">Código de 6 dígitos do aplicativo autenticador. Chave FIDO2 será aceita quando o adaptador real existir.</p>
+  <label for="code">Código</label><input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+  <div class="err" id="mfaErr" role="alert"></div>
+  <button class="primary" style="width:100%">Verificar</button>
+ </form></div>
+</section>
+
+<div id="app" hidden>
+ <nav class="rail" id="rail" aria-label="Seções"><div class="brand"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M52 10 A30 30 0 1 0 52 70 A23 23 0 1 1 52 10 Z"/><line x1="26" y1="58" x2="62" y2="22"/></svg>OWNER CONSOLE</div><div id="links"></div></nav>
+ <main><header class="top"><div class="row"><button class="menu-btn" id="menu" aria-label="Abrir menu" aria-expanded="false">Menu</button><h1 id="title"></h1></div><div class="row"><span class="mono mute" id="who"></span><button id="logout">Sair</button></div></header><div id="view"></div></main>
+</div>
+
+<dialog id="confirm" aria-labelledby="cTitle"><form method="dialog" id="confirmForm">
+  <h2 id="cTitle"></h2><p id="cText" class="mute"></p>
+  <label for="cPhrase">Digite <span class="mono" id="cWant"></span> para confirmar</label><input id="cPhrase" autocomplete="off">
+  <label for="cCode">Código do segundo fator</label><input id="cCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+  <div class="err" id="cErr" role="alert"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button value="cancel" formnovalidate>Cancelar</button><button class="danger" id="cOk" value="ok">Confirmar</button></div>
+</form></dialog>
+
+<script id="nm-data" type="application/json">/*__DATA__*/null</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("nm-data").textContent);
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let S={user:null,edition:"dev",firstAccess:false};
+/* AuthAdapter: the only place that decides who may enter. PreviewAdapter is SIMULATED and accepts only the public
+   first-access pair in the dev edition. The real adapter will call nightmare-owner and PAM; nothing else changes. */
+const PreviewAdapter={
+  PUB:{user:"Secret",pass:"Legion"},
+  login(u,p,ed){return ed==="dev"&&u===this.PUB.user&&p===this.PUB.pass?{ok:true,firstAccess:true}:{ok:false,msg:ed==="dev"?"Usuário ou senha incorretos.":"Esta imagem de produção não tem credenciais padrão. Preview não conhece contas reais."}},
+  isPublic(p){return p===this.PUB.pass},
+  changePassword(){return{ok:true}},
+  verifyMfa(code){return/^\d{6}$/.test(code)?{ok:true}:{ok:false,msg:"Digite 6 dígitos."}}
+};
+const Auth=PreviewAdapter;
+
+function show(id){for(const s of ["boot","login","change","mfa"])$("#"+s).hidden=s!==id;$("#app").hidden=true;const f=$({login:"#user",change:"#np",mfa:"#code"}[id]);if(f)f.focus()}
+
+/* boot */
+const LOG=[["ok","kernel  parâmetros recebidos"],["ok","initramfs  hooks carregados"],["ok","systemd  serviços essenciais"],["ok","auth  grupos nm-* presentes"],["warn","persistência  não ativada (LiveBoot)"],["ok","nightmare-firstrun  aguardando primeiro acesso"],["ok","console  pronto"]];
+let bootDone=false;
+function finishBoot(){if(bootDone)return;bootDone=true;$("#bootbar").style.width="100%";show("login")}
+(function boot(){
+  const log=$("#bootlog");$("#boot").addEventListener("click",finishBoot);addEventListener("keydown",e=>{if(!bootDone&&(e.key==="Enter"||e.key===" "||e.key==="Escape"))finishBoot()});
+  if(reduced){log.innerHTML=LOG.map(l=>`<span class="${l[0]}">${esc(l[1])}</span>`).join("\n");setTimeout(finishBoot,600);return}
+  let i=0;const next=()=>{if(bootDone)return;if(i>=LOG.length){setTimeout(finishBoot,500);return}log.innerHTML+=(i?"\n":"")+`<span class="${LOG[i][0]}">${esc(LOG[i][1])}</span>`;$("#bootbar").style.width=Math.round(++i/LOG.length*100)+"%";setTimeout(next,320)};setTimeout(next,900);
+})();
+/* the lines above are a PREVIEW script of the boot narrative, not real kernel output */
+
+/* login */
+function notice(){const ed=$("#edition").value;$("#devNotice").innerHTML=ed==="dev"
+ ?`<b>Primeiro acesso (edição dev).</b> Usuário <span class="cred">Secret</span> e senha <span class="cred">Legion</span>. São credenciais públicas, só para o primeiro acesso local: você precisa trocar a senha antes de receber privilégios administrativos. Nunca use para acesso remoto nem como credencial permanente.`
+ :`<b>Edição de produção.</b> Nenhuma credencial padrão. Use o assistente de primeiro boot ou as credenciais temporárias individuais geradas no build.`}
+$("#edition").addEventListener("input",notice);notice();
+$("#showpw").addEventListener("click",e=>{const p=$("#pass"),on=p.type==="password";p.type=on?"text":"password";e.target.textContent=on?"Ocultar":"Mostrar";e.target.setAttribute("aria-pressed",on)});
+$("#loginForm").addEventListener("submit",e=>{e.preventDefault();const r=Auth.login($("#user").value.trim(),$("#pass").value,$("#edition").value);
+ if(!r.ok){$("#loginErr").textContent=r.msg;return}S.user=$("#user").value.trim();S.edition=$("#edition").value;S.firstAccess=r.firstAccess;$("#loginErr").textContent="";show(r.firstAccess?"change":"mfa")});
+
+/* forced password change */
+function checkPw(){const a=$("#np").value,b=$("#np2").value;
+ const cls=[/[a-z]/,/[A-Z]/,/\d/,/[^A-Za-z0-9]/].filter(r=>r.test(a)).length;
+ const ok={len:a.length>=D.policy.min_length,cls:cls>=D.policy.min_classes,pub:a.length>0&&!Auth.isPublic(a),same:a.length>0&&a===b};
+ document.querySelectorAll("#rules li").forEach(li=>li.classList.toggle("ok",ok[li.dataset.r]));
+ const score=[ok.len,ok.cls,ok.pub,ok.same].filter(Boolean).length;document.querySelectorAll(".meter i").forEach((i,n)=>{i.className=n<score?(score===4?"ok":"on"):""});
+ $("#changeBtn").disabled=score<4}
+$("#np").addEventListener("input",checkPw);$("#np2").addEventListener("input",checkPw);
+$("#changeForm").addEventListener("submit",e=>{e.preventDefault();if($("#changeBtn").disabled)return;Auth.changePassword();show("mfa")});
+
+/* mfa */
+$("#mfaForm").addEventListener("submit",e=>{e.preventDefault();const r=Auth.verifyMfa($("#code").value);if(!r.ok){$("#mfaErr").textContent=r.msg;return}enter()});
+
+/* app */
+const VIEWS={};
+function badge(s){return`<span class="chip ${s==="PARTIAL"?"partial":"planned"}">${esc(s)}</span>`}
+function sample(){return'<span class="chip sample">SAMPLE DATA</span>'}
+function table(head,rows,cls=""){return`<div class="table-wrap"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+function emptyState(t,m){return`<div class="empty"><b>${esc(t)}</b>${esc(m)}</div>`}
+VIEWS.dashboard=()=>{const m=D.modules,p=m.filter(x=>x.status==="PARTIAL").length;return`<div class="grid">
+ <div class="stat"><div class="n">${p}/${m.length}</div><div class="l">módulos com código testado offline (PARTIAL)</div></div>
+ <div class="stat"><div class="n">${D.roles.length}</div><div class="l">papéis definidos</div></div>
+ <div class="stat"><div class="n">${D.tiers.length}</div><div class="l">camadas de pacotes</div></div>
+ <div class="stat"><div class="n">n/a</div><div class="l">tamanho da ISO: nunca medido (limite rígido ${D.iso_limit_gb} GB)</div></div></div>
+ <h3 style="margin:28px 0 10px">Estado honesto</h3><ul class="mute"><li>Nenhuma ISO real foi gerada ainda.</li><li>Este console é um preview: autenticação simulada, sem ligação ao sistema.</li><li>Usuários e auditoria abaixo são dados de exemplo marcados como tal.</li></ul>`};
+VIEWS.users=()=>{const rows=D.sample_users.map(u=>[`<span class="mono">${esc(u.id)}</span>`,esc(u.email),`<span class="mono">${esc(u.cpf)}</span>`,esc(u.role),u.mfa?'<span class="chip ok">MFA</span>':'<span class="chip bad">SEM MFA</span>',u.suspended?'<span class="chip bad">SUSPENSO</span>':'<span class="chip ok">ATIVO</span>',`<button class="danger" data-act="${u.suspended?"recover":"suspend"}" data-id="${esc(u.id)}">${u.suspended?"Recuperar":"Suspender"}</button>`]);
+ return`<p class="row"><span class="mute">Usuários da própria plataforma.</span>${sample()}</p><p class="mute" style="font-size:13px">CPF sempre mascarado aqui. Revelar exige o papel owner, finalidade declarada e fica no log de auditoria. Busca só por ID, e-mail verificado ou CPF (com finalidade).</p>${table(["ID","E-mail","CPF","Papel","MFA","Estado","Ação"],rows)}`};
+VIEWS.roles=()=>{const head=["Permissão",...D.roles.map(r=>esc(r.name))];const rows=D.permissions.map(p=>[`<span class="mono">${esc(p)}</span>`,...D.roles.map(r=>r.permissions.includes(p)?'<span aria-label="permitido">&#10003;</span>':'<span class="mute" aria-label="negado">&mdash;</span>')]);
+ return`<p class="mute">Gerado do código (identity/src/nightmare_identity/rbac.py). Só owner e admin têm sudo.</p>${table(head,rows)}<h3 style="margin:24px 0 10px">Grupos</h3>${table(["Papel","Grupo","GID","sudo"],D.roles.map(r=>[esc(r.name),`<span class="mono">${esc(r.group)}</span>`,r.gid,r.sudo?"sim":"não"]))}`};
+VIEWS.auth=()=>`<h3 style="margin-bottom:10px">Política (valores padrão do código)</h3>${table(["Regra","Valor"],[["Tamanho mínimo da senha",D.policy.min_length],["Tipos de caractere","≥ "+D.policy.min_classes],["Operações que exigem MFA recente",D.policy.mfa_required_for.map(p=>`<span class="mono">${esc(p)}</span>`).join("<br>")]])}<p class="mute">A política só pode ser endurecida, nunca abaixo desses pisos.</p>`;
+VIEWS.mfa=()=>`<p class="mute">Suportado no código: TOTP (compatível com pam_google_authenticator), códigos de recuperação e FIDO2 via pam_u2f. Inscrição de MFA por papel e estado por usuário aparecem aqui quando o adaptador real existir.</p>${emptyState("Sem fonte de dados","Nenhum usuário real é lido por este preview.")}`;
+VIEWS.audit=()=>{const rows=D.sample_audit.map(a=>[`<span class="mono">${a.seq}</span>`,`<span class="mono">${esc(a.ts)}</span>`,esc(a.actor),`<span class="mono">${esc(a.action)}</span>`,esc(a.outcome),`<span class="mono mute">${esc(a.hash)}</span>`]);
+ return`<p class="row"><span class="mute">Trilha com hash encadeado (SHA-256), 0600, âncora separada.</span>${sample()}</p>${table(["#","Quando","Ator","Ação","Resultado","Hash"],rows)}<p class="mute" style="font-size:13px">Os hashes acima são ilustrativos e não verificam nada. A verificação real é <span class="mono">nightmare-owner audit-verify</span>.</p>`};
+VIEWS.policies=VIEWS.auth;
+VIEWS.packages=()=>`<p class="mute">Camadas de <span class="mono">packages/tiers</span>. Tamanhos reais ainda não foram medidos.</p>${table(["Camada","Pacotes listados","Na ISO","Instalação"],D.tiers.map(t=>[`<span class="mono">${esc(t.name)}</span>`,t.count,t.on_demand?"não":"sim",t.on_demand?`<span class="mono">nightmare-ops tools install ${esc(t.name)}</span>`:"incluída"]))}`;
+VIEWS.modules=()=>`<p class="mute">Status vindo de <span class="mono">modules.py</span>. PARTIAL = código testado offline, nunca numa imagem real.</p>${table(["Módulo","Status","Nota"],D.modules.map(m=>[`<span class="mono">${esc(m.name)}</span>`,badge(m.status),esc(m.note)]))}`;
+VIEWS.updates=()=>emptyState("Não implementado","Atualizações seguras (pacman com assinaturas) ainda não têm tela nem automação.");
+VIEWS.backups=()=>emptyState("Não implementado","Nenhuma rotina de backup existe. Persistência criptografada opcional: nightmare-persist.");
+VIEWS.sessions=()=>emptyState("Sem ligação ao sistema","Sessões reais (loginuid, elevação com TTL) serão listadas pelo adaptador real.");
+VIEWS.health=()=>emptyState("Sem ligação ao sistema","Nenhuma métrica é inventada. Serviços, disco e RAM aparecem quando o console falar com uma máquina real.");
+const TITLES={dashboard:"Painel",users:"Usuários",roles:"Papéis",auth:"Autenticação",mfa:"MFA",audit:"Auditoria",policies:"Políticas de segurança",packages:"Pacotes",modules:"Módulos",updates:"Atualizações",backups:"Backups",sessions:"Sessões",health:"Saúde do sistema"};
+function route(){const k=(location.hash||"#dashboard").slice(1);const key=VIEWS[k]?k:"dashboard";
+ $("#title").textContent=TITLES[key];$("#view").innerHTML=`<section class="view">${VIEWS[key]()}</section>`;
+ document.querySelectorAll("#links a").forEach(a=>{if(a.dataset.k===key)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ $("#rail").classList.remove("open");$("#menu").setAttribute("aria-expanded","false")}
+function enter(){S.mfaAt=Date.now();$("#login").hidden=$("#change").hidden=$("#mfa").hidden=$("#boot").hidden=true;$("#app").hidden=false;$("#who").textContent=S.user+" · "+(S.firstAccess?"pending→owner (preview)":"sessão");
+ $("#links").innerHTML=Object.keys(TITLES).map(k=>`<a href="#${k}" data-k="${k}">${TITLES[k]}</a>`).join("");route();$("#title").focus?.()}
+addEventListener("hashchange",()=>{if(!$("#app").hidden)route()});
+$("#menu").addEventListener("click",()=>{const o=$("#rail").classList.toggle("open");$("#menu").setAttribute("aria-expanded",o)});
+$("#logout").addEventListener("click",()=>{S={user:null};$("#pass").value="";location.hash="";show("login")});
+
+/* sensitive operations: typed phrase + recent MFA code, as the real Owner Console does */
+let pending=null;
+$("#view").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;const id=b.dataset.id,act=b.dataset.act;pending={id,act};
+ $("#cTitle").textContent=(act==="suspend"?"Suspender ":"Recuperar ")+id;$("#cText").textContent="Operação sensível. Fica registrada na auditoria. Este preview não altera nenhuma conta real.";
+ const want=act+" "+id;$("#cWant").textContent=want;pending.want=want;$("#cPhrase").value=$("#cCode").value="";$("#cErr").textContent="";$("#confirm").showModal();$("#cPhrase").focus()});
+$("#confirmForm").addEventListener("submit",e=>{if(e.submitter&&e.submitter.value!=="ok")return;
+ if($("#cPhrase").value!==pending.want){e.preventDefault();$("#cErr").textContent="A frase não confere.";return}
+ if(!Auth.verifyMfa($("#cCode").value).ok){e.preventDefault();$("#cErr").textContent="Código do segundo fator inválido.";return}
+ const u=D.sample_users.find(x=>x.id===pending.id);if(u)u.suspended=pending.act==="suspend";route()});
+</script>
+</body>
+</html>

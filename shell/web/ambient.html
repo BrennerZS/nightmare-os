@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nightmare Ambient</title>
+<style>
+:root{--bg:#050505;--panel:#101010;--fg:#F5F5F5;--mute:#A6A6A6;--red:#E32636;--dred:#9F1423;--orange:#FF781F;--dorange:#D95716}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;left:16px;top:14px;font:600 12px/1.3 ui-monospace,monospace;letter-spacing:.14em;color:var(--mute);text-transform:uppercase;pointer-events:none}
+.hud b{color:var(--fg)}.hud i{color:var(--orange);font-style:normal}
+#perf{margin-top:6px;letter-spacing:.04em;text-transform:none}
+button,select,input[type=range]{font:inherit;color:var(--fg)}
+#open{position:fixed;right:16px;top:12px;background:var(--panel);border:1px solid var(--dred);padding:8px 14px;min-height:40px;cursor:pointer}
+#open:hover,#open:focus-visible{border-color:var(--red);outline:2px solid var(--orange);outline-offset:2px}
+#panel{position:fixed;right:16px;top:60px;width:min(320px,calc(100vw - 32px));background:rgba(16,16,16,.94);border:1px solid var(--dred);padding:16px;display:none}
+#panel.on{display:block}
+#panel label{display:block;margin:12px 0 4px;color:var(--mute);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+#panel select,#panel input[type=file]{width:100%;background:var(--bg);border:1px solid var(--dred);padding:8px;min-height:40px}
+#panel input[type=range]{width:100%;accent-color:var(--red)}
+.row{display:flex;gap:8px;align-items:center;margin-top:12px}
+.note{color:var(--mute);font-size:12px;margin-top:12px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Ambient desktop background"></canvas>
+<div class="hud"><b>Nightmare OS</b> &middot; Ambient<div id="perf">frame time: measuring&hellip;</div></div>
+<button id="open" aria-expanded="false" aria-controls="panel">Ambiente</button>
+<section id="panel" aria-label="Ambient settings">
+  <label for="env">Ambiente</label>
+  <select id="env"><option value="rain-city">Cidade na chuva</option><option value="embers">Brasas</option><option value="deep-water">Água profunda</option></select>
+  <label for="profile">Perfil</label>
+  <select id="profile"><option value="low-resource">Baixo recurso (imagem estática)</option><option value="standard">Padrão</option><option value="high-performance">Alto desempenho</option></select>
+  <label for="intensity">Intensidade da animação: <span id="iv"></span></label>
+  <input id="intensity" type="range" min="0" max="3" step="1">
+  <div class="row"><input id="parallax" type="checkbox"><label for="parallax" style="margin:0">Parallax com o ponteiro</label></div>
+  <label for="img">Imagem própria (fica só neste navegador)</label>
+  <input id="img" type="file" accept="image/png,image/jpeg,image/webp">
+  <div class="row"><button id="clear" type="button" style="background:var(--bg);border:1px solid var(--dred);padding:8px 12px;min-height:40px">Remover imagem</button></div>
+  <p class="note" id="mode"></p>
+</section>
+<script>
+"use strict";
+// Effect rules mirror shell/src/nightmare_shell/wallpaper.py (effective_effects). Keep both in step.
+const PALETTE={bg:"#050505",panel:"#101010",fg:"#F5F5F5",mute:"#A6A6A6",red:"#E32636",dred:"#9F1423",orange:"#FF781F",dorange:"#D95716"};
+const PROFILES=["low-resource","standard","high-performance"];
+function effects(profile,intensity,reduced){
+  if(reduced||profile==="low-resource"||intensity===0)return{animated:false,parallax:false,particles:0,rain:false,ms:0};
+  const scale={"standard":1,"high-performance":2}[profile];
+  return{animated:true,parallax:intensity>=2,particles:20*intensity*scale,rain:intensity>=2&&profile==="high-performance",ms:150*intensity};
+}
+const mq=matchMedia("(prefers-reduced-motion: reduce)");
+let S={env:"rain-city",profile:"standard",intensity:2,parallax:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem("nm-ambient")||"{}"))}catch(e){}
+if(!PROFILES.includes(S.profile))S.profile="standard";
+let userImg=null;
+const $=id=>document.getElementById(id), cv=$("c"), g=cv.getContext("2d");
+let W=0,H=0,dpr=1,fx=effects(S.profile,S.intensity,mq.matches),px=0,py=0,raf=0,t0=performance.now(),times=[];
+
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let skyline=null,parts=[],drops=[];
+function build(){
+  const r=rng(7);skyline=document.createElement("canvas");skyline.width=W;skyline.height=H;const s=skyline.getContext("2d");
+  for(let layer=0;layer<3;layer++){
+    let x=-20;const base=H*(.78+layer*.06),maxh=H*(.34-layer*.08);
+    const LC=[PALETTE.panel,"rgba(5,5,5,.55)",PALETTE.bg];s.fillStyle=LC[layer];
+    while(x<W){const w=30+r()*70,h=40+r()*maxh;s.fillRect(x,base-h,w,h+H);
+      if(layer<2)for(let wy=base-h+10;wy<base-6;wy+=14)for(let wx=x+6;wx<x+w-8;wx+=12)if(r()<.07){s.fillStyle=r()<.7?PALETTE.dorange:PALETTE.orange;s.globalAlpha=.55;s.fillRect(wx,wy,4,6);s.globalAlpha=1;s.fillStyle=LC[layer]}
+      x+=w+2+r()*6}
+  }
+  parts=Array.from({length:fx.particles},()=>({x:r()*W,y:r()*H,v:.3+r()*.9,s:1+r()*2}));
+  drops=Array.from({length:fx.rain?Math.round(W/6):0},()=>({x:r()*W,y:r()*H,l:10+r()*18,v:10+r()*10}));
+}
+function resize(){dpr=Math.min(devicePixelRatio||1,S.profile==="high-performance"?2:1.5);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);build();frame(true)}
+function sky(){
+  const a=g.createLinearGradient(0,0,0,H);a.addColorStop(0,PALETTE.bg);a.addColorStop(.7,PALETTE.panel);a.addColorStop(1,PALETTE.bg);g.fillStyle=a;g.fillRect(0,0,W,H);
+  const r=g.createRadialGradient(W*.5+px*30,H*.72,10,W*.5+px*30,H*.72,H*.7);r.addColorStop(0,"rgba(159,20,35,.55)");r.addColorStop(1,"rgba(159,20,35,0)");g.fillStyle=r;g.fillRect(0,0,W,H);
+}
+const scenes={
+  "rain-city"(tm){sky();g.drawImage(skyline,px*-12,py*-6,W,H);g.strokeStyle="rgba(166,166,166,.35)";g.lineWidth=1;g.beginPath();
+    for(const d of drops){g.moveTo(d.x,d.y);g.lineTo(d.x-2,d.y+d.l);if(fx.animated){d.y+=d.v;d.x-=.4;if(d.y>H){d.y=-d.l;d.x=Math.random()*W}}}g.stroke();embers()},
+  "embers"(tm){sky();g.fillStyle="rgba(5,5,5,.6)";g.fillRect(0,0,W,H);embers(true)},
+  "deep-water"(tm){const a=g.createLinearGradient(0,0,0,H);a.addColorStop(0,PALETTE.bg);a.addColorStop(1,PALETTE.dred);g.fillStyle=a;g.fillRect(0,0,W,H);
+    for(let i=0;i<14;i++){g.strokeStyle=i%4?"rgba(227,38,54,.22)":"rgba(255,120,31,.18)";g.beginPath();const y0=H*.35+i*H*.045;
+      for(let x=0;x<=W;x+=12){const y=y0+Math.sin(x*.012+tm*.0007*(fx.animated?1:0)+i)*(6+i*.8)+px*i;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}embers()}
+};
+function embers(up){g.fillStyle=PALETTE.orange;for(const p of parts){g.globalAlpha=.25+(p.s-1)/4;g.fillRect(p.x+px*p.s*6,p.y,p.s,p.s);if(fx.animated){p.y-=p.v*(up?1.2:.6);p.x+=Math.sin(p.y*.02)*.3;if(p.y<-4){p.y=H+4;p.x=Math.random()*W}}}g.globalAlpha=1}
+function frame(force){
+  const t=performance.now();
+  if(userImg){const k=Math.max(W/userImg.width,H/userImg.height),w=userImg.width*k,h=userImg.height*k;g.drawImage(userImg,(W-w)/2+px*-10,(H-h)/2+py*-6,w,h);g.fillStyle="rgba(5,5,5,.45)";g.fillRect(0,0,W,H);embers()}
+  else scenes[S.env](t-t0);
+  const v=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.9);v.addColorStop(0,"rgba(5,5,5,0)");v.addColorStop(1,"rgba(5,5,5,.75)");g.fillStyle=v;g.fillRect(0,0,W,H);
+  if(!force){times.push(t);if(times.length>60)times.shift();if(times.length>10&&(times.length%20===0))$("perf").textContent="frame time: "+((times[times.length-1]-times[0])/(times.length-1)).toFixed(1)+" ms (measured)"}
+  cancelAnimationFrame(raf);if(fx.animated)raf=requestAnimationFrame(()=>frame(false));
+}
+function apply(){
+  fx=effects(S.profile,+S.intensity,mq.matches);
+  try{localStorage.setItem("nm-ambient",JSON.stringify(S))}catch(e){}
+  $("mode").textContent=fx.animated?"Animação ativa.":(mq.matches?"Movimento reduzido do sistema: imagem estática.":"Imagem estática (perfil ou intensidade 0).");
+  if(!fx.animated)$("perf").textContent="frame time: n/a (static)";
+  $("iv").textContent=S.intensity;build();frame(true);if(fx.animated)raf=requestAnimationFrame(()=>frame(false));
+}
+for(const [id,key] of [["env","env"],["profile","profile"],["intensity","intensity"]]){$(id).value=S[key];$(id).addEventListener("input",e=>{S[key]=e.target.value;apply()})}
+$("parallax").checked=!!S.parallax;$("parallax").addEventListener("change",e=>{S.parallax=e.target.checked;apply()});
+addEventListener("pointermove",e=>{if(S.parallax&&fx.parallax){px=e.clientX/W-.5;py=e.clientY/H-.5}});
+$("img").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>50*1024*1024){$("mode").textContent="Arquivo recusado: use PNG, JPEG ou WebP até 50 MiB.";return}
+  const im=new Image();im.onload=()=>{userImg=im;apply()};im.onerror=()=>{$("mode").textContent="Não foi possível ler a imagem."};im.src=URL.createObjectURL(f)});
+$("clear").addEventListener("click",()=>{userImg=null;apply()});
+$("open").addEventListener("click",()=>{const on=$("panel").classList.toggle("on");$("open").setAttribute("aria-expanded",on)});
+mq.addEventListener("change",apply);addEventListener("resize",resize);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(raf);else apply()});
+$("iv").textContent=S.intensity;resize();apply();
+</script>
+</body>
+</html>

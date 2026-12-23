@@ -8,4 +8,6 @@ Operational modules (PARTIAL): `nightmare-ops` with tools-on-demand, store, gove
 
 Sovereign branch: auditor and user roles; NIGHTMARE AI controlled execution core; shell window/workspace/wallpaper logic; authorization scope gate and hardening checks; developer profile checks; Identity Console data layer (CPF masked, reveal gated and audited); status documents (docs/PROJECT_STATUS.md and others). All tested offline only.
 
+Owner Console and ambient desktop previews (shell/web), design system notes; both tested in headless Chromium.
+
 Fixed during development: scratch recovery codes with a leading zero were rejected by pam_google_authenticator (octal parsing); chgrp resolved group names on the host instead of the target root; pytest silently skipped tests/build; the validator flagged the individual-mode hash.
