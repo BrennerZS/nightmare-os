@@ -58,10 +58,10 @@ def fake_root(tmp_path: Path) -> Path:
     (root / "etc" / "passwd").write_text("root:x:0:0:root:/root:/usr/bin/bash\nnobody:x:65534:65534:Nobody:/:/usr/bin/nologin\n")
     (root / "etc" / "shadow").write_text("root:!*:19000::::::\nnobody:!*:19000::::::\n")
     (root / "etc" / "group").write_text(
-        "root:x:0:\nnobody:x:65534:\nnm-owner:x:930:\nnm-admin:x:931:\nnm-operator:x:932:\nnm-analyst:x:933:\nnm-pending:x:939:\n"
+        "root:x:0:\nnobody:x:65534:\nnm-owner:x:930:\nnm-admin:x:931:\nnm-operator:x:932:\nnm-analyst:x:933:\nnm-auditor:x:934:\nnm-user:x:935:\nnm-pending:x:939:\n"
         "systemd-journal:x:190:\n"
     )
-    (root / "etc" / "gshadow").write_text("root:::\nnobody:::\nnm-owner:!::\nnm-admin:!::\nnm-operator:!::\nnm-analyst:!::\nnm-pending:!::\nsystemd-journal:!::\n")
+    (root / "etc" / "gshadow").write_text("root:::\nnobody:::\nnm-owner:!::\nnm-admin:!::\nnm-operator:!::\nnm-analyst:!::\nnm-auditor:!::\nnm-user:!::\nnm-pending:!::\nsystemd-journal:!::\n")
     for f, mode in (("passwd", 0o644), ("group", 0o644), ("shadow", 0o600), ("gshadow", 0o600)):
         (root / "etc" / f).chmod(mode)
     return root

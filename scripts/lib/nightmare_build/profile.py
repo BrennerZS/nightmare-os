@@ -39,7 +39,7 @@ from . import packages as pk
 from .config import REPO_ROOT, BuildConfig
 
 MARKER = ".nightmare-profile"
-LAYERS = ("core", "auth", "boot", "branding", "identity", "modules")
+LAYERS = ("core", "auth", "boot", "branding", "identity", "modules", "ai-future", "shell", "security", "development")
 PLACEHOLDER_RE = re.compile(r"@([A-Z][A-Z0-9_]*)@")
 SKIP_NAMES = {".gitkeep", "permissions.txt", ".DS_Store"}
 SLOGAN = "NIGHTMARE OS \u2014 BUILD FROM ZERO. ENGINEER EVERYTHING."
@@ -326,7 +326,7 @@ def install_python_packages(root: Path, out_dir: Path) -> int:
     """Copy identity/src/<package> and modules/src/<package> into the image (standard library only, no pip at build time)."""
     count = 0
     pkg_dirs = []
-    for layer in ("identity", "modules"):
+    for layer in ("identity", "modules", "ai-future", "shell", "security", "development"):
         src_root = root / layer / "src"
         if src_root.is_dir():
             pkg_dirs += sorted(p for p in src_root.iterdir() if p.is_dir() and (p / "__init__.py").is_file())

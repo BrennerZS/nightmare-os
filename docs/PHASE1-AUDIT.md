@@ -30,7 +30,7 @@ Nothing is classified Broken or Deprecated: the suite is green (336 passed) and 
 3. **Demo data.** The new brief allows clearly labelled sample data; the first forbids fictional SOC events. Decision: real data paths never contain samples; a demo screen may show sample data only when marked "SAMPLE DATA" in the interface, and tests assert that marker.
 4. **Editions.** CORE, DEVELOPER, SECURITY, ENTERPRISE map onto the existing tiers and the build config; the mapping is Phase 2 work.
 5. **Roles.** The brief lists OWNER, ADMIN, OPERATOR, ANALYST, AUDITOR, USER, PENDING. The code has owner, admin, operator, analyst and pending. AUDITOR and USER are missing (Phase 5).
-6. **Independence.** Unchanged: no Dreaming OS material.
+6. **Independence.** Unchanged: nothing is taken from any earlier distribution project (see docs/INDEPENDENCE.md).
 
 ## Gaps against the new brief
 

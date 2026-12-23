@@ -70,7 +70,7 @@ step_pam() {
 step_accounts_layout() {
     need /usr/lib/sysusers.d/nightmare.conf
     systemd-sysusers /usr/lib/sysusers.d/nightmare.conf
-    for group in nm-owner nm-admin nm-operator nm-analyst nm-pending; do
+    for group in nm-owner nm-admin nm-operator nm-analyst nm-auditor nm-user nm-pending; do
         getent group "$group" >/dev/null || die "group $group was not created"
     done
     [[ $(getent group nm-pending | cut -d: -f3) == 939 ]] || die "nm-pending must have GID 939 (passwd refers to it)"

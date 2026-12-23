@@ -41,6 +41,8 @@ ROLES: tuple[Role, ...] = (
     ),
     Role("operator", "nm-operator", 932, frozenset({"system.status", "mfa.self", "identity.list"}), False, ("systemd-journal",)),
     Role("analyst", "nm-analyst", 933, frozenset({"system.status", "mfa.self"}), False, ("wireshark",)),
+    Role("auditor", "nm-auditor", 934, frozenset({"system.status", "mfa.self", "audit.read", "policy.read"}), False, ("systemd-journal",)),
+    Role("user", "nm-user", 935, frozenset({"system.status", "mfa.self"}), False),
     Role("pending", "nm-pending", 939, frozenset({"system.status", "mfa.self"}), False),
 )
 BY_NAME = {r.name: r for r in ROLES}

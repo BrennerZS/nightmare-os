@@ -6,4 +6,6 @@ Foundation: build tooling and size gate, profile assembler and validator, packag
 
 Operational modules (PARTIAL): `nightmare-ops` with tools-on-demand, store, government registry, intelligence case notebook, forensics custody, passive industrial and GNSS analysers, SOC log analysis, isolated lab ruleset, gaming readiness; see tests/modules. Not exercised on a real image.
 
+Sovereign branch: auditor and user roles; NIGHTMARE AI controlled execution core; shell window/workspace/wallpaper logic; authorization scope gate and hardening checks; developer profile checks; status documents (docs/PROJECT_STATUS.md and others). All tested offline only.
+
 Fixed during development: scratch recovery codes with a leading zero were rejected by pam_google_authenticator (octal parsing); chgrp resolved group names on the host instead of the target root; pytest silently skipped tests/build; the validator flagged the individual-mode hash.

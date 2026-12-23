@@ -58,6 +58,11 @@ def build_parser() -> argparse.ArgumentParser:
     x = ls.add_parser("up"); x.add_argument("name"); x.add_argument("--apply", action="store_true")
     x = ls.add_parser("check"); x.add_argument("name")
 
+    x = sub.add_parser("sec"); xs = x.add_subparsers(dest="sub", required=True)
+    y = xs.add_parser("scope-check"); y.add_argument("scope_file", type=Path); y.add_argument("target")
+    y = xs.add_parser("harden"); y.add_argument("--root", type=Path, default=Path("/"))
+    x = sub.add_parser("dev"); x.add_argument("profile")
+
     sub.add_parser("gaming")
     sub.add_parser("ai")
     return p
@@ -131,6 +136,19 @@ def main(argv: list[str] | None = None) -> int:
                 print("lab up; verify with: nightmare-ops lab check", a.name)
             else:
                 ok, msg = labs.check_isolation(a.name); print(msg); return 0 if ok else 1
+        elif a.cmd == "sec":
+            from nightmare_security import hardening, scope
+
+            if a.sub == "scope-check":
+                from datetime import date
+
+                scope.Scope.load(a.scope_file).check(a.target, date.today()); print("in scope")
+            else:
+                _out(hardening.check(a.root))
+        elif a.cmd == "dev":
+            from nightmare_dev import envcheck
+
+            _out(envcheck.check(a.profile))
         elif a.cmd == "gaming":
             _out({"checks": gaming.report(), "note": gaming.DISCLAIMER})
         elif a.cmd == "ai":

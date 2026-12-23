@@ -25,5 +25,5 @@ MODULES: tuple[Module, ...] = (
     Module("soc", "PARTIAL", "real data only, no fictional events"),
     Module("gaming", "PARTIAL", "no universal-compatibility promise; no commercial games without a licence"),
     Module("store", "PARTIAL", "no fictitious catalogue"),
-    Module("ai-future", "PLANNED", "NIGHTMARE AI is PLANNED / NOT INSTALLED in version 1"),
+    Module("ai-future", "PARTIAL", "NIGHTMARE AI core services exist (tool registry, permissions, audit, memory); no model is installed: PLANNED / NOT INSTALLED"),
 )
