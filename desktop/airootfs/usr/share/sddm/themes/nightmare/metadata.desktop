@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=Nightmare
+Description=NIGHTMARE OS login screen
+Author=Nightmare OS Project
+License=GPL-3.0-or-later
+Version=0.1.0-dev
+Type=sddm-theme
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=nightmare
+Theme-API=2.0

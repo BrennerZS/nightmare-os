@@ -84,7 +84,13 @@ step_plymouth() {
 
 step_services() {
     systemctl enable NetworkManager.service nftables.service nightmare-banner.service nightmare-firstrun.service systemd-timesyncd.service >/dev/null
-    systemctl set-default multi-user.target >/dev/null
+    if [[ -e /usr/lib/systemd/system/sddm.service ]]; then
+        # Desktop tier installed: graphical login through SDDM (autologin is never configured).
+        systemctl enable sddm.service >/dev/null
+        systemctl set-default graphical.target >/dev/null
+    else
+        systemctl set-default multi-user.target >/dev/null
+    fi
     local unit
     for unit in NetworkManager.service nftables.service nightmare-banner.service nightmare-firstrun.service systemd-timesyncd.service; do
         [[ $(systemctl is-enabled "$unit") == enabled ]] || die "$unit is not enabled"

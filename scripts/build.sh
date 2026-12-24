@@ -61,6 +61,6 @@ root="$workdir/mkarchiso/x86_64/airootfs"
 [[ -d $root/var/lib/pacman/local ]] || die "no pacman database in $root: cannot write the package report"
 repomap="$workdir/pacman-Sl.txt"
 "${PACMAN:-pacman}" -Sl >"$repomap" 2>/dev/null || : >"$repomap"
-"${nm[@]}" report --root "$root" --iso "$iso" --out-dir "$outdir" --repo-map "$repomap" --tiers "${NM_TIERS:-base,security-core,development-core}"
+"${nm[@]}" report --root "$root" --iso "$iso" --out-dir "$outdir" --repo-map "$repomap" --tiers "${NM_TIERS:-base,security-core,development-core,desktop-plasma}"
 (cd "$outdir" && sha256sum "$(basename "$iso")" > "$(basename "$iso").sha256")
 log "done: $iso"

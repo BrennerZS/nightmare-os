@@ -1,0 +1,24 @@
+# Tier "desktop-plasma": KDE Plasma workspace, themed by the desktop/ layer (no source fork).
+# Package names come from memory of the Arch repositories and are NOT verified against a live mirror:
+# run scripts/verify-packages.sh before the first build. Expected download size: not measured.
+plasma-desktop
+plasma-workspace
+kwin
+sddm
+konsole
+dolphin
+plasma-nm
+plasma-pa
+powerdevil
+kscreen
+xdg-desktop-portal-kde
+kde-gtk-config
+breeze
+breeze-icons
+qt6-wayland
+qt5-wayland
+pipewire
+pipewire-pulse
+wireplumber
+noto-fonts
+noto-fonts-emoji
