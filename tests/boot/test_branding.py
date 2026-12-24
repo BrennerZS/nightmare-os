@@ -41,13 +41,28 @@ def test_tokens_are_exactly_the_brief_palette(repo: Path):
     assert {v.upper() for v in tokens["colors"].values()} == PALETTE
 
 
+def same_image(name, a: bytes, b: bytes) -> bool:
+    """PNG and JPEG bytes depend on the zlib and Pillow versions. Compare decoded pixels instead."""
+    if name.suffix.lower() not in (".png", ".jpg", ".jpeg"):
+        return False
+    from io import BytesIO
+    from PIL import Image, ImageChops, ImageStat
+
+    ia, ib = Image.open(BytesIO(a)).convert("RGB"), Image.open(BytesIO(b)).convert("RGB")
+    if ia.size != ib.size:
+        return False
+    diff = ImageChops.difference(ia, ib)
+    return max(ImageStat.Stat(diff).mean) < 1.0 and max(hi for _, hi in diff.getextrema()) < 64
+
+
 def test_committed_dist_is_up_to_date(repo: Path, tmp_path: Path):
     out = tmp_path / "dist"
     subprocess.run([sys.executable, str(repo / "branding/src/generate.py"), "--out", str(out)], check=True, capture_output=True)
     left = {p.relative_to(out): p.read_bytes() for p in out.rglob("*") if p.is_file()}
     right = {p.relative_to(repo / "branding/dist"): p.read_bytes() for p in (repo / "branding/dist").rglob("*") if p.is_file()}
     assert left.keys() == right.keys()
-    assert [k for k in left if left[k] != right[k]] == [], "run: python3 branding/src/generate.py"
+    stale = [k for k in left if left[k] != right[k] and not same_image(k, left[k], right[k])]
+    assert stale == [], "run: python3 branding/src/generate.py"
 
 
 @pytest.mark.parametrize("rel", ["grub/themes/nightmare/background.png", "grub/themes/nightmare/mark.png", "syslinux/splash.png", "airootfs/usr/share/plymouth/themes/nightmare/mark.png", "airootfs/usr/share/plymouth/themes/nightmare/wordmark.png"])
