@@ -19,7 +19,7 @@ jobs:
         run: make lint
       - name: Independence guard
         run: make independence
-      - name: Tests (fast, as root: they use useradd --root, real PAM and nft -c)
+      - name: Tests (fast, run as root)
         run: sudo -E env "PATH=$PATH" make test-fast
       - name: Tests (real GRUB in QEMU, software emulation)
         run: python3 -m pytest tests/boot -q -m qemu
