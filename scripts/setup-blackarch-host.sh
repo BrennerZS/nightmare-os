@@ -67,7 +67,16 @@ signer="$(signer_from_status <<<"$status")"
 is_pinned "$signer" || die "keyring signed by $signer, which is NOT in $signers_file: refusing to continue"
 log "keyring signature valid, signer $signer is pinned"
 
-pacman -U --noconfirm "$pkg"
+# The keyring package cannot be verified by pacman yet: its signing key is not in the pacman keyring
+# (that is what this package installs). It was verified above with gpg against the pinned fingerprints,
+# so this single transaction skips pacman's own signature check through a temporary config.
+[[ -d /etc/pacman.d/gnupg ]] || pacman-key --init
+tmp_conf="$tmp/pacman-nosig.conf"
+{
+    printf '[options]\nSigLevel = Never\nLocalFileSigLevel = Never\n'
+    grep -E '^(Architecture|RootDir|DBPath|CacheDir|LogFile|GPGDir|HookDir)' "$pacman_conf" || true
+} >"$tmp_conf"
+pacman --config "$tmp_conf" -U --noconfirm "$pkg"
 pacman-key --populate blackarch
 
 curl_out="$mirror_dir/blackarch-mirrorlist"
