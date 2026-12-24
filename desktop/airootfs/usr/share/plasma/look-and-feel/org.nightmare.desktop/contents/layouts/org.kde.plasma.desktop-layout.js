@@ -3,7 +3,7 @@
 var panel = new Panel();
 panel.location = "bottom";
 panel.height = 2 * Math.floor(gridUnit * 2.5 / 2);
-panel.floating = false;
+panel.floating = true;
 
 panel.addWidget("org.kde.plasma.kickoff");
 panel.addWidget("org.kde.plasma.pager");

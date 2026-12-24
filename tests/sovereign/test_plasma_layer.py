@@ -146,3 +146,24 @@ def test_committed_dist_has_plasma_files(repo):
     base = repo / "branding/dist/airootfs/usr/share"
     assert (base / "color-schemes/Nightmare.colors").is_file()
     assert (base / "wallpapers/Nightmare/metadata.json").is_file()
+
+
+def test_wallpaper_has_three_resolutions_and_login_background():
+    f = plasma.files()
+    for rel, size in (("2560x1440.jpg", (2560, 1440)), ("3840x2160.jpg", (3840, 2160))):
+        key = next(k for k in f if k.endswith(rel))
+        assert Image.open(io.BytesIO(f[key])).size == size
+    bg = Image.open(io.BytesIO(f["usr/share/sddm/themes/nightmare/background.jpg"]))
+    assert bg.size == (1920, 1080)
+
+
+def test_wallpaper_is_dark_enough_for_readable_icons():
+    img = Image.open(io.BytesIO(plasma.wallpaper())).convert("L").resize((64, 36), Image.BOX)
+    assert sum(img.tobytes()) / (64 * 36) < 70
+
+
+def test_login_theme_uses_background_and_keeps_palette(repo):
+    qml = (repo / "desktop/airootfs/usr/share/sddm/themes/nightmare/Main.qml").read_text()
+    assert "background.jpg" in qml
+    for h in set(re.findall(r"#[0-9A-Fa-f]{6}\b", qml)):
+        assert h.upper() in PALETTE, h

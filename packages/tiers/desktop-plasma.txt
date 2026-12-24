@@ -22,3 +22,13 @@ pipewire-pulse
 wireplumber
 noto-fonts
 noto-fonts-emoji
+
+# extras for a complete desktop (5 GB limit allows them; sizes unmeasured)
+spectacle
+ark
+kate
+gwenview
+plasma-systemmonitor
+kdeplasma-addons
+kvantum
+okular

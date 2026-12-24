@@ -1,0 +1,13 @@
+[Plugins]
+blurEnabled=true
+contrastEnabled=true
+slidingpopupsEnabled=true
+magiclampEnabled=true
+squashEnabled=false
+
+[Windows]
+BorderlessMaximizedWindows=false
+
+[org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze

@@ -11,16 +11,36 @@ Rectangle {
 
     property string failure: ""
 
+    Image { anchors.fill: parent; source: "background.jpg"; fillMode: Image.PreserveAspectCrop; asynchronous: true }
+    Rectangle { anchors.fill: parent; color: "#050505"; opacity: 0.45 }
+
+    Column {
+        anchors { left: parent.left; bottom: parent.bottom; leftMargin: 48; bottomMargin: 40 }
+        spacing: 2
+        Text { id: clock; color: "#F5F5F5"; font.pixelSize: 64; font.family: "monospace"; text: Qt.formatTime(new Date(), "hh:mm") }
+        Text { color: "#A6A6A6"; font.pixelSize: 16; font.family: "monospace"; text: Qt.formatDate(new Date(), "dddd, d MMMM yyyy") }
+        Timer { interval: 10000; running: true; repeat: true; onTriggered: clock.text = Qt.formatTime(new Date(), "hh:mm") }
+    }
+
     Connections {
         target: sddm
         function onLoginFailed() { root.failure = "Usuário ou senha incorretos."; password.text = ""; password.focus = true }
     }
 
+    Rectangle {
+        anchors.centerIn: parent
+        width: Math.min(452, root.width - 16)
+        height: form.implicitHeight + 48
+        color: "#101010"; opacity: 0.92; border.color: "#9F1423"
+    }
+
     Column {
+        id: form
         anchors.centerIn: parent
         width: Math.min(420, root.width - 32)
         spacing: 12
 
+        Rectangle { width: parent.width; height: 3; color: "#E32636" }
         Text { text: "NIGHTMARE OS"; color: "#F5F5F5"; font.pixelSize: 28; font.bold: true; font.letterSpacing: 4; font.family: "monospace" }
         Text { text: "BUILD FROM ZERO. ENGINEER EVERYTHING."; color: "#A6A6A6"; font.pixelSize: 11; font.letterSpacing: 2; font.family: "monospace" }
 

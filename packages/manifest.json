@@ -909,6 +909,102 @@
       "in_default_iso": true,
       "dual_use": false,
       "note": "Desktop component, not a security tool. Size not measured."
+    },
+    {
+      "package": "spectacle",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?name=spectacle",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Desktop component (screenshots), not a security tool. Size not measured."
+    },
+    {
+      "package": "ark",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?name=ark",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Desktop component (archives), not a security tool. Size not measured."
+    },
+    {
+      "package": "kate",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?name=kate",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Desktop component (text editor), not a security tool. Size not measured."
+    },
+    {
+      "package": "gwenview",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?name=gwenview",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Desktop component (image viewer), not a security tool. Size not measured."
+    },
+    {
+      "package": "plasma-systemmonitor",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?name=plasma-systemmonitor",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Desktop component (system monitor), not a security tool. Size not measured."
+    },
+    {
+      "package": "kdeplasma-addons",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?name=kdeplasma-addons",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Desktop component (widgets), not a security tool. Size not measured."
+    },
+    {
+      "package": "kvantum",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?name=kvantum",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Desktop component (Qt style engine), not a security tool. Size not measured."
+    },
+    {
+      "package": "okular",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?name=okular",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Desktop component (document viewer), not a security tool. Size not measured."
     }
   ]
 }

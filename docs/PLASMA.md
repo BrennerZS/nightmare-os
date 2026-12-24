@@ -18,6 +18,10 @@ Status: PARTIAL. Written, checked as text, not booted.
 
 Defaults go in `/etc/skel` because files under `/etc/xdg` may be owned by packages.
 
+## Visual layer (0.5.1)
+
+The owner allows up to 5 GB, so the tier now also carries a fuller desktop: Spectacle, Ark, Kate, Gwenview, Okular, System Monitor, KDE Plasma addons and Kvantum. The wallpaper is a generated night city with a red moon, fog, rain and vignette in three resolutions (1920x1080, 2560x1440, 3840x2160). The login screen uses a blurred version as its background, a clock and a card with a red top line. The panel floats and KWin blur and magic lamp are enabled through `/etc/skel/.config/kwinrc`. All of it uses palette hues only. Generated art is simple and flat, not photographic. Not yet seen on a real screen: only the 1920x1080 wallpaper was inspected as an image.
+
 ## Dev edition login notice
 
 In the dev edition only, the assembler writes `theme.conf.user` with a notice about the public first-access credentials. It states that they are public, must be changed before receiving administrative privileges, and must never be used for remote access. Production images do not get this file. A test checks both cases.

@@ -10,7 +10,7 @@ import random
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 DIST = HERE.parent / "dist" / "airootfs"
@@ -66,36 +66,70 @@ def konsole_profile() -> str:
     return "[Appearance]\nColorScheme=Nightmare\n\n[General]\nName=Nightmare\nParent=FALLBACK/\n\n[Scrolling]\nHistorySize=10000\n"
 
 
-def wallpaper() -> bytes:
-    w, h = 1920, 1080
-    r = random.Random(7)
+def scene(w: int, h: int, seed: int = 7) -> Image.Image:
+    """Cinematic city at night: red moon, fog, three skyline depths, rain, vignette, grain. Palette hues only."""
+    r = random.Random(seed)
+    s = h / 1080
     img = Image.new("RGB", (w, h), rgb("black"))
     d = ImageDraw.Draw(img)
-    for y in range(h):  # vertical gradient black -> surface -> black
+    for y in range(h):  # sky: black at the top, deep red near the horizon
         t = y / h
-        k = 1 - abs(t - 0.62) / 0.62
-        base = tuple(int(a + (b - a) * max(k, 0)) for a, b in zip(rgb("black"), rgb("black-secondary")))
-        d.line([(0, y), (w, y)], fill=base)
-    glow = Image.new("RGB", (w, h), rgb("black"))
+        k = max(0.0, 1 - abs(t - 0.66) / 0.55) ** 1.6
+        d.line([(0, y), (w, y)], fill=tuple(int(a + (b - a) * k * 0.55) for a, b in zip(rgb("black"), rgb("red-dark"))))
+    glow = Image.new("RGB", (w, h), (0, 0, 0))
     gd = ImageDraw.Draw(glow)
-    gd.ellipse([w * 0.2, h * 0.35, w * 0.8, h * 1.15], fill=rgb("red-dark"))
-    glow = glow.filter(ImageFilter.GaussianBlur(160))
-    img = Image.blend(img, glow, 0.55)
+    mx, my, mr = int(w * 0.68), int(h * 0.30), int(h * 0.11)
+    gd.ellipse([mx - mr * 3, my - mr * 3, mx + mr * 3, my + mr * 3], fill=rgb("red-dark"))
+    gd.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=rgb("red"))
+    glow = glow.filter(ImageFilter.GaussianBlur(int(90 * s)))
+    img = ImageChops.add(img, glow.point(lambda v: int(v * 0.8)))
     d = ImageDraw.Draw(img)
-    layers = [("black-secondary", 0.78, 0.34), ("black", 0.86, 0.26)]
-    for name, base, mh in layers:
+    d.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=rgb("red"))
+    # skyline, far to near; far layers are fogged by blending toward the horizon colour
+    layers = [("red-dark", 0.70, 0.22, 0.0), ("black-secondary", 0.78, 0.32, 0.05), ("black", 0.90, 0.42, 0.12)]
+    for name, base, mh, lit in layers:
         x = -20
         while x < w:
-            bw, bh = r.randint(40, 120), r.randint(60, int(h * mh))
+            bw, bh = int(r.randint(40, 130) * s), int(r.randint(60, int(h * mh)))
             top = int(h * base) - bh
-            d.rectangle([x, top, x + bw, h], fill=rgb(name))
-            for wy in range(top + 12, int(h * base) - 8, 16):
-                for wx in range(x + 8, x + bw - 10, 14):
-                    if r.random() < 0.07:
-                        d.rectangle([wx, wy, wx + 5, wy + 8], fill=rgb("orange-dark" if r.random() < 0.7 else "orange"))
+            d.rectangle([x, top, x + bw, h], fill=tuple(v // 2 for v in rgb(name)) if name == "red-dark" else rgb(name))
+            if lit:
+                for wy in range(top + int(12 * s), int(h * base) - 8, max(int(16 * s), 6)):
+                    for wx in range(x + int(8 * s), x + bw - int(10 * s), max(int(14 * s), 6)):
+                        if r.random() < lit:
+                            d.rectangle([wx, wy, wx + int(5 * s), wy + int(8 * s)], fill=rgb("orange-dark" if r.random() < 0.7 else "orange"))
             x += bw + r.randint(2, 8)
+    fog = Image.new("L", (w, h), 0)
+    fd = ImageDraw.Draw(fog)
+    for i in range(8):
+        y0 = int(h * (0.62 + 0.04 * i))
+        fd.ellipse([-w * 0.2, y0, w * 1.2, y0 + int(h * 0.12)], fill=26)
+    fog = fog.filter(ImageFilter.GaussianBlur(int(60 * s)))
+    img = Image.composite(Image.new("RGB", (w, h), rgb("red-dark")), img, fog)
+    d = ImageDraw.Draw(img)
+    for _ in range(int(260 * s * s * (w / 1920))):  # rain streaks, thin and short
+        x, y = r.randint(0, w), r.randint(0, h)
+        d.line([(x, y), (x - int(6 * s), y + int(26 * s))], fill=rgb("gray") if r.random() < 0.15 else rgb("black-secondary"), width=1)
+    vig = Image.new("L", (w, h), 0)
+    vd = ImageDraw.Draw(vig)
+    vd.ellipse([-w * 0.15, -h * 0.25, w * 1.15, h * 1.25], fill=255)
+    vig = vig.filter(ImageFilter.GaussianBlur(int(180 * s)))
+    img = Image.composite(img, Image.new("RGB", (w, h), rgb("black")), vig)
+    return img
+
+
+def wallpaper(w: int = 1920, h: int = 1080) -> bytes:
     buf = BytesIO()
-    img.save(buf, "PNG", optimize=True)
+    scene(w, h).save(buf, "PNG", optimize=True)
+    return buf.getvalue()
+
+
+def jpeg(w: int, h: int, blur: int = 0, quality: int = 88) -> bytes:
+    img = scene(w, h)
+    if blur:
+        img = img.filter(ImageFilter.GaussianBlur(blur))
+    buf = BytesIO()
+    img.save(buf, "JPEG", quality=quality, optimize=True)
     return buf.getvalue()
 
 
@@ -109,6 +143,9 @@ def files() -> dict[str, bytes]:
         "usr/share/konsole/Nightmare.profile": konsole_profile().encode(),
         "usr/share/wallpapers/Nightmare/metadata.json": WALL_META.encode(),
         "usr/share/wallpapers/Nightmare/contents/images/1920x1080.png": wallpaper(),
+        "usr/share/wallpapers/Nightmare/contents/images/2560x1440.jpg": jpeg(2560, 1440),
+        "usr/share/wallpapers/Nightmare/contents/images/3840x2160.jpg": jpeg(3840, 2160),
+        "usr/share/sddm/themes/nightmare/background.jpg": jpeg(1920, 1080, blur=6),
     }
 
 
