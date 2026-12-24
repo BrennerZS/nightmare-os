@@ -179,17 +179,18 @@ jobs:
         run: |
           set -euo pipefail
           iso="$(find build/out -maxdepth 1 -type f -name 'nightmare-os-*.iso' -print -quit)"
-          mkdir -p build/release
+          rel="$RUNNER_TEMP/release"
+          mkdir -p "$rel"
           # A release asset may not exceed 2 GiB, so the ISO is split. Rejoin with: cat <name>.iso.part-* > <name>.iso
-          split -b 1900M -d -a 2 "$iso" "build/release/$(basename "$iso").part-"
-          (cd build/release && sha256sum ./*.part-* > parts.sha256)
-          cp "$iso.sha256" build/release/ 2>/dev/null || true
-          cp build/out/*.md build/out/*.json build/release/ 2>/dev/null || true
+          split -b 1900M -d -a 2 "$iso" "$rel/$(basename "$iso").part-"
+          (cd "$rel" && sha256sum ./*.part-* > parts.sha256)
+          cp "$iso.sha256" "$rel/" 2>/dev/null || true
+          cp build/out/*.md build/out/*.json "$rel/" 2>/dev/null || true
           tag="iso-${{ inputs.edition }}-${GITHUB_RUN_ID}"
           gh release create "$tag" --prerelease --target "$GITHUB_SHA" \
             --title "Nightmare OS ${{ inputs.edition }} ISO (run ${GITHUB_RUN_ID})" \
             --notes "ISO split into parts. Join with: cat nightmare-os-*.iso.part-* > nightmare-os.iso, then verify with the .sha256 file. Built from commit ${GITHUB_SHA}." \
-            build/release/*
+            "$rel"/*
 
       - name: Upload verified ISO artifacts
         id: upload
