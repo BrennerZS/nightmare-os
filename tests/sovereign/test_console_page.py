@@ -102,6 +102,7 @@ def test_full_flow_in_a_real_browser():
         pg.fill("#code", "123456"); pg.click("#mfaForm button.primary")
         pg.wait_for_selector("#app:not([hidden])")
         pg.click("#links a[data-k=users]")
+        pg.wait_for_selector(".chip.sample")
         assert "SAMPLE DATA" in pg.inner_text("#view")
         pg.click("button[data-act=suspend]")
         pg.fill("#cPhrase", "wrong"); pg.fill("#cCode", "123456"); pg.click("#cOk")

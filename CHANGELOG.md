@@ -10,4 +10,8 @@ Sovereign branch: auditor and user roles; NIGHTMARE AI controlled execution core
 
 Owner Console and ambient desktop previews (shell/web), design system notes; both tested in headless Chromium.
 
+Nightmare Shell web preview (shell/web/desktop.html) and ADR 0004.
+
+Plasma desktop layer (tier `desktop-plasma`, `desktop/` layer, generated color scheme, Konsole profile, wallpaper, SDDM theme, dev-only login notice), ADR 0005 and docs/PLASMA.md. PARTIAL: not booted, package names unverified, size unmeasured.
+
 Fixed during development: scratch recovery codes with a leading zero were rejected by pam_google_authenticator (octal parsing); chgrp resolved group names on the host instead of the target root; pytest silently skipped tests/build; the validator flagged the individual-mode hash.

@@ -328,6 +328,13 @@ def generate(out: Path) -> list[Path]:
     shutil.copyfile(HERE / "THIRD-PARTY-NOTICES.txt", lic / "THIRD-PARTY-NOTICES.txt")
 
     (out / "kernel-params.txt").write_text(vt_kernel_params() + "\n", encoding="utf-8")
+    sys.path.insert(0, str(HERE))
+    import plasma  # desktop colour schemes and wallpaper, same tokens
+
+    for rel, data in plasma.files().items():
+        dest = out / "airootfs" / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
     return sorted(p for p in out.rglob("*") if p.is_file())
 
 

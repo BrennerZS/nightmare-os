@@ -66,3 +66,12 @@ Contagens refeitas pelo revisor: 307 testes rápidos e 14 scripts no shellcheck,
 2. Corrigir o que o primeiro build real revelar; só então atualizar as notas "Não avaliado".
 3. Boot da ISO em VM com KVM: kernel, Plymouth, login, troca de senha do `Secret`, MFA.
 4. Resolver L-1 a L-3.
+
+## Addendum 0.5.0-dev: Plasma layer
+
+| Funcionalidade | Existência | Qualidade | Evidência | Teste executado | Problemas | Prioridade |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tier desktop-plasma | Existe | Não verificada | packages/tiers/desktop-plasma.txt; manifest com evidência "unverified" | Teste de consistência (texto) | Nomes de pacote de memória; tamanho não medido | Alta |
+| Look-and-Feel, layout, SDDM | Existe | Não verificada | desktop/airootfs | Presença e conteúdo como texto | Nunca carregado por Plasma/Qt; sintaxe QML/JS não validada | Alta |
+| Esquema de cores, Konsole, wallpaper | Existe | Boa na checagem de paleta e contraste | branding/src/plasma.py | Paleta, contraste 4.5, wallpaper sem azul/roxo | Aparência real não vista | Média |
+| Aviso dev no login | Existe | Boa | assembler | Dev tem aviso; produção não | Exibição real não vista | Média |

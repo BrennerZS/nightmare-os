@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "Nightmare",
+        "Name": "Nightmare",
+        "Authors": [
+            {
+                "Name": "Nightmare OS Project"
+            }
+        ],
+        "License": "GPL-3.0-or-later"
+    },
+    "KPackageStructure": "Wallpaper/Images"
+}

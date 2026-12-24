@@ -12,6 +12,18 @@ An Arch Linux host (or the privileged `archlinux` container used by `scripts/bui
 
 `build.sh` stops at the first failing step: profile assembly and validation, package existence check, `mkarchiso`, the size gate, the package report and checksums.
 
+## Default tiers and the desktop
+
+The default tiers are `base,security-core,development-core,desktop-plasma`. The last one installs KDE Plasma from the Arch repositories with the Nightmare theming layer (docs/PLASMA.md). Its size is not measured: the size gate decides. To build without a desktop, set `NM_TIERS=base,security-core,development-core`; the image then boots to a text console.
+
+## How to compile (owner)
+
+Option A, GitHub Actions: push the repository to a private GitHub repository and run the `build-iso` workflow. Download the ISO, the package report and the checksums from the run artifacts. Send the log if a step fails.
+
+Option B, local Arch host as root: `scripts/setup-blackarch-host.sh`, `pacman -Syy`, `scripts/verify-packages.sh` (checks every package name with `pacman -Si`; fix the tier files if it reports missing names), then `scripts/build.sh`.
+
+Neither route has been executed yet. Expect to fix package names on the first run.
+
 ## Editions
 
 * `dev` (default): ships the public temporary account **Secret / Legion**. The login banner shows it. The account has no administrative rights until its password has really been changed. The credentials are public: never use them for remote authentication or as production credentials. SSH is disabled and `DenyUsers Secret` is set.

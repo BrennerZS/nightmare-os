@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Id": "org.nightmare.desktop",
+        "Name": "Nightmare",
+        "Description": "NIGHTMARE OS global theme: black, white, crimson and orange.",
+        "Authors": [{"Name": "Nightmare OS Project"}],
+        "License": "GPL-3.0-or-later",
+        "Version": "0.1.0-dev"
+    },
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "X-Plasma-APIVersion": "2"
+}

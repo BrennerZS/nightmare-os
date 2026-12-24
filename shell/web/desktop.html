@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nightmare Shell</title>
+<style>
+:root{--bg:#050505;--surface:#101010;--fg:#F5F5F5;--mute:#A6A6A6;--red:#E32636;--red-d:#9F1423;--org:#FF781F;--org-d:#D95716;--accent:#E32636;--accent-d:#9F1423;
+--line:rgba(166,166,166,.24);--mono:ui-monospace,"JetBrains Mono","DejaVu Sans Mono",Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--panel:48px;--t-fast:120ms;--t-base:220ms;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font:14px/1.45 var(--sans);-webkit-tap-highlight-color:transparent;user-select:none}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--org);outline-offset:1px}
+.mono{font-family:var(--mono)}.mute{color:var(--mute)}
+button{background:transparent;border:1px solid var(--line);min-height:36px;padding:0 12px;cursor:pointer;transition:background var(--t-fast),border-color var(--t-fast)}
+button:hover{border-color:var(--accent)}
+button.pri{background:var(--accent-d);border-color:var(--accent);font-weight:700}button.pri:hover{background:var(--org);color:var(--bg);border-color:var(--org)}
+button.dng{border-color:var(--org-d);color:var(--org)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:0;min-height:36px;padding:0 10px;user-select:text}
+textarea{padding:10px;resize:none}
+#wall{position:fixed;inset:0;width:100%;height:100%}
+#dim{position:fixed;inset:0;background:var(--bg);opacity:0;pointer-events:none;z-index:900}
+/* layout: work area depends on panel position */
+body{--pt:0px;--pb:var(--panel);--pl:0px}
+body[data-panel=top]{--pt:var(--panel);--pb:0px}
+body[data-panel=left]{--pl:var(--panel);--pb:0px}
+body[data-float=on]{--gap:8px}
+#work{position:fixed;left:var(--pl);right:0;top:var(--pt);bottom:var(--pb)}
+#panel{position:fixed;z-index:700;display:flex;align-items:center;gap:6px;padding:0 8px;background:rgba(16,16,16,.96);border-top:2px solid var(--accent-d)}
+body[data-panel=bottom] #panel{left:0;right:0;bottom:0;height:var(--panel)}
+body[data-panel=top] #panel{left:0;right:0;top:0;height:var(--panel);border-top:0;border-bottom:2px solid var(--accent-d)}
+body[data-panel=left] #panel{left:0;top:0;bottom:0;width:var(--panel);flex-direction:column;padding:8px 0;border-top:0;border-right:2px solid var(--accent-d)}
+body[data-float=on][data-panel=bottom] #panel{left:8px;right:8px;bottom:8px}
+body[data-float=on][data-panel=bottom]{--pb:calc(var(--panel) + 8px)}
+.pbtn{min-width:40px;height:36px;padding:0 8px;display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;white-space:nowrap}
+.pbtn:hover{border-color:var(--line)}
+#launchBtn svg{width:22px;height:22px}#launchBtn svg path{fill:none;stroke:var(--fg);stroke-width:5}#launchBtn svg line{stroke:var(--accent);stroke-width:6}
+#tasks{display:flex;gap:4px;flex:1;min-width:0;overflow:hidden}
+body[data-panel=left] #tasks{flex-direction:column;align-items:center}
+.task{max-width:170px;min-width:36px;overflow:hidden;text-overflow:ellipsis;border-bottom:2px solid transparent;font-size:13px}
+.task[aria-pressed=true]{border-bottom-color:var(--accent);background:rgba(166,166,166,.1)}
+.task.min{color:var(--mute)}
+.wsp{display:flex;gap:2px}.wsp button{min-width:28px;min-height:28px;padding:0;font:600 12px var(--mono);border-color:transparent;color:var(--mute)}.wsp button[aria-pressed=true]{color:var(--fg);border-color:var(--accent)}
+.tray{display:flex;align-items:center;gap:2px}
+body[data-panel=left] .tray,body[data-panel=left] .wsp{flex-direction:column}
+.badge{background:var(--org);color:var(--bg);font:700 11px var(--mono);padding:0 5px;min-width:18px;text-align:center}
+.clock{font:600 13px/1.1 var(--mono);text-align:right;padding:0 8px}
+body[data-panel=left] .clock{text-align:center;padding:0;font-size:11px}
+/* windows */
+.win{position:absolute;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--line);min-width:240px;min-height:140px;box-shadow:0 8px 28px rgba(5,5,5,.55)}
+.win.active{border-top-color:var(--accent);border-color:rgba(166,166,166,.5)}
+.win.anim{transition:left var(--t-base) var(--ease),top var(--t-base) var(--ease),width var(--t-base) var(--ease),height var(--t-base) var(--ease)}
+.win.opening{animation:pop var(--t-base) var(--ease)}@keyframes pop{from{opacity:0;transform:scale(.97)}}
+.tb{display:flex;align-items:center;gap:8px;height:36px;padding-left:12px;cursor:default;touch-action:none;flex:none}
+.tb .ttl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 12px var(--mono);letter-spacing:.04em;color:var(--mute)}
+.win.active .ttl{color:var(--fg)}
+.ctl{display:flex}.ctl button{border:0;min-width:40px;min-height:36px;padding:0;font:14px var(--mono)}.ctl button:hover{background:rgba(166,166,166,.16)}.ctl .x:hover{background:var(--red-d)}
+.wbody{flex:1;min-height:0;overflow:auto;border-top:1px solid var(--line);position:relative}
+.rz{position:absolute;touch-action:none}.rz.r{right:-3px;top:8px;bottom:8px;width:7px;cursor:ew-resize}.rz.b{bottom:-3px;left:8px;right:8px;height:7px;cursor:ns-resize}.rz.br{right:-3px;bottom:-3px;width:14px;height:14px;cursor:nwse-resize}
+#snapprev{position:absolute;z-index:600;border:2px solid var(--accent);background:rgba(227,38,54,.12);pointer-events:none;transition:all var(--t-fast) var(--ease)}
+/* popovers */
+.pop{position:fixed;z-index:800;background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--accent);box-shadow:0 10px 32px rgba(5,5,5,.6);animation:pop var(--t-base) var(--ease)}
+#launcher{width:min(520px,calc(100vw - 16px));height:min(560px,calc(100vh - var(--panel) - 24px));display:flex;flex-direction:column}
+#launcher input{margin:12px;width:calc(100% - 24px)}
+#lres{flex:1;overflow:auto;padding:0 8px 12px}
+.cat{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:12px 8px 4px}
+.app{display:flex;gap:12px;align-items:center;width:100%;border:0;text-align:left;padding:8px;min-height:48px}
+.app[aria-selected=true],.app:hover{background:rgba(227,38,54,.14)}
+.app svg,.ico{width:24px;height:24px;flex:none;fill:none;stroke:var(--fg);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.app small{display:block;color:var(--mute)}
+#qs{width:290px;padding:16px}#nc{width:340px;max-height:60vh;overflow:auto;padding:12px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px 0}
+.note{padding:10px;border:1px solid var(--line);margin-bottom:8px}.note b{display:block}.note span{color:var(--mute);font-size:13px}
+.empty{padding:20px;border:1px dashed var(--line);color:var(--mute)}
+#ctx{position:fixed;z-index:850;background:var(--surface);border:1px solid var(--line);min-width:200px;padding:4px 0}
+#ctx button{display:block;width:100%;text-align:left;border:0}
+.widget{position:absolute;background:rgba(16,16,16,.82);border:1px solid var(--line);border-left:3px solid var(--accent);padding:12px 14px;touch-action:none}
+.widget .big{font:700 36px/1 var(--mono)}
+.widget textarea{width:220px;height:90px;display:block;margin-top:6px}
+/* apps */
+.term{background:var(--bg);height:100%;display:flex;flex-direction:column;font:13px/1.55 var(--mono);padding:10px}
+.term pre{margin:0;flex:1;overflow:auto;white-space:pre-wrap;user-select:text}
+.term .ln{display:flex;gap:8px}.term .ln input{flex:1;border:0;background:transparent;padding:0;min-height:24px;outline:0}
+.pad{padding:16px}.pad h3{margin:18px 0 8px;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line)}th{font:600 11px var(--mono);letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+.chip{display:inline-block;padding:1px 7px;border:1px solid var(--line);font:600 11px var(--mono);color:var(--mute)}.chip.p{border-color:var(--org-d);color:var(--org)}
+.files{display:grid;grid-template-columns:1fr;height:100%}.fbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px;border-bottom:1px solid var(--line);align-items:center}
+.flist{overflow:auto;padding:4px}.frow{display:flex;gap:10px;align-items:center;padding:6px 10px;min-height:40px;cursor:default;border:1px solid transparent}.frow[aria-selected=true]{border-color:var(--accent);background:rgba(227,38,54,.1)}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow:auto}.tabs button{border:0;border-bottom:2px solid transparent;min-height:40px}.tabs button[aria-selected=true]{border-bottom-color:var(--accent)}
+.fld{margin:14px 0}.fld label{display:block;color:var(--mute);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+dialog{background:var(--surface);color:var(--fg);border:1px solid var(--accent);padding:20px;width:min(420px,calc(100vw - 24px))}dialog::backdrop{background:rgba(5,5,5,.75)}
+.ribbon{position:fixed;left:50%;transform:translateX(-50%);top:6px;z-index:950;background:var(--org-d);color:var(--bg);font:700 11px var(--mono);padding:2px 10px;letter-spacing:.05em;pointer-events:none}
+@media(max-width:700px){.win{min-width:0}.tb{height:40px}.widget{display:none}.task{max-width:90px}.clock span.d{display:none}.pbtn.hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:1ms!important;transition-duration:1ms!important}}
+body.lowres *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body data-panel="bottom">
+<div class="ribbon" role="status">PREVIEW &middot; shell web, nenhum app nativo e nenhum dado do sistema real</div>
+<canvas id="wall" aria-hidden="true"></canvas>
+<div id="work"><div id="snapprev" hidden></div></div>
+<div id="dim"></div>
+<div id="panel" role="toolbar" aria-label="Painel">
+ <button class="pbtn" id="launchBtn" aria-label="Abrir lançador" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M52 10 A30 30 0 1 0 52 70 A23 23 0 1 1 52 10 Z"/><line x1="26" y1="58" x2="62" y2="22"/></svg></button>
+ <div class="wsp" id="wsp" role="group" aria-label="Áreas de trabalho"></div>
+ <div id="tasks" role="group" aria-label="Janelas abertas"></div>
+ <div class="tray">
+  <span class="pbtn hide-s mono mute" id="trNet" title="Estado de rede informado pelo navegador"></span>
+  <span class="pbtn hide-s mono mute" id="trBat" hidden></span>
+  <button class="pbtn" id="qsBtn" aria-label="Configurações rápidas" aria-haspopup="true" aria-expanded="false">&#9881;</button>
+  <button class="pbtn" id="ncBtn" aria-label="Notificações" aria-haspopup="true" aria-expanded="false">&#9993;<span class="badge" id="ncCount" hidden>0</span></button>
+  <div class="clock" id="clock" aria-live="off"></div>
+ </div>
+</div>
+<div id="launcher" class="pop" hidden role="dialog" aria-label="Lançador de aplicativos"><input id="lq" type="search" placeholder="Buscar aplicativos" aria-label="Buscar aplicativos" autocomplete="off"><div id="lres" role="listbox"></div></div>
+<div id="qs" class="pop" hidden role="dialog" aria-label="Configurações rápidas">
+ <div class="row"><label for="qVol">Volume</label><input id="qVol" type="range" min="0" max="100"></div><div class="mute" style="font-size:12px">controle visual: o preview não emite áudio</div>
+ <div class="row"><label for="qBri">Brilho</label><input id="qBri" type="range" min="30" max="100"></div>
+ <div class="row"><label for="qLow">Baixo recurso</label><input id="qLow" type="checkbox"></div>
+ <div class="row"><label for="qDnd">Não perturbe</label><input id="qDnd" type="checkbox"></div>
+</div>
+<div id="nc" class="pop" hidden role="dialog" aria-label="Central de notificações"></div>
+<div id="ctx" hidden role="menu"></div>
+<dialog id="ask"><form method="dialog"><h3 id="aT" style="margin:0 0 8px"></h3><div id="aL" class="mute" style="margin-bottom:8px"></div><input id="aI" style="width:100%"><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button value="no">Cancelar</button><button class="pri" id="aOk" value="yes">OK</button></div></form></dialog>
+
+<script id="nm-data" type="application/json">{"iso_limit_gb": 5, "modules": [{"name": "shell", "note": "text-mode environment (login banner, prompt, Owner Console); graphical Nightmare Shell is PLANNED", "status": "PARTIAL"}, {"name": "security", "note": "tier security-core is in the ISO; heavy tools are installed on demand", "status": "PARTIAL"}, {"name": "development", "note": "tier development-core is in the ISO; extended toolchains on demand", "status": "PARTIAL"}, {"name": "government", "note": "public sources only, each with provenance, date and terms", "status": "PARTIAL"}, {"name": "intelligence", "note": "human review required; no tracking of people, no automatic attribution", "status": "PARTIAL"}, {"name": "forensics", "note": "read-only evidence handling", "status": "PARTIAL"}, {"name": "industrial", "note": "passive or simulated only; never writes to real controllers", "status": "PARTIAL"}, {"name": "labs", "note": "isolated labs, malware analysis without external network by default", "status": "PARTIAL"}, {"name": "gnss", "note": "receive and analyse only; no jamming, no spoofing", "status": "PARTIAL"}, {"name": "soc", "note": "real data only, no fictional events", "status": "PARTIAL"}, {"name": "gaming", "note": "no universal-compatibility promise; no commercial games without a licence", "status": "PARTIAL"}, {"name": "store", "note": "no fictitious catalogue", "status": "PARTIAL"}, {"name": "ai-future", "note": "NIGHTMARE AI core services exist (tool registry, permissions, audit, memory); no model is installed: PLANNED / NOT INSTALLED", "status": "PARTIAL"}], "permissions": ["system.status", "mfa.self", "identity.list", "identity.manage", "identity.role", "identity.reveal", "mfa.reset", "audit.read", "audit.export", "policy.read", "policy.change", "session.elevate"], "policy": {"mfa_required_for": ["audit.export", "identity.manage", "identity.role", "mfa.reset", "policy.change", "session.elevate"], "min_classes": 3, "min_length": 12}, "roles": [{"gid": 930, "group": "nm-owner", "name": "owner", "permissions": ["audit.export", "audit.read", "identity.list", "identity.manage", "identity.reveal", "identity.role", "mfa.reset", "mfa.self", "policy.change", "policy.read", "session.elevate", "system.status"], "sudo": true}, {"gid": 931, "group": "nm-admin", "name": "admin", "permissions": ["audit.read", "identity.list", "mfa.self", "policy.read", "system.status"], "sudo": true}, {"gid": 932, "group": "nm-operator", "name": "operator", "permissions": ["identity.list", "mfa.self", "system.status"], "sudo": false}, {"gid": 933, "group": "nm-analyst", "name": "analyst", "permissions": ["mfa.self", "system.status"], "sudo": false}, {"gid": 934, "group": "nm-auditor", "name": "auditor", "permissions": ["audit.read", "mfa.self", "policy.read", "system.status"], "sudo": false}, {"gid": 935, "group": "nm-user", "name": "user", "permissions": ["mfa.self", "system.status"], "sudo": false}, {"gid": 939, "group": "nm-pending", "name": "pending", "permissions": ["mfa.self", "system.status"], "sudo": false}], "sample_audit": [{"action": "users.add", "actor": "owner", "hash": "0000…exemplo", "outcome": "ok", "seq": 1, "ts": "exemplo"}, {"action": "directory.reveal", "actor": "owner", "hash": "0000…exemplo", "outcome": "ok", "seq": 2, "ts": "exemplo"}, {"action": "directory.reveal", "actor": "admin", "hash": "0000…exemplo", "outcome": "denied", "seq": 3, "ts": "exemplo"}], "sample_users": [{"cpf": "***.***.***-00", "email": "exemplo1@example.invalid", "id": "u-sample01", "mfa": true, "role": "analyst", "suspended": false}, {"cpf": "***.***.***-00", "email": "exemplo2@example.invalid", "id": "u-sample02", "mfa": false, "role": "user", "suspended": false}, {"cpf": "sem CPF", "email": "exemplo3@example.invalid", "id": "u-sample03", "mfa": true, "role": "auditor", "suspended": true}], "tiers": [{"count": 77, "name": "base", "on_demand": false}, {"count": 29, "name": "desktop-plasma", "on_demand": false}, {"count": 22, "name": "development-core", "on_demand": false}, {"count": 7, "name": "development-extended", "on_demand": true}, {"count": 24, "name": "security-core", "on_demand": false}, {"count": 10, "name": "security-heavy", "on_demand": true}]}</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("nm-data").textContent);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PAL={bg:"#050505",surface:"#101010",fg:"#F5F5F5",mute:"#A6A6A6",red:"#E32636",redD:"#9F1423",org:"#FF781F",orgD:"#D95716"};
+const small=()=>innerWidth<700;
+/* ---------- settings ---------- */
+const DEF={accent:"red",env:"rain-city",profile:"standard",intensity:2,panel:"bottom",float:false,size:"m",ws:4,low:false,dnd:false,bri:100,vol:50,widgets:true,note:""};
+let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem("nm-shell")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("nm-shell",JSON.stringify(S))}catch(e){}};
+/* ---------- window geometry (mirrors shell/src/nightmare_shell/windows.py) ---------- */
+function snapRect(a,w){const hw=a.w>>1,hh=a.h>>1,T={left:[a.x,a.y,hw,a.h],right:[a.x+hw,a.y,a.w-hw,a.h],top:[a.x,a.y,a.w,hh],bottom:[a.x,a.y+hh,a.w,a.h-hh],maximize:[a.x,a.y,a.w,a.h],"top-left":[a.x,a.y,hw,hh],"top-right":[a.x+hw,a.y,a.w-hw,hh],"bottom-left":[a.x,a.y+hh,hw,a.h-hh],"bottom-right":[a.x+hw,a.y+hh,a.w-hw,a.h-hh]};if(!T[w])throw new Error("snap");return{x:T[w][0],y:T[w][1],w:T[w][2],h:T[w][3]}}
+function snapZone(a,px,py,e=16){const l=px-a.x<e,r=a.x+a.w-px<=e,t=py-a.y<e,b=a.y+a.h-py<=e;for(const[c,n]of[[t&&l,"top-left"],[t&&r,"top-right"],[b&&l,"bottom-left"],[b&&r,"bottom-right"],[l,"left"],[r,"right"],[t,"maximize"]])if(c)return n;return null}
+/* ---------- wallpaper (rules mirror wallpaper.py effective_effects) ---------- */
+function effects(profile,i,reduced){if(reduced||profile==="low-resource"||i===0)return{animated:false,parallax:false,particles:0,rain:false,ms:0};const k={standard:1,"high-performance":2}[profile];return{animated:true,parallax:i>=2,particles:20*i*k,rain:i>=2&&profile==="high-performance",ms:150*i}}
+const mq=matchMedia("(prefers-reduced-motion: reduce)"),cv=$("#wall"),g=cv.getContext("2d");let W=0,H=0,fx,sky,parts=[],drops=[],raf=0,px=0,py=0;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function curFx(){return effects(S.low?"low-resource":S.profile,+S.intensity,mq.matches)}
+function buildWall(){fx=curFx();const r=rng(11);sky=document.createElement("canvas");sky.width=W;sky.height=H;const s=sky.getContext("2d");const LC=[PAL.surface,"rgba(5,5,5,.55)",PAL.bg];
+ for(let L=0;L<3;L++){let x=-20;const base=H*(.78+L*.06),mh=H*(.34-L*.08);s.fillStyle=LC[L];while(x<W){const w=30+r()*70,h=40+r()*mh;s.fillRect(x,base-h,w,h+H);if(L<2)for(let wy=base-h+10;wy<base-6;wy+=14)for(let wx=x+6;wx<x+w-8;wx+=12)if(r()<.07){s.fillStyle=r()<.7?PAL.orgD:PAL.org;s.globalAlpha=.55;s.fillRect(wx,wy,4,6);s.globalAlpha=1;s.fillStyle=LC[L]}x+=w+2+r()*6}}
+ parts=Array.from({length:fx.particles},()=>({x:r()*W,y:r()*H,v:.3+r()*.9,s:1+r()*2}));drops=Array.from({length:fx.rain?Math.round(W/6):0},()=>({x:r()*W,y:r()*H,l:10+r()*18,v:10+r()*10}))}
+function drawWall(t){const a=g.createLinearGradient(0,0,0,H);
+ if(S.env==="deep-water"){a.addColorStop(0,PAL.bg);a.addColorStop(1,PAL.redD);g.fillStyle=a;g.fillRect(0,0,W,H);for(let i=0;i<14;i++){g.strokeStyle=i%4?"rgba(227,38,54,.22)":"rgba(255,120,31,.18)";g.beginPath();const y0=H*.35+i*H*.045;for(let x=0;x<=W;x+=12){const y=y0+Math.sin(x*.012+(fx.animated?t*.0007:0)+i)*(6+i*.8)+px*i;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}
+ else{a.addColorStop(0,PAL.bg);a.addColorStop(.7,PAL.surface);a.addColorStop(1,PAL.bg);g.fillStyle=a;g.fillRect(0,0,W,H);const rg=g.createRadialGradient(W*.5+px*30,H*.72,10,W*.5+px*30,H*.72,H*.7);rg.addColorStop(0,"rgba(159,20,35,.55)");rg.addColorStop(1,"rgba(159,20,35,0)");g.fillStyle=rg;g.fillRect(0,0,W,H);
+  if(S.env==="rain-city"){g.drawImage(sky,px*-12,py*-6,W,H);g.strokeStyle="rgba(166,166,166,.35)";g.beginPath();for(const d of drops){g.moveTo(d.x,d.y);g.lineTo(d.x-2,d.y+d.l);if(fx.animated){d.y+=d.v;d.x-=.4;if(d.y>H){d.y=-d.l;d.x=Math.random()*W}}}g.stroke()}}
+ g.fillStyle=PAL.org;for(const p of parts){g.globalAlpha=.25+(p.s-1)/4;g.fillRect(p.x+px*p.s*6,p.y,p.s,p.s);if(fx.animated){p.y-=p.v;p.x+=Math.sin(p.y*.02)*.3;if(p.y<-4){p.y=H+4;p.x=Math.random()*W}}}g.globalAlpha=1;
+ const v=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.9);v.addColorStop(0,"rgba(5,5,5,0)");v.addColorStop(1,"rgba(5,5,5,.7)");g.fillStyle=v;g.fillRect(0,0,W,H)}
+function loop(t){drawWall(t||0);cancelAnimationFrame(raf);if(fx.animated&&!document.hidden)raf=requestAnimationFrame(loop)}
+function wallResize(){const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);buildWall();loop(0)}
+addEventListener("pointermove",e=>{if(fx&&fx.parallax){px=e.clientX/W-.5;py=e.clientY/H-.5}});
+/* ---------- state ---------- */
+const WIN=[];let cur=0,zTop=10,nid=1;const NOTES=[];
+const work=()=>({x:0,y:0,w:$("#work").clientWidth,h:$("#work").clientHeight});
+/* ---------- notifications ---------- */
+function notify(title,text){NOTES.unshift({title,text,t:new Date()});renderNC()}
+function renderNC(){const n=NOTES.length;$("#ncCount").textContent=n;$("#ncCount").hidden=!n||S.dnd;
+ $("#nc").innerHTML=(n?`<div class="row" style="margin-top:0"><b>Notificações</b><button id="ncClear">Limpar</button></div>`+NOTES.map(x=>`<div class="note"><b>${esc(x.title)}</b><span>${esc(x.text)}</span></div>`).join(""):`<div class="empty">Sem notificações. Elas aparecem quando você faz algo no preview, nada é inventado.</div>`);
+ const c=$("#ncClear");if(c)c.onclick=()=>{NOTES.length=0;renderNC()}}
+/* ---------- dialogs ---------- */
+function ask(title,label,val="",input=true){return new Promise(res=>{const d=$("#ask");$("#aT").textContent=title;$("#aL").textContent=label;const i=$("#aI");i.hidden=!input;i.value=val;d.onclose=()=>res(d.returnValue==="yes"?(input?i.value.trim():true):null);d.returnValue="no";d.showModal();if(input)i.select()})}
+/* ---------- icons ---------- */
+const IC={term:'<path d="M4 6l6 6-6 6M12 18h8"/>',folder:'<path d="M3 7h6l2 2h10v10H3z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',key:'<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4"/>'};
+const ico=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+/* ---------- virtual file system (in memory) ---------- */
+const FS={t:"d",c:{home:{t:"d",c:{secret:{t:"d",c:{Documentos:{t:"d",c:{}},Downloads:{t:"d",c:{}},Projetos:{t:"d",c:{}},"LEIA-ME.txt":{t:"f",d:"Sistema de arquivos virtual do preview.\nTudo vive na memória desta aba e some ao recarregar.\nNenhum arquivo real é lido ou gravado."}}}}}}};
+function node(path){let n=FS;for(const p of path.split("/").filter(Boolean)){if(!n||n.t!=="d"||!(p in n.c))return null;n=n.c[p]}return n}
+const okName=n=>/^[^\/\0]{1,60}$/.test(n)&&n!=="."&&n!=="..";
+/* ---------- apps ---------- */
+const APPS={
+ terminal:{name:"Terminal",cat:"Sistema",ic:"term",w:640,h:380,open(b){
+  let cwd="/home/secret";const hist=[];let hi=0;b.innerHTML=`<div class="term"><pre aria-live="polite"></pre><div class="ln"><span style="color:var(--accent)" class="pr"></span><input aria-label="Comando" autocomplete="off" spellcheck="false" autocapitalize="none"></div></div>`;
+  const out=b.querySelector("pre"),inp=b.querySelector("input"),pr=b.querySelector(".pr");const P=()=>pr.textContent="secret@nightmare:"+cwd.replace("/home/secret","~")+"$";P();
+  const put=t=>{out.textContent+=t+"\n";out.scrollTop=out.scrollHeight};put("Terminal de preview: os comandos rodam sobre dados embutidos, não sobre um sistema real. Digite help.");
+  const abs=p=>{const parts=(p.startsWith("/")?p:cwd+"/"+p).split("/").filter(Boolean),o=[];for(const x of parts){if(x==="..")o.pop();else if(x!==".")o.push(x)}return"/"+o.join("/")};
+  const C={help:()=>"help about modules roles tiers policy ls cd pwd cat mkdir date echo clear",about:()=>"NIGHTMARE OS · Advanced Operations Platform\nBUILD FROM ZERO. ENGINEER EVERYTHING.\nNIGHTMARE AI: PLANNED / NOT INSTALLED (sem modelo)",
+   modules:()=>D.modules.map(m=>m.name.padEnd(14)+m.status).join("\n"),roles:()=>D.roles.map(r=>r.name.padEnd(10)+r.group.padEnd(12)+"gid "+r.gid+(r.sudo?"  sudo":"")).join("\n"),
+   tiers:()=>D.tiers.map(t=>t.name.padEnd(22)+t.count+" pacotes"+(t.on_demand?"  (sob demanda)":"")).join("\n"),policy:()=>"senha mínima: "+D.policy.min_length+"\ntipos de caractere: "+D.policy.min_classes+"\nMFA recente exigido para:\n  "+D.policy.mfa_required_for.join("\n  "),
+   pwd:()=>cwd,date:()=>new Date().toString(),echo:a=>a.join(" "),clear:()=>{out.textContent="";return null},
+   ls:a=>{const n=node(abs(a[0]||"."));if(!n)return"ls: caminho inexistente";if(n.t==="f")return a[0];return Object.keys(n.c).map(k=>n.c[k].t==="d"?k+"/":k).join("  ")||"(vazio)"},
+   cd:a=>{const p=abs(a[0]||"/home/secret"),n=node(p);if(!n||n.t!=="d")return"cd: não é um diretório";cwd=p;P();return null},
+   cat:a=>{const n=node(abs(a[0]||""));if(!n||n.t!=="f")return"cat: arquivo inexistente";return n.d},
+   mkdir:a=>{if(!a[0]||!okName(a[0]))return"mkdir: nome inválido";const n=node(cwd);if(a[0] in n.c)return"mkdir: já existe";n.c[a[0]]={t:"d",c:{}};return null}};
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){const l=inp.value.trim();put(pr.textContent+" "+l);inp.value="";if(!l)return;hist.push(l);hi=hist.length;const[c,...a]=l.split(/\s+/);const f=Object.prototype.hasOwnProperty.call(C,c)?C[c]:null;const r=f?f(a):"comando não encontrado: "+c;if(r)put(r)}
+   else if(e.key==="ArrowUp"&&hi>0){inp.value=hist[--hi];e.preventDefault()}else if(e.key==="ArrowDown"){inp.value=hi<hist.length-1?hist[++hi]:"";hi=Math.min(hi,hist.length)}});
+  b.addEventListener("pointerdown",()=>setTimeout(()=>{if(!getSelection().toString())inp.focus()},0));setTimeout(()=>inp.focus(),30)}},
+ files:{name:"Arquivos",cat:"Sistema",ic:"folder",w:600,h:400,open(b,win){
+  let path="/home/secret",sel=null;const render=()=>{const n=node(path),ks=Object.keys(n.c).sort((a,c)=>(n.c[a].t===n.c[c].t?a.localeCompare(c):n.c[a].t==="d"?-1:1));
+   b.innerHTML=`<div class="files"><div><div class="fbar"><button data-a="up" aria-label="Pasta acima">&uarr;</button><span class="mono mute" style="flex:1;overflow:hidden;text-overflow:ellipsis">${esc(path)}</span><button data-a="mkdir">Nova pasta</button><button data-a="mkfile">Novo arquivo</button><button data-a="ren">Renomear</button><button class="dng" data-a="del">Excluir</button></div><div class="flist" role="listbox" aria-label="Conteúdo">${ks.map(k=>`<div class="frow" role="option" tabindex="0" data-k="${esc(k)}" aria-selected="${k===sel}">${ico(n.c[k].t==="d"?"folder":"doc")}<span>${esc(k)}</span></div>`).join("")||'<div class="empty" style="margin:8px">Pasta vazia.</div>'}</div></div></div>`};
+  render();
+  const open=k=>{const n=node(path).c[k];if(n.t==="d"){path+="/"+k;sel=null;render()}else openApp("editor",{path:path+"/"+k})};
+  b.addEventListener("click",async e=>{const r=e.target.closest(".frow"),a=e.target.closest("[data-a]");const dir=node(path);
+   if(r){sel=r.dataset.k;b.querySelectorAll(".frow").forEach(x=>x.setAttribute("aria-selected",x===r));return}
+   if(!a)return;const act=a.dataset.a;
+   if(act==="up"){if(path!=="/home/secret"&&path!=="/home"&&path!==""){path=path.split("/").slice(0,-1).join("/")||"/";sel=null;render()}}
+   if(act==="mkdir"||act==="mkfile"){const n=await ask(act==="mkdir"?"Nova pasta":"Novo arquivo","Nome","");if(!n)return;if(!okName(n)||n in dir.c){notify("Arquivos","Nome inválido ou já existente: "+n);return}dir.c[n]=act==="mkdir"?{t:"d",c:{}}:{t:"f",d:""};sel=n;render()}
+   if(act==="ren"&&sel){const n=await ask("Renomear","Novo nome",sel);if(!n||n===sel)return;if(!okName(n)||n in dir.c){notify("Arquivos","Nome inválido ou já existente: "+n);return}dir.c[n]=dir.c[sel];delete dir.c[sel];sel=n;render()}
+   if(act==="del"&&sel){if(await ask("Excluir","Excluir “"+sel+"” da memória do preview? Não há lixeira.","",false)){delete dir.c[sel];notify("Arquivos","Excluído: "+sel);sel=null;render()}}});
+  b.addEventListener("dblclick",e=>{const r=e.target.closest(".frow");if(r)open(r.dataset.k)});b.addEventListener("keydown",e=>{const r=e.target.closest(".frow");if(r&&e.key==="Enter")open(r.dataset.k)})}},
+ editor:{name:"Editor de texto",cat:"Produtividade",ic:"doc",w:520,h:360,hide:true,open(b,win,arg){
+  const p=arg&&arg.path,n=p&&node(p);if(!n||n.t!=="f"){b.innerHTML='<div class="pad"><div class="empty">Abra um arquivo pelo app Arquivos.</div></div>';return}
+  win.title=p.split("/").pop();b.innerHTML=`<div style="display:flex;flex-direction:column;height:100%"><textarea aria-label="Conteúdo" style="flex:1;border:0">${esc(n.d)}</textarea><div class="fbar" style="border-top:1px solid var(--line);border-bottom:0"><span class="mono mute" style="flex:1">${esc(p)}</span><button class="pri">Salvar</button></div></div>`;
+  b.querySelector(".pri").onclick=()=>{n.d=b.querySelector("textarea").value;notify("Editor","Salvo na memória do preview: "+p)}}},
+ settings:{name:"Configurações",cat:"Sistema",ic:"gear",w:640,h:460,open(b){
+  const tabs=["Aparência","Painel","Áreas","Atalhos","Sobre"];let tab=0;
+  const rowS=(id,lab,opts,val)=>`<div class="fld"><label for="${id}">${lab}</label><select id="${id}">${opts.map(o=>`<option value="${o[0]}"${String(o[0])===String(val)?" selected":""}>${o[1]}</option>`).join("")}</select></div>`;
+  const draw=()=>{b.innerHTML=`<div class="tabs" role="tablist">${tabs.map((t,i)=>`<button role="tab" aria-selected="${i===tab}" data-t="${i}">${t}</button>`).join("")}</div><div class="pad">${[
+   rowS("sAcc","Cor de destaque",[["red","Vermelho"],["orange","Laranja"]],S.accent)+rowS("sEnv","Ambiente do papel de parede",[["rain-city","Cidade na chuva"],["embers","Brasas"],["deep-water","Água profunda"]],S.env)+rowS("sProf","Perfil de desempenho",[["low-resource","Baixo recurso (estático)"],["standard","Padrão"],["high-performance","Alto desempenho"]],S.profile)+`<div class="fld"><label for="sInt">Intensidade da animação: <span id="sIv">${S.intensity}</span></label><input id="sInt" type="range" min="0" max="3" value="${S.intensity}" style="width:100%"></div><p class="mute" style="font-size:13px">${mq.matches?"O sistema pede movimento reduzido: o papel de parede fica estático.":"Movimento reduzido do sistema: desligado."}</p>`,
+   rowS("sPan","Posição do painel",[["bottom","Embaixo"],["top","Em cima"],["left","À esquerda"]],S.panel)+rowS("sSize","Tamanho do painel",[["s","Compacto"],["m","Médio"],["l","Grande"]],S.size)+`<div class="fld"><label><input type="checkbox" id="sFlo" ${S.float?"checked":""}> Painel flutuante (só embaixo)</label></div><div class="fld"><label><input type="checkbox" id="sWid" ${S.widgets?"checked":""}> Widgets na área de trabalho</label></div>`,
+   rowS("sWs","Quantidade de áreas de trabalho",[[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6"]],S.ws),
+   `<table><tr><th>Atalho</th><th>Ação</th></tr><tr><td class="mono">Ctrl+Espaço</td><td>Lançador</td></tr><tr><td class="mono">Ctrl+Alt+T</td><td>Terminal</td></tr><tr><td class="mono">Ctrl+Alt+←/→</td><td>Trocar de área</td></tr><tr><td class="mono">Esc</td><td>Fechar menus</td></tr><tr><td class="mono">Arrastar à borda</td><td>Encaixar janela (metades, quartos, maximizar)</td></tr><tr><td class="mono">Duplo clique no título</td><td>Maximizar ou restaurar</td></tr></table><p class="mute" style="font-size:13px">O sistema operacional ou o navegador podem interceptar alguns atalhos.</p>`,
+   `<p><b>Nightmare Shell</b> · preview web</p><p class="mute">Interface do desktop em HTML. Não existe compositor nem apps nativos nesta página. O terminal e os arquivos são simulados e vivem na memória da aba.</p><p class="mute">Agrupamento de janelas, visão geral de áreas e medição de GPU ainda não foram implementados.</p>`][tab]}</div>`};
+  draw();b.addEventListener("click",e=>{const t=e.target.closest("[data-t]");if(t){tab=+t.dataset.t;draw()}});
+  b.addEventListener("input",e=>{const id=e.target.id,v=e.target.type==="checkbox"?e.target.checked:e.target.value;
+   ({sAcc:()=>S.accent=v,sEnv:()=>S.env=v,sProf:()=>S.profile=v,sInt:()=>{S.intensity=+v;$("#sIv").textContent=v},sPan:()=>S.panel=v,sSize:()=>S.size=v,sFlo:()=>S.float=v,sWid:()=>S.widgets=v,sWs:()=>{S.ws=+v;if(cur>=S.ws)cur=S.ws-1}})[id]?.();apply();save()})}},
+ modules:{name:"Módulos",cat:"Segurança",ic:"grid",w:560,h:420,open(b){b.innerHTML=`<div class="pad"><p class="mute">Status vindo do código. PARTIAL = código testado offline, nunca numa imagem real.</p><table><tr><th>Módulo</th><th>Status</th></tr>${D.modules.map(m=>`<tr><td class="mono">${esc(m.name)}</td><td><span class="chip ${m.status==="PARTIAL"?"p":""}">${esc(m.status)}</span></td></tr>`).join("")}</table></div>`}},
+ roles:{name:"Papéis e permissões",cat:"Segurança",ic:"key",w:700,h:440,open(b){b.innerHTML=`<div class="pad"><table><tr><th>Permissão</th>${D.roles.map(r=>`<th>${esc(r.name)}</th>`).join("")}</tr>${D.permissions.map(p=>`<tr><td class="mono">${esc(p)}</td>${D.roles.map(r=>`<td>${r.permissions.includes(p)?"&#10003;":'<span class="mute">&mdash;</span>'}</td>`).join("")}</tr>`).join("")}</table><p class="mute">O Owner Console completo, com login e MFA, está em nightmare-console.html.</p></div>`}},
+ tiers:{name:"Pacotes",cat:"Segurança",ic:"shield",w:520,h:340,open(b){b.innerHTML=`<div class="pad"><p class="mute">Camadas de packages/tiers. Tamanhos reais ainda não foram medidos.</p><table><tr><th>Camada</th><th>Pacotes</th><th>Na ISO</th></tr>${D.tiers.map(t=>`<tr><td class="mono">${esc(t.name)}</td><td>${t.count}</td><td>${t.on_demand?"não (sob demanda)":"sim"}</td></tr>`).join("")}</table></div>`}}
+};
+/* ---------- windows ---------- */
+function openApp(id,arg){const A=APPS[id],a=work(),sm=small();const n=WIN.filter(w=>w.ws===cur).length;
+ const w={id:nid++,app:id,title:A.name,ws:cur,min:false,max:sm,x:40+n*28,y:30+n*28,w:Math.min(A.w,a.w-24),h:Math.min(A.h,a.h-24),prev:null};
+ const el=document.createElement("div");el.className="win opening";el.setAttribute("role","dialog");el.tabIndex=-1;el.innerHTML=`<div class="tb"><span class="ttl"></span><div class="ctl"><button class="mn" aria-label="Minimizar">&#8211;</button><button class="mx" aria-label="Maximizar">&#9633;</button><button class="x" aria-label="Fechar">&#10005;</button></div></div><div class="wbody"></div><i class="rz r"></i><i class="rz b"></i><i class="rz br"></i>`;
+ w.el=el;WIN.push(w);$("#work").appendChild(el);A.open(el.querySelector(".wbody"),w,arg);el.setAttribute("aria-label",w.title);
+ wire(w);place(w);focusWin(w);el.addEventListener("animationend",()=>el.classList.remove("opening"),{once:true});drawTasks();closeAll();return w}
+function place(w,anim){const e=w.el,a=work();e.classList.toggle("anim",!!anim&&!mq.matches&&!S.low);
+ if(w.max){Object.assign(e.style,{left:"0px",top:"0px",width:a.w+"px",height:a.h+"px"})}else{w.w=Math.max(240,Math.min(w.w,a.w));w.h=Math.max(140,Math.min(w.h,a.h));w.x=Math.max(-w.w+80,Math.min(w.x,a.w-80));w.y=Math.max(0,Math.min(w.y,a.h-36));Object.assign(e.style,{left:w.x+"px",top:w.y+"px",width:w.w+"px",height:w.h+"px"})}
+ e.querySelector(".ttl").textContent=w.title;e.hidden=w.ws!==cur||w.min}
+function focusWin(w){WIN.forEach(x=>x.el.classList.toggle("active",x===w));if(w){w.el.style.zIndex=++zTop;w.min=false;w.el.hidden=false;w.focused=zTop;if(!w.el.contains(document.activeElement))w.el.focus({preventScroll:true})}drawTasks()}
+const topWin=()=>WIN.filter(w=>w.ws===cur&&!w.min).sort((a,b)=>b.focused-a.focused)[0];
+function closeWin(w){w.el.remove();WIN.splice(WIN.indexOf(w),1);const t=topWin();if(t)focusWin(t);drawTasks()}
+function toggleMax(w){if(small())return;if(w.max){w.max=false;if(w.prev)Object.assign(w,w.prev)}else{w.prev={x:w.x,y:w.y,w:w.w,h:w.h};w.max=true}place(w,true)}
+function applySnap(w,z){const r=snapRect(work(),z);if(!w.max&&!w.snapped)w.prev={x:w.x,y:w.y,w:w.w,h:w.h};if(z==="maximize"){w.max=true}else{w.max=false;Object.assign(w,r);}w.snapped=z!=="maximize";place(w,true)}
+function wire(w){const e=w.el,tb=e.querySelector(".tb");
+ e.addEventListener("pointerdown",()=>{if(topWin()!==w||!e.classList.contains("active"))focusWin(w)});
+ e.querySelector(".mn").onclick=()=>{w.min=true;e.hidden=true;const t=topWin();WIN.forEach(x=>x.el.classList.remove("active"));if(t)focusWin(t);drawTasks()};
+ e.querySelector(".mx").onclick=()=>toggleMax(w);e.querySelector(".x").onclick=()=>closeWin(w);
+ tb.addEventListener("dblclick",ev=>{if(!ev.target.closest("button"))toggleMax(w)});
+ tb.addEventListener("pointerdown",ev=>{if(ev.target.closest("button")||small()||ev.button)return;tb.setPointerCapture(ev.pointerId);const a=work(),r=$("#work").getBoundingClientRect();let ox=ev.clientX,oy=ev.clientY,sx=w.x,sy=w.y,zone=null;
+  if(w.max||w.snapped){const p=w.prev||{w:560,h:380};const ratio=(ev.clientX-r.left)/a.w;w.max=false;w.snapped=false;w.w=p.w;w.h=p.h;sx=ev.clientX-r.left-p.w*ratio;sy=0;w.x=sx;w.y=sy;place(w)}
+  const mv=m=>{w.x=sx+m.clientX-ox;w.y=Math.max(0,sy+m.clientY-oy);place(w);zone=snapZone(a,m.clientX-r.left,m.clientY-r.top);const sp=$("#snapprev");if(zone){const q=snapRect(a,zone);Object.assign(sp.style,{left:q.x+"px",top:q.y+"px",width:q.w+"px",height:q.h+"px"});sp.hidden=false}else sp.hidden=true};
+  const up=()=>{tb.removeEventListener("pointermove",mv);tb.removeEventListener("pointerup",up);tb.removeEventListener("pointercancel",up);$("#snapprev").hidden=true;if(zone)applySnap(w,zone)};
+  tb.addEventListener("pointermove",mv);tb.addEventListener("pointerup",up);tb.addEventListener("pointercancel",up)});
+ for(const h of e.querySelectorAll(".rz"))h.addEventListener("pointerdown",ev=>{if(w.max||small())return;ev.preventDefault();h.setPointerCapture(ev.pointerId);const ox=ev.clientX,oy=ev.clientY,sw=w.w,sh=w.h;w.snapped=false;
+  const mv=m=>{if(!h.classList.contains("b"))w.w=Math.max(240,sw+m.clientX-ox);if(!h.classList.contains("r"))w.h=Math.max(140,sh+m.clientY-oy);place(w)};
+  const up=()=>{h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up)};h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up)})}
+/* ---------- panel ---------- */
+function drawTasks(){$("#tasks").innerHTML=WIN.filter(w=>w.ws===cur).map(w=>`<button class="pbtn task${w.min?" min":""}" data-id="${w.id}" aria-pressed="${w.el.classList.contains("active")&&!w.min}" title="${esc(w.title)}">${ico(APPS[w.app].ic)}<span class="hide-s">${esc(w.title)}</span></button>`).join("");
+ $("#wsp").innerHTML=Array.from({length:S.ws},(_,i)=>`<button data-ws="${i}" aria-pressed="${i===cur}" aria-label="Área de trabalho ${i+1}">${i+1}</button>`).join("")}
+$("#tasks").addEventListener("click",e=>{const b=e.target.closest(".task");if(!b)return;const w=WIN.find(x=>x.id===+b.dataset.id);if(w.min||!w.el.classList.contains("active"))focusWin(w);else{w.min=true;w.el.hidden=true;WIN.forEach(x=>x.el.classList.remove("active"));const t=topWin();if(t)focusWin(t);drawTasks()}});
+function gotoWs(i){if(i<0||i>=S.ws)return;cur=i;WIN.forEach(w=>place(w));const t=topWin();WIN.forEach(w=>w.el.classList.toggle("active",w===t));drawTasks()}
+$("#wsp").addEventListener("click",e=>{const b=e.target.closest("[data-ws]");if(b)gotoWs(+b.dataset.ws)});
+function clock(){const d=new Date();$("#clock").innerHTML=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+'<br><span class="d mute">'+d.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})+"</span>";$("#clockW")&&($("#clockW .big").textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}))}
+const net=()=>$("#trNet").textContent=navigator.onLine?"rede: online":"rede: offline";addEventListener("online",net);addEventListener("offline",net);
+if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{$("#trBat").hidden=false;$("#trBat").textContent="bat "+Math.round(b.level*100)+"%"};f();b.addEventListener("levelchange",f)}).catch(()=>{});
+/* ---------- popovers ---------- */
+function place2(p,btn){const r=btn.getBoundingClientRect(),pos=document.body.dataset.panel;p.hidden=false;const pw=p.offsetWidth,ph=p.offsetHeight;
+ let l=r.left,t=r.top-ph-6;if(pos==="top"){t=r.bottom+6}if(pos==="left"){l=r.right+6;t=Math.min(r.top,innerHeight-ph-8)}l=Math.max(8,Math.min(l,innerWidth-pw-8));if(t<8)t=8;Object.assign(p.style,{left:l+"px",top:t+"px"})}
+function closeAll(){for(const id of ["launcher","qs","nc","ctx"])$("#"+id).hidden=true;for(const b of ["#launchBtn","#qsBtn","#ncBtn"])$(b).setAttribute("aria-expanded","false")}
+function toggle(id,btn,after){const was=!$("#"+id).hidden;closeAll();if(was)return;place2($("#"+id),btn);btn.setAttribute("aria-expanded","true");after&&after()}
+$("#launchBtn").onclick=()=>toggle("launcher",$("#launchBtn"),()=>{$("#lq").value="";lres();$("#lq").focus()});
+$("#qsBtn").onclick=()=>toggle("qs",$("#qsBtn"));$("#ncBtn").onclick=()=>toggle("nc",$("#ncBtn"),renderNC);
+let lsel=0,lrows=[];function lres(){const q=$("#lq").value.trim().toLowerCase();const items=Object.entries(APPS).filter(([k,a])=>!a.hide&&(!q||(a.name+" "+a.cat).toLowerCase().includes(q)));lrows=items.map(i=>i[0]);lsel=0;
+ const cats=[...new Set(items.map(i=>i[1].cat))];$("#lres").innerHTML=items.length?cats.map(c=>`<div class="cat">${esc(c)}</div>`+items.filter(i=>i[1].cat===c).map(([k,a])=>`<button class="app" role="option" data-app="${k}" aria-selected="${lrows[lsel]===k}">${ico(a.ic)}<span>${esc(a.name)}</span></button>`).join("")).join(""):`<div class="empty" style="margin:8px">Nenhum aplicativo encontrado.</div>`}
+$("#lq").addEventListener("input",lres);$("#lq").addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){lsel=(lsel+(e.key==="ArrowDown"?1:-1)+lrows.length)%Math.max(lrows.length,1);$$("#lres .app").forEach(b=>b.setAttribute("aria-selected",b.dataset.app===lrows[lsel]));e.preventDefault()}else if(e.key==="Enter"&&lrows[lsel])openApp(lrows[lsel])});
+$("#lres").addEventListener("click",e=>{const b=e.target.closest("[data-app]");if(b)openApp(b.dataset.app)});
+/* ---------- apply settings ---------- */
+function apply(){document.body.dataset.panel=S.panel;document.body.dataset.float=S.float&&S.panel==="bottom"?"on":"off";document.body.classList.toggle("lowres",!!S.low);
+ document.documentElement.style.setProperty("--panel",{s:"40px",m:"48px",l:"60px"}[S.size]);
+ const o=S.accent==="orange";document.documentElement.style.setProperty("--accent",o?"#FF781F":"#E32636");document.documentElement.style.setProperty("--accent-d",o?"#D95716":"#9F1423");
+ $("#dim").style.opacity=String((100-S.bri)/100*.7);$("#qVol").value=S.vol;$("#qBri").value=S.bri;$("#qLow").checked=S.low;$("#qDnd").checked=S.dnd;
+ if(S.ws<1)S.ws=4;widgets();drawTasks();if(W){buildWall();loop(0)}WIN.forEach(w=>place(w));renderNC()}
+$("#qVol").oninput=e=>{S.vol=+e.target.value;save()};$("#qBri").oninput=e=>{S.bri=+e.target.value;apply();save()};$("#qLow").onchange=e=>{S.low=e.target.checked;apply();save();notify("Desempenho",S.low?"Modo baixo recurso ligado: papel de parede estático, sem animações.":"Modo baixo recurso desligado.")};$("#qDnd").onchange=e=>{S.dnd=e.target.checked;apply();save()};
+/* ---------- widgets ---------- */
+function widgets(){$$(".widget").forEach(x=>x.remove());if(!S.widgets||small())return;const wk=$("#work");
+ const mk=(id,html,x,y)=>{const d=document.createElement("div");d.className="widget";d.id=id;d.innerHTML=html;d.style.right=x+"px";d.style.top=y+"px";d.style.zIndex=5;wk.appendChild(d);let drag=null;d.addEventListener("pointerdown",e=>{if(e.target.closest("textarea"))return;d.setPointerCapture(e.pointerId);const r=d.getBoundingClientRect(),w=wk.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top,w}});d.addEventListener("pointermove",e=>{if(!drag)return;d.style.right="auto";d.style.left=Math.max(0,e.clientX-drag.dx-drag.w.left)+"px";d.style.top=Math.max(0,e.clientY-drag.dy-drag.w.top)+"px"});d.addEventListener("pointerup",()=>drag=null);return d};
+ mk("clockW",'<div class="mute mono" style="font-size:11px;letter-spacing:.14em">HORA LOCAL</div><div class="big"></div>',24,24);
+ const n=mk("noteW",'<div class="mute mono" style="font-size:11px;letter-spacing:.14em">NOTA RÁPIDA</div><textarea aria-label="Nota rápida" placeholder="Escreva aqui"></textarea>',24,120);const ta=n.querySelector("textarea");ta.value=S.note||"";ta.oninput=()=>{S.note=ta.value;save()};clock()}
+/* ---------- context menu, shortcuts ---------- */
+$("#work").addEventListener("contextmenu",e=>{if(e.target.closest(".win"))return;e.preventDefault();closeAll();const c=$("#ctx");c.innerHTML='<button data-c="term">Abrir terminal</button><button data-c="files">Abrir arquivos</button><button data-c="settings">Configurações</button><button data-c="env">Trocar ambiente</button><button data-c="low">Alternar baixo recurso</button>';c.hidden=false;Object.assign(c.style,{left:Math.min(e.clientX,innerWidth-210)+"px",top:Math.min(e.clientY,innerHeight-190)+"px"})});
+$("#ctx").addEventListener("click",e=>{const k=e.target.dataset.c;if(!k)return;closeAll();if(k==="term")openApp("terminal");else if(k==="files")openApp("files");else if(k==="settings")openApp("settings");else if(k==="env"){const l=["rain-city","embers","deep-water"];S.env=l[(l.indexOf(S.env)+1)%3];apply();save()}else{S.low=!S.low;apply();save()}});
+addEventListener("pointerdown",e=>{if(!e.target.closest(".pop,#panel,#ctx"))closeAll()});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeAll();
+ if(e.ctrlKey&&e.code==="Space"){e.preventDefault();$("#launchBtn").click()}
+ else if(e.ctrlKey&&e.altKey&&e.key.toLowerCase()==="t"){e.preventDefault();openApp("terminal")}
+ else if(e.ctrlKey&&e.altKey&&e.key==="ArrowRight"){e.preventDefault();gotoWs(cur+1)}else if(e.ctrlKey&&e.altKey&&e.key==="ArrowLeft"){e.preventDefault();gotoWs(cur-1)}});
+addEventListener("resize",()=>{wallResize();WIN.forEach(w=>{if(small())w.max=true;place(w)})});mq.addEventListener("change",()=>{buildWall();loop(0)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loop(0)});
+/* ---------- start ---------- */
+apply();wallResize();clock();setInterval(clock,15000);net();
+notify("Nightmare Shell","Preview iniciado. Terminal e arquivos são simulados na memória desta aba.");
+</script>
+</body>
+</html>

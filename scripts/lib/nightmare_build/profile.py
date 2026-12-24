@@ -39,7 +39,7 @@ from . import packages as pk
 from .config import REPO_ROOT, BuildConfig
 
 MARKER = ".nightmare-profile"
-LAYERS = ("core", "auth", "boot", "branding", "identity", "modules", "ai-future", "shell", "security", "development")
+LAYERS = ("core", "auth", "boot", "branding", "identity", "modules", "ai-future", "shell", "security", "development", "desktop")
 PLACEHOLDER_RE = re.compile(r"@([A-Z][A-Z0-9_]*)@")
 SKIP_NAMES = {".gitkeep", "permissions.txt", ".DS_Store"}
 SLOGAN = "NIGHTMARE OS \u2014 BUILD FROM ZERO. ENGINEER EVERYTHING."
@@ -435,6 +435,14 @@ def assemble(
             record["public_password"] = plan.password  # lets the hook notice a re-set to the public password
         (info_dir / "first-access.json").write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         perms["/usr/share/nightmare/first-access.json"] = "0:0:600"
+        if plan.mode == "static-dev":
+            # Welcome-screen notice for the PUBLIC first-access account (dev edition only; production has none).
+            theme_user = airootfs / "usr" / "share" / "sddm" / "themes" / "nightmare" / "theme.conf.user"
+            theme_user.parent.mkdir(parents=True, exist_ok=True)
+            theme_user.write_text(
+                "[General]\nnotice=Primeiro acesso (edicao dev): usuario %s, senha %s. Sao credenciais publicas: troque a senha antes de receber privilegios administrativos. Nunca use para acesso remoto.\n" % (plan.user, plan.password),
+                encoding="utf-8",
+            )
     installed = install_python_packages(root, out_dir)
     layer_counts["python-packages"] = installed
     tiers_dest = info_dir / "tiers"  # read by `nightmare-ops tools`
