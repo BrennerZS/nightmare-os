@@ -1,47 +1,176 @@
-# Builds the ISO in a privileged Arch Linux container and enforces the 5,000,000,000 byte limit.
-# UNTESTED: the authoring sandbox could not reach the Arch or BlackArch mirrors, so the first real
-# run of this workflow is the first real build. Read the log; do not assume it passes.
+ 
 name: build-iso
+
 on:
   workflow_dispatch:
     inputs:
       edition:
-        description: "dev ships the public temporary account; production ships no default credentials"
+        description: "Build edition"
         type: choice
-        options: [dev, production]
+        options:
+          - dev
+          - production
         default: dev
+        required: true
+
       tiers:
-        description: "comma separated package tiers (base is always included)"
-        default: "base,security-core,development-core"
+        description: "Package tiers separated by commas"
+        type: string
+        default: "base,security-core,development-core,desktop-plasma"
+        required: true
+
 permissions:
   contents: read
+
+concurrency:
+  group: nightmare-build-${{ inputs.edition }}
+  cancel-in-progress: false
+
 jobs:
   iso:
+    name: Build Nightmare OS ISO
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Build inside archlinux (privileged)
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate build configuration
+        shell: bash
+        env:
+          NM_TIERS: ${{ inputs.tiers }}
+        run: |
+          set -euo pipefail
+
+          echo "Edition: ${{ inputs.edition }}"
+          echo "Requested tiers: $NM_TIERS"
+
+          allowed_tiers=(
+            base
+            security-core
+            security-heavy
+            development-core
+            development-extended
+            desktop-plasma
+          )
+
+          IFS=',' read -ra requested_tiers <<< "$NM_TIERS"
+
+          if [[ ${#requested_tiers[@]} -eq 0 ]]; then
+            echo "::error::No package tiers specified."
+            exit 1
+          fi
+
+          for raw_tier in "${requested_tiers[@]}"; do
+            tier="${raw_tier//[[:space:]]/}"
+
+            if [[ -z "$tier" ]]; then
+              echo "::error::Empty tier detected."
+              exit 1
+            fi
+
+            found=false
+
+            for allowed in "${allowed_tiers[@]}"; do
+              if [[ "$tier" == "$allowed" ]]; then
+                found=true
+                break
+              fi
+            done
+
+            if [[ "$found" != true ]]; then
+              echo "::error::Unknown tier: $tier"
+              echo "Available tiers: ${allowed_tiers[*]}"
+              exit 1
+            fi
+          done
+
+          echo "Build configuration validated."
+
+      - name: Free runner disk space for the ISO
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Disk space before cleanup:"
+          df -h /
+
+          # These preinstalled SDKs are not used by this Arch/archiso workflow.
+          sudo rm -rf \
+            /usr/local/lib/android \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/share/boost \
+            /usr/local/.ghcup
+
+          sudo apt-get clean
+          sudo rm -rf /var/lib/apt/lists/*
+          docker system prune --all --force --volumes
+
+          echo "Disk space after cleanup:"
+          df -h /
+          available_kb="$(df -Pk / | awk 'NR==2 {print $4}')"
+          if (( available_kb < 8000000 )); then
+            echo "::error::Less than 8 GiB is available after cleanup; refusing to start the ISO build."
+            exit 1
+          fi
+
+      - name: Build inside Arch Linux container
+        shell: bash
         env:
           NM_EDITION: ${{ inputs.edition }}
           NM_TIERS: ${{ inputs.tiers }}
           NM_PRODUCTION_MODE: wizard
-        run: bash scripts/build-in-docker.sh
-      - name: Verify the ISO structure
         run: |
-          iso="$(find build/out -maxdepth 1 -type f -name 'nightmare-os-*.iso' -print -quit)"
-          if [[ -z "$iso" ]]; then
-            echo "ERROR: build completed without producing a Nightmare OS ISO" >&2
+          set -euo pipefail
+          bash scripts/build-in-docker.sh
+
+      - name: Install ISO verification dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso
+
+      - name: Verify generated ISO
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p build/out
+
+          mapfile -t iso_files < <(
+            find build/out -maxdepth 1 \
+              -type f \
+              -name 'nightmare-os-*.iso' \
+              -print | sort
+          )
+
+          if [[ ${#iso_files[@]} -eq 0 ]]; then
+            echo "::error::No Nightmare OS ISO was generated."
             exit 1
           fi
-          bash scripts/verify-iso.sh "$iso"
-      - uses: actions/upload-artifact@v4
-        if: always()
+
+          for iso in "${iso_files[@]}"; do
+            echo "Checking: $iso"
+
+            size=$(stat -c%s "$iso")
+
+            echo "ISO size: $size bytes"
+
+            if (( size > 5000000000 )); then
+              echo "::error::ISO exceeds the 5 GB limit."
+              exit 1
+            fi
+
+            bash scripts/verify-iso.sh "$iso"
+          done
+
+          echo "All generated ISO files passed verification."
+
+      - name: Upload verified ISO artifacts
+        uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: nightmare-os-${{ inputs.edition }}
-          path: |
-            build/out/*.iso
-            build/out/*.sha256
-            build/out/*.md
-            build/out/*.json
-          if-no-files-found: warn
+          path: build/out/
+          if-no-files-found: error
+          retention-days: 14
