@@ -30,7 +30,7 @@ def run_setup(tmp_path: Path, valid_sig_fpr: str | None, pkg: str = "blackarch-k
          'f="${out:-$(basename "$url")}"; echo data > "$f"\n')
     fake(bin_ / "bsdtar", f'echo "%FILENAME%"; echo "{pkg}"\n')
     sig = f'echo "[GNUPG:] VALIDSIG AAAA 2026-01-01 1 0 4 0 1 10 00 {valid_sig_fpr}"' if valid_sig_fpr else 'echo "[GNUPG:] BADSIG"'
-    fake(bin_ / "gpg", f'if [[ "$*" == *--verify* ]]; then {sig}; fi\nexit 0\n')
+    fake(bin_ / "gpg", f'if [[ "$*" == *--verify* ]]; then {sig}; fi\nif [[ "$*" == *--export* ]]; then echo fake-key; fi\nexit 0\n')
     fake(bin_ / "pacman", f'echo "$*" >> "{tmp_path}/pacman.log"\n')
     fake(bin_ / "pacman-key", f'echo "$*" >> "{tmp_path}/pacman.log"\n')
     env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "PACMAN_CONF": str(conf), "MIRRORLIST_DIR": str(mirror)}
@@ -42,7 +42,9 @@ def test_pinned_signer_is_accepted_and_pacman_conf_gets_the_repo_once(tmp_path: 
     r, conf, log = run_setup(tmp_path, PINNED)
     assert r.returncode == 0, r.stderr
     assert conf.read_text().count("[blackarch]") == 1
-    assert "-U --noconfirm blackarch-keyring" in log.read_text() and "--populate blackarch" in log.read_text()
+    text = log.read_text()
+    assert "--lsign-key" in text and "-U --noconfirm blackarch-keyring" in text and "--populate blackarch" in text
+    assert text.index("--lsign-key") < text.index("-U --noconfirm")
 
 
 def test_signer_that_is_not_pinned_is_refused_before_anything_is_installed(tmp_path: Path):

@@ -16,7 +16,6 @@ kde-gtk-config
 breeze
 breeze-icons
 qt6-wayland
-qt5-wayland
 pipewire
 pipewire-pulse
 wireplumber

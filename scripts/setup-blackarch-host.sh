@@ -67,17 +67,24 @@ signer="$(signer_from_status <<<"$status")"
 is_pinned "$signer" || die "keyring signed by $signer, which is NOT in $signers_file: refusing to continue"
 log "keyring signature valid, signer $signer is pinned"
 
-# The keyring package cannot be verified by pacman yet: its signing key is not in the pacman keyring
-# (that is what this package installs). It was verified above with gpg against the pinned fingerprints,
-# so this single transaction skips pacman's own signature check through a temporary config.
-[[ -d /etc/pacman.d/gnupg ]] || pacman-key --init
-tmp_conf="$tmp/pacman-nosig.conf"
-{
-    printf '[options]\nSigLevel = Never\nLocalFileSigLevel = Never\n'
-    grep -E '^(Architecture|RootDir|DBPath|CacheDir|LogFile|GPGDir|HookDir)' "$pacman_conf" || true
-} >"$tmp_conf"
-pacman --config "$tmp_conf" -U --noconfirm "$pkg"
-pacman-key --populate blackarch
+# Export only the signing key whose package signature was just verified.
+signer_key="$tmp/blackarch-signing-key.gpg"
+"$gpg_bin" --export "$signer" > "$signer_key"
+[[ -s "$signer_key" ]] || die "could not export verified signer key"
+
+# Initialize pacman's local keyring before attempting a local signature.
+# In a fresh Arch Linux container, --lsign-key otherwise fails because
+# pacman has no local secret key available yet.
+pacman-key --init || die "could not initialize pacman's keyring"
+
+# Import and locally trust only the already-verified, pinned signer.
+pacman-key --add "$signer_key" || die "could not add the verified BlackArch signing key"
+pacman-key --lsign-key "$signer" || die "could not locally sign the verified BlackArch signing key"
+
+log "verified BlackArch signing key trusted by pacman"
+
+pacman -U --noconfirm "$pkg" || die "failed to install the BlackArch keyring package"
+pacman-key --populate blackarch || die "failed to populate the BlackArch keyring"
 
 curl_out="$mirror_dir/blackarch-mirrorlist"
 "$curl_bin" -sfL "$base_url/blackarch-mirrorlist" -o "$curl_out" || die "cannot fetch the mirror list"

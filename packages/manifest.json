@@ -839,18 +839,6 @@
       "note": "Desktop component, not a security tool. Size not measured."
     },
     {
-      "package": "qt5-wayland",
-      "tier": "desktop-plasma",
-      "origin": "arch",
-      "category": "desktop",
-      "docs": "https://archlinux.org/packages/?name=qt5-wayland",
-      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
-      "membership": "unverified",
-      "in_default_iso": true,
-      "dual_use": false,
-      "note": "Desktop component, not a security tool. Size not measured."
-    },
-    {
       "package": "pipewire",
       "tier": "desktop-plasma",
       "origin": "arch",
