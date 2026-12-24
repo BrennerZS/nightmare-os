@@ -6,11 +6,10 @@ Output goes to branding/dist/airootfs. Run: python3 branding/src/plasma.py (a te
 from __future__ import annotations
 
 import json
-import random
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 DIST = HERE.parent / "dist" / "airootfs"
@@ -29,17 +28,17 @@ def c(name: str) -> str:
 def section(title: str, bg: str, alt: str, fg: str = "white", extra: dict | None = None) -> str:
     d = {
         "BackgroundNormal": c(bg), "BackgroundAlternate": c(alt),
-        "ForegroundNormal": c(fg), "ForegroundInactive": c("gray"), "ForegroundActive": c("orange"),
-        "ForegroundLink": c("orange"), "ForegroundVisited": c("orange-dark"),
-        "ForegroundNegative": c("red"), "ForegroundNeutral": c("orange"), "ForegroundPositive": c("white"),
-        "DecorationFocus": c("red"), "DecorationHover": c("orange"),
+        "ForegroundNormal": c(fg), "ForegroundInactive": c("gray"), "ForegroundActive": c("white"),
+        "ForegroundLink": c("white"), "ForegroundVisited": c("gray"), "ForegroundNegative": c("red"),
+        "ForegroundNeutral": c("gray"), "ForegroundPositive": c("white"),
+        "DecorationFocus": c("red"), "DecorationHover": c("red-dark"),
     }
     d.update(extra or {})
     return f"[Colors:{title}]\n" + "".join(f"{k}={v}\n" for k, v in d.items()) + "\n"
 
 
 def color_scheme() -> str:
-    sel = {"BackgroundNormal": c("red-dark"), "BackgroundAlternate": c("red-dark"), "ForegroundNormal": c("white"), "ForegroundInactive": c("white"), "ForegroundActive": c("white"), "ForegroundLink": c("white"), "ForegroundVisited": c("white"), "ForegroundNegative": c("white"), "ForegroundNeutral": c("white"), "ForegroundPositive": c("white"), "DecorationFocus": c("orange"), "DecorationHover": c("orange")}
+    sel = {"BackgroundNormal": c("red-dark"), "BackgroundAlternate": c("red-dark"), "ForegroundNormal": c("white"), "ForegroundInactive": c("white"), "ForegroundActive": c("white"), "ForegroundLink": c("white"), "ForegroundVisited": c("white"), "ForegroundNegative": c("white"), "ForegroundNeutral": c("white"), "ForegroundPositive": c("white"), "DecorationFocus": c("white"), "DecorationHover": c("white")}
     out = "[ColorEffects:Disabled]\nColor=%s\nColorAmount=0\nColorEffect=0\nContrastAmount=0.65\nContrastEffect=1\nIntensityAmount=0.1\nIntensityEffect=2\n\n" % c("gray")
     out += "[ColorEffects:Inactive]\nChangeSelectionColor=true\nColor=%s\nColorAmount=0.025\nColorEffect=2\nContrastAmount=0.1\nContrastEffect=2\nEnable=false\nIntensityAmount=0\nIntensityEffect=0\n\n" % c("gray")
     out += section("Button", "black-secondary", "black")
@@ -67,49 +66,54 @@ def konsole_profile() -> str:
 
 
 def scene(w: int, h: int, seed: int = 7) -> Image.Image:
-    """Cinematic city at night: red moon, fog, three skyline depths, rain, vignette, grain. Palette hues only."""
-    r = random.Random(seed)
+    """Command Seal: an institutional, government-grade background. Graphite gradient,
+    fine engineering grid, a concentric seal with a five-point star, a red service band.
+    Serious, symmetric, flat. Palette hues only."""
+    import math
+
     s = h / 1080
     img = Image.new("RGB", (w, h), rgb("black"))
     d = ImageDraw.Draw(img)
-    for y in range(h):  # sky: black at the top, deep red near the horizon
+    for y in range(h):  # graphite field: black at the top, lifted steel near the bottom
         t = y / h
-        k = max(0.0, 1 - abs(t - 0.66) / 0.55) ** 1.6
-        d.line([(0, y), (w, y)], fill=tuple(int(a + (b - a) * k * 0.55) for a, b in zip(rgb("black"), rgb("red-dark"))))
-    glow = Image.new("RGB", (w, h), (0, 0, 0))
-    gd = ImageDraw.Draw(glow)
-    mx, my, mr = int(w * 0.68), int(h * 0.30), int(h * 0.11)
-    gd.ellipse([mx - mr * 3, my - mr * 3, mx + mr * 3, my + mr * 3], fill=rgb("red-dark"))
-    gd.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=rgb("red"))
-    glow = glow.filter(ImageFilter.GaussianBlur(int(90 * s)))
-    img = ImageChops.add(img, glow.point(lambda v: int(v * 0.8)))
-    d = ImageDraw.Draw(img)
-    d.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=rgb("red"))
-    # skyline, far to near; far layers are fogged by blending toward the horizon colour
-    layers = [("red-dark", 0.70, 0.22, 0.0), ("black-secondary", 0.78, 0.32, 0.05), ("black", 0.90, 0.42, 0.12)]
-    for name, base, mh, lit in layers:
-        x = -20
-        while x < w:
-            bw, bh = int(r.randint(40, 130) * s), int(r.randint(60, int(h * mh)))
-            top = int(h * base) - bh
-            d.rectangle([x, top, x + bw, h], fill=tuple(v // 2 for v in rgb(name)) if name == "red-dark" else rgb(name))
-            if lit:
-                for wy in range(top + int(12 * s), int(h * base) - 8, max(int(16 * s), 6)):
-                    for wx in range(x + int(8 * s), x + bw - int(10 * s), max(int(14 * s), 6)):
-                        if r.random() < lit:
-                            d.rectangle([wx, wy, wx + int(5 * s), wy + int(8 * s)], fill=rgb("orange-dark" if r.random() < 0.7 else "orange"))
-            x += bw + r.randint(2, 8)
-    fog = Image.new("L", (w, h), 0)
-    fd = ImageDraw.Draw(fog)
-    for i in range(8):
-        y0 = int(h * (0.62 + 0.04 * i))
-        fd.ellipse([-w * 0.2, y0, w * 1.2, y0 + int(h * 0.12)], fill=26)
-    fog = fog.filter(ImageFilter.GaussianBlur(int(60 * s)))
-    img = Image.composite(Image.new("RGB", (w, h), rgb("red-dark")), img, fog)
-    d = ImageDraw.Draw(img)
-    for _ in range(int(260 * s * s * (w / 1920))):  # rain streaks, thin and short
-        x, y = r.randint(0, w), r.randint(0, h)
-        d.line([(x, y), (x - int(6 * s), y + int(26 * s))], fill=rgb("gray") if r.random() < 0.15 else rgb("black-secondary"), width=1)
+        k = (t ** 1.8) * 0.28
+        d.line([(0, y), (w, y)], fill=tuple(int(a + (b - a) * k) for a, b in zip(rgb("black"), rgb("gray"))))
+    # fine engineering grid, barely visible
+    step = int(36 * s)
+    for x in range(0, w, step):
+        d.line([(x, 0), (x, h)], fill=(18, 18, 18), width=1)
+    for y in range(0, h, step):
+        d.line([(0, y), (w, y)], fill=(18, 18, 18), width=1)
+    # the seal: concentric rings, radial ticks, five-point star
+    cx, cy = w // 2, int(h * 0.46)
+    r_out = int(h * 0.30)
+    lw = max(2, int(2 * s))
+    for radius, name in ((r_out, "gray"), (int(r_out * 0.86), "red-dark"), (int(r_out * 0.60), "gray")):
+        dim = tuple(int(v * 0.55) for v in rgb(name))
+        d.ellipse([cx - radius, cy - radius, cx + radius, cy + radius], outline=dim, width=lw)
+    tick_r1 = int(r_out * 0.60)
+    for deg in range(0, 360, 6):
+        a = math.radians(deg)
+        if deg % 30 == 0:
+            tick_r0 = int(r_out * 0.92)
+            shade = tuple(int(v * 0.55) for v in rgb("gray"))
+        else:
+            tick_r0 = int(r_out * 0.86)
+            shade = tuple(int(v * 0.35) for v in rgb("gray"))
+        d.line([cx + tick_r0 * math.cos(a), cy + tick_r0 * math.sin(a),
+                cx + tick_r1 * math.cos(a), cy + tick_r1 * math.sin(a)], fill=shade, width=max(1, int(1.4 * s)))
+    # five-point star, government style: drawn between the inner rings
+    star_r = int(r_out * 0.34)
+    pts = []
+    for i in range(10):
+        ang = math.radians(-90 + i * 36)
+        rad = star_r if i % 2 == 0 else int(star_r * 0.42)
+        pts.append((cx + rad * math.cos(ang), cy + rad * math.sin(ang)))
+    d.polygon(pts, fill=rgb("black-secondary"), outline=tuple(int(v * 0.9) for v in rgb("gray")))
+    # service band: thin red rule above the base, flag-style
+    d.rectangle([0, h - int(10 * s), w, h - int(8 * s)], fill=rgb("red-dark"))
+    d.rectangle([0, h - int(8 * s), w, h], fill=rgb("black"))
+    # vignette keeps the edges deep and the centre readable
     vig = Image.new("L", (w, h), 0)
     vd = ImageDraw.Draw(vig)
     vd.ellipse([-w * 0.15, -h * 0.25, w * 1.15, h * 1.25], fill=255)

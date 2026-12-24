@@ -1,8 +1,8 @@
 [Plugins]
 blurEnabled=true
 contrastEnabled=true
-slidingpopupsEnabled=true
-magiclampEnabled=true
+slidingpopupsEnabled=false
+magiclampEnabled=false
 squashEnabled=false
 
 [Windows]

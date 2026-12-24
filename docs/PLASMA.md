@@ -18,9 +18,9 @@ Status: PARTIAL. Written, checked as text, not booted.
 
 Defaults go in `/etc/skel` because files under `/etc/xdg` may be owned by packages.
 
-## Visual layer (0.5.1)
+## Visual layer (0.6.0)
 
-The owner allows up to 5 GB, so the tier now also carries a fuller desktop: Spectacle, Ark, Kate, Gwenview, Okular, System Monitor, KDE Plasma addons and Kvantum. The wallpaper is a generated night city with a red moon, fog, rain and vignette in three resolutions (1920x1080, 2560x1440, 3840x2160). The login screen uses a blurred version as its background, a clock and a card with a red top line. The panel floats and KWin blur and magic lamp are enabled through `/etc/skel/.config/kwinrc`. All of it uses palette hues only. Generated art is simple and flat, not photographic. Not yet seen on a real screen: only the 1920x1080 wallpaper was inspected as an image.
+The owner allows up to 5 GB, so the tier also carries a fuller desktop: Spectacle, Ark, Kate, Gwenview, Okular, System Monitor, KDE Plasma addons and Kvantum. The desktop follows the **Command Seal** design: an institutional, government-grade look. The wallpaper is a graphite gradient with a faint engineering grid, a concentric seal with radial ticks and a five-point star, and a thin dark-red service band, in three resolutions (1920x1080, 2560x1440, 3840x2160). The login screen is a strict access card ("IDENTIFICAÇÃO DE OPERADOR") over a blurred version of the seal, with a red rule and no playful colors. The panel is fixed (not floating) and KWin keeps blur and contrast while playful effects (magic lamp, sliding popups, squash) are disabled. UI accents are red, gray and white only: the palette's orange hues are reserved for terminal colors and the dev-edition notice, not for interface chrome. All of it uses palette hues only. Generated art is simple and flat, not photographic. Not yet seen on a real screen: only the 1920x1080 wallpaper was inspected as an image.
 
 ## Dev edition login notice
 

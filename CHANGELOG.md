@@ -12,6 +12,8 @@ Owner Console and ambient desktop previews (shell/web), design system notes; bot
 
 Nightmare Shell web preview (shell/web/desktop.html) and ADR 0004.
 
-Plasma desktop layer (tier `desktop-plasma`, `desktop/` layer, generated color scheme, Konsole profile, wallpaper, SDDM theme, dev-only login notice), ADR 0005 and docs/PLASMA.md. PARTIAL: not booted, package names unverified, size unmeasured.
+Plasma desktop layer (tier `desktop-plasma`, `desktop/` layer, generated color scheme, Konsole profile, wallpaper, SDDM theme, dev-only login notice), ADR 0005 and docs/PLASMA.md. PARTIAL: not booted, size unmeasured. All tier package names verified against live core.db/extra.db/blackarch.db on 2026-12-24.
+
+Command Seal restyle (0.6.0): institutional, government-grade desktop. Wallpaper replaced (night city -> graphite command seal with five-point star and service band), UI accents sobered to red/gray/white (orange left the interface chrome), fixed non-floating panel, playful KWin effects disabled, SDDM login restyled as a strict operator access card. Regenerated branding/dist plasma artifacts.
 
 Fixed during development: scratch recovery codes with a leading zero were rejected by pam_google_authenticator (octal parsing); chgrp resolved group names on the host instead of the target root; pytest silently skipped tests/build; the validator flagged the individual-mode hash.
