@@ -39,3 +39,9 @@ The ISO must be at most **5,000,000,000 bytes**. The build fails with exit code 
 ## Status of this document
 
 The pipeline was tested with fakes. **No real ISO has been built yet**; the first real run (locally or through `.github/workflows/build-iso.yml`) will show what still needs fixing.
+
+## First measured build (GitHub Actions, 2026-12-24)
+
+Dev edition with tiers `base,security-core,development-core,desktop-plasma`: 151 packages found, mkarchiso finished, the ISO is 2,243,493,888 bytes (2.09 GiB), the size gate passed with a 2.57 GiB margin, and `scripts/verify-iso.sh` passed its structural checks (kernel, initramfs, squashfs, GRUB, syslinux, El Torito BIOS and UEFI, checksum). Not booted yet.
+
+If the Actions artifact quota is full, run the workflow with `release=true`. The ISO is then attached to a prerelease in parts of 1900 MiB. Join them with `cat nightmare-os-*.iso.part-* > nightmare-os.iso` and compare the checksum with the `.sha256` file.

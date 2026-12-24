@@ -19,8 +19,13 @@ on:
         default: "base,security-core,development-core,desktop-plasma"
         required: true
 
+      release:
+        description: "Also attach the ISO to a prerelease, split in parts under 2 GiB (use when the Actions artifact quota is full)"
+        type: boolean
+        default: false
+
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: nightmare-build-${{ inputs.edition }}
@@ -166,11 +171,41 @@ jobs:
 
           echo "All generated ISO files passed verification."
 
+      - name: Publish ISO parts to a prerelease
+        if: inputs.release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          iso="$(find build/out -maxdepth 1 -type f -name 'nightmare-os-*.iso' -print -quit)"
+          mkdir -p build/release
+          # A release asset may not exceed 2 GiB, so the ISO is split. Rejoin with: cat <name>.iso.part-* > <name>.iso
+          split -b 1900M -d -a 2 "$iso" "build/release/$(basename "$iso").part-"
+          (cd build/release && sha256sum ./*.part-* > parts.sha256)
+          cp "$iso.sha256" build/release/ 2>/dev/null || true
+          cp build/out/*.md build/out/*.json build/release/ 2>/dev/null || true
+          tag="iso-${{ inputs.edition }}-${GITHUB_RUN_ID}"
+          gh release create "$tag" --prerelease --target "$GITHUB_SHA" \
+            --title "Nightmare OS ${{ inputs.edition }} ISO (run ${GITHUB_RUN_ID})" \
+            --notes "ISO split into parts. Join with: cat nightmare-os-*.iso.part-* > nightmare-os.iso, then verify with the .sha256 file. Built from commit ${GITHUB_SHA}." \
+            build/release/*
+
       - name: Upload verified ISO artifacts
+        id: upload
         uses: actions/upload-artifact@v4
         if: success()
+        continue-on-error: true
         with:
           name: nightmare-os-${{ inputs.edition }}
           path: build/out/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 3
+          compression-level: 0
+
+      - name: Report the artifact upload
+        if: always() && steps.upload.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "::warning::The ISO was built and verified, but the artifact upload failed (usually the Actions storage quota). Run again with release=true to get the ISO as a prerelease."
+          [[ "${{ inputs.release }}" == "true" ]] || exit 1
