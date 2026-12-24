@@ -15,7 +15,7 @@ nftables
 kbd
 terminus-font
 libpwquality
-google-authenticator-libpam
+libpam-google-authenticator
 pam-u2f
 libfido2
 openssl

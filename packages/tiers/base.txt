@@ -82,7 +82,7 @@ bind                     # dig / nslookup (same as upstream releng)
 
 # --- identity and authentication ---
 libpwquality
-google-authenticator-libpam
+libpam-google-authenticator
 pam-u2f
 libfido2
 openssl                  # password hashing in the Owner Console (openssl passwd -6)
