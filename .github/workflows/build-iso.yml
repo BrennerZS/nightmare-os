@@ -1,4 +1,4 @@
-
+ 
 name: build-iso
 
 on:
@@ -88,6 +88,33 @@ jobs:
 
           echo "Build configuration validated."
 
+      - name: Free runner disk space for the ISO
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Disk space before cleanup:"
+          df -h /
+
+          # These preinstalled SDKs are not used by this Arch/archiso workflow.
+          sudo rm -rf \
+            /usr/local/lib/android \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/share/boost \
+            /usr/local/.ghcup
+
+          sudo apt-get clean
+          sudo rm -rf /var/lib/apt/lists/*
+          docker system prune --all --force --volumes
+
+          echo "Disk space after cleanup:"
+          df -h /
+          available_kb="$(df -Pk / | awk 'NR==2 {print $4}')"
+          if (( available_kb < 8000000 )); then
+            echo "::error::Less than 8 GiB is available after cleanup; refusing to start the ISO build."
+            exit 1
+          fi
+
       - name: Build inside Arch Linux container
         shell: bash
         env:
@@ -102,6 +129,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y xorriso
+
       - name: Verify generated ISO
         shell: bash
         run: |
