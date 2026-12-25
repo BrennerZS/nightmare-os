@@ -49,3 +49,7 @@ The panel has a launcher that opens Konsole with the Nightmare profile and runs 
 - Root cause found by the second boot test: `/usr/bin/sddm-greeter` needs `libQt5Quick.so.5`, which is not
   installed (the desktop is Qt 6), so the greeter never started. Fix: image-finalize points
   `/usr/bin/sddm-greeter` at `sddm-greeter-qt6`. Not yet confirmed by a boot test.
+- Third boot test: the Qt 6 greeter started on KWin, but the theme fell back to SDDM's embedded one:
+  `Main.qml:72: Cannot assign to non-existent property "currentIndex"`. Cause: `import SddmComponents`
+  shadowed the QtQuick.Controls ComboBox. The import was unused and is removed (regression test added).
+  The rebuilt image has not been boot-tested yet.

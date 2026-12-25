@@ -167,3 +167,10 @@ def test_login_theme_uses_background_and_keeps_palette(repo):
     assert "background.jpg" in qml
     for h in set(re.findall(r"#[0-9A-Fa-f]{6}\b", qml)):
         assert h.upper() in PALETTE, h
+
+
+def test_sddm_theme_does_not_import_sddm_components():
+    """SddmComponents defines its own ComboBox/Button; importing it shadows QtQuick.Controls and
+    the boot test showed 'Cannot assign to non-existent property currentIndex' (theme fell back)."""
+    qml = open("desktop/airootfs/usr/share/sddm/themes/nightmare/Main.qml", encoding="utf-8").read()
+    assert "SddmComponents" not in qml
