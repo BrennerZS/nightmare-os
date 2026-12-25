@@ -1,0 +1,109 @@
+name: boot-test
+
+# Boots a built ISO in QEMU (UEFI and BIOS) and reports what happens: serial log, screen text, screenshots.
+# It reads the ISO from a prerelease made by build-iso with release=true.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag with the ISO parts (empty = newest iso-* prerelease)"
+        required: false
+        default: ""
+      seconds:
+        description: "Seconds to wait before the last screenshot"
+        required: false
+        default: "240"
+
+permissions:
+  contents: read
+
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install QEMU, OVMF, tesseract and xorriso
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 ovmf tesseract-ocr netpbm xorriso imagemagick
+
+      - name: Download the ISO parts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${{ inputs.tag }}"
+          [[ -n "$tag" ]] || tag="$(gh release list --limit 20 --json tagName -q '.[].tagName' | grep '^iso-' | head -1)"
+          echo "release: $tag"
+          mkdir -p iso && cd iso
+          gh release download "$tag" --pattern '*.part-*' --pattern '*.sha256' --pattern 'parts.sha256'
+          sha256sum -c parts.sha256
+          cat ./*.iso.part-* > nightmare.iso
+          ls -l nightmare.iso
+          iso_name="$(ls ./*.iso.sha256 | head -1)"
+          (echo "$(cut -d' ' -f1 "$iso_name")  nightmare.iso" | sha256sum -c -)
+
+      - name: Inspect the ISO boot files
+        run: |
+          set -x
+          xorriso -indev iso/nightmare.iso -report_el_torito plain 2>&1 | tail -20
+          xorriso -indev iso/nightmare.iso -find / -maxdepth 3 -type f 2>/dev/null | head -60
+          xorriso -osirrox on -indev iso/nightmare.iso -extract /boot/grub/grub.cfg iso/grub.cfg 2>/dev/null || true
+          xorriso -osirrox on -indev iso/nightmare.iso -extract /loader iso/loader 2>/dev/null || true
+          cat iso/grub.cfg 2>/dev/null | sed -n 55,120p || true
+
+      - name: Boot in QEMU (UEFI, then BIOS)
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p logs
+          accel=tcg
+          [[ -w /dev/kvm ]] && accel=kvm
+          echo "accelerator: $accel"
+          secs="${{ inputs.seconds }}"
+          run_vm() {
+            name="$1"; shift
+            last=0
+            rm -f "/tmp/$name.mon"
+            qemu-system-x86_64 -machine q35,accel=$accel -cpu max -smp 2 -m 4096 \
+              -display none -vga std -serial "file:logs/$name-serial.log" \
+              -monitor "unix:/tmp/$name.mon,server,nowait" \
+              -drive file=iso/nightmare.iso,media=cdrom,readonly=on -boot d "$@" &
+            pid=$!
+            sleep 3
+            for t in 15 45 90 150 "$secs"; do
+              sleep_for=$(( t - ${last:-0} )); last=$t
+              (( sleep_for > 0 )) && sleep "$sleep_for"
+              echo "screendump logs/$name-$t.ppm" | socat - "UNIX-CONNECT:/tmp/$name.mon" >/dev/null 2>&1 || true
+              sleep 2
+              if [[ -s "logs/$name-$t.ppm" ]]; then
+                convert "logs/$name-$t.ppm" "logs/$name-$t.png" 2>/dev/null || true
+                echo "=== $name screen at ${t}s (OCR) ==="
+                tesseract "logs/$name-$t.png" - 2>/dev/null | sed '/^\s*$/d' | head -40
+                rm -f "logs/$name-$t.ppm"
+              else
+                echo "=== $name: no screendump at ${t}s ==="
+              fi
+            done
+            last=0
+            kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+            echo "=== $name serial log (last 80 lines) ==="
+            tail -n 80 "logs/$name-serial.log" | cut -c1-200
+          }
+          sudo apt-get install -y -qq socat >/dev/null
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/OVMF_VARS.fd
+          run_vm uefi -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+                      -drive if=pflash,format=raw,file=/tmp/OVMF_VARS.fd
+          run_vm bios
+
+      - name: Upload logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: boot-test-logs
+          path: logs/
+          retention-days: 3
