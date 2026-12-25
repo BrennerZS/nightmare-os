@@ -20,7 +20,6 @@ qt6-declarative
 qt6-svg
 qt6-5compat
 qt6-multimedia
-plasma-x11-session
 xorg-server
 xorg-xauth
 xorg-xwayland
