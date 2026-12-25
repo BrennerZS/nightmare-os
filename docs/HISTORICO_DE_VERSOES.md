@@ -1,93 +1,122 @@
-# Nightmare OS: histórico de versões, erros e acertos
+# Nightmare OS: apresentação e histórico por versão
 
-Documento gerado em 2026-12-25. Cobre o trabalho na branch `sovereign` até o commit `273c7c8`.
-Regra deste documento: só consta como "funciona" o que foi comprovado por teste ou log. O resto está marcado como não testado.
+Última atualização: 2026-12-25 (marco v0.5, commit da branch `sovereign`).
+Regra do documento: só consta como "funciona" o que foi comprovado por teste ou log. O resto está marcado como não testado ou não verificado.
+Manutenção: a cada versão nova este arquivo é atualizado (nova seção de versão, resumo e lista "O que falta").
 
-## 1. Resumo rápido
+---
+
+## Apresentação
+
+**Nightmare OS** ("Advanced Operations Platform") é uma distribuição Linux independente, construída do zero sobre Arch Linux e o ecossistema oficial do BlackArch, gerada com Archiso em formato LiveBoot.
+
+- **Identidade:** preto, branco, vermelho e laranja (#050505, #101010, #F5F5F5, #A6A6A6, #E32636, #9F1423, #FF781F, #D95716). Lema: "BUILD FROM ZERO. ENGINEER EVERYTHING."
+- **Desktop:** KDE Plasma dos pacotes do Arch com camada visual própria (tema, cores, papel de parede, login SDDM, launcher próprio). Não é um fork do código do Plasma.
+- **Regras de segurança do projeto:** sem backdoors nem contas ocultas; edição dev traz a conta pública temporária `Secret`/`Legion`, com troca obrigatória antes de qualquer privilégio administrativo e nunca para uso remoto; ferramentas ofensivas só para laboratório próprio ou avaliação autorizada; nunca altera o disco nem o bootloader do Windows automaticamente.
+- **Limite:** ISO de no máximo 5.000.000.000 bytes; o build falha se passar.
+- **Edições previstas:** CORE, DEVELOPER, SECURITY, ENTERPRISE. Só a edição dev foi construída.
+- **Repositório:** `BrennerZS/nightmare-os`, branch de trabalho `sovereign`.
+
+### Estado atual em uma tabela
 
 | Item | Situação | Evidência |
 |---|---|---|
 | ISO gera e passa na checagem estrutural | Funciona | Builds de CI com sucesso, `verify-iso.sh` passou |
-| Tamanho da ISO | 2,26 GB, limite 5 GB | Release `iso-dev-51748611724`: partes de 1.992.294.400 e 265.682.944 bytes |
-| Menu GRUB (UEFI) aparece | Funciona | Teste em QEMU com captura de tela e OCR |
-| Kernel, archiso e systemd chegam ao login em texto | Funciona | Log serial do teste de boot |
-| Tela de login SDDM com tema Nightmare | Carrega sem erro de QML | Log do teste de boot nº 4 |
+| Tamanho | 2,26 GB de 5 GB | Release `iso-dev-51748611724`: partes de 1.992.294.400 e 265.682.944 bytes |
+| Menu GRUB (UEFI) | Funciona | Teste em QEMU com captura e OCR |
+| Kernel, archiso e systemd até o login em texto | Funciona | Log serial do teste de boot |
+| Login SDDM com tema Nightmare | Carrega sem erro de QML | Log do teste de boot nº 8 |
 | Desktop Plasma depois do login | NÃO verificado | Nenhum teste chegou até lá |
-| Aparência real (imagem) da tela | NÃO verificada | Só números (brilho, nº de cores) |
-| Menu BIOS (syslinux) escolher e iniciar sozinho | NÃO resolvido | Menu aparece no serial, mas não houve autoboot dentro da janela |
-| Instalador | Parcial, não testado | Só abre o `archinstall` com confirmação; não copia a camada Nightmare |
-| Edição de produção | Nunca foi gerada | Só a edição dev foi construída |
-| Launcher próprio (plasmoid) | Código escrito, QML nunca validado | Só os testes em Python do indexador passam |
+| Aparência real da tela | NÃO verificada | Só números (brilho, nº de cores) |
+| Autoboot do menu BIOS | NÃO resolvido | Menu aparece no serial, sem autoboot na janela do teste |
+| Instalador | Parcial, não testado | Abre o `archinstall` com confirmação; não copia a camada Nightmare |
+| Edição de produção | Nunca gerada | Só a dev foi construída |
+| Launcher próprio (plasmoid) | QML nunca validado | Só os 14 testes Python do indexador passam |
 
-## 2. Linha do tempo das versões
+---
 
-### Fase 1: base do projeto (antes da fase Sovereign)
-- Estrutura do repositório, perfil Archiso, camadas (core, identity, modules, shell, security, development), tiers de pacotes, manifesto, gates de tamanho (falha acima de 5 GB), documentos e testes.
-- Interface em HTML/CSS/JS (console e desktop de pré-visualização).
+## v0.1: Fundação
 
-### Fase 2: Project Sovereign
-- Edições, Owner Console, identidade, módulos, IA como componente controlado, documentos exigidos.
-- Pedido do dono: usar KDE Plasma modificado. Decisão registrada na ADR 0005: Plasma dos pacotes do Arch mais uma camada própria de tema (Look-and-Feel `org.nightmare.desktop`, esquema de cores, perfil do Konsole, papel de parede, tema do SDDM). Não houve fork do código-fonte do Plasma.
+- Estrutura do repositório, perfil Archiso, camadas (core, identity, modules, shell, security, development), tiers de pacotes, manifesto, gates de tamanho, documentos, testes.
+- Interface HTML/CSS/JS de pré-visualização (console e desktop).
+- **Acertos:** base reproduzível e testada em Python; gate de 5 GB que derruba o build.
+- **Problemas:** nomes de pacote escritos de memória, sem checagem contra o repositório.
 
-### Fase 3: visual e Command Seal
-- Extras de desktop: spectacle, ark, kate, gwenview, plasma-systemmonitor, kdeplasma-addons, kvantum, okular.
-- Pacote "Command Seal" do Hermes (outra IA) integrado: papel de parede institucional com selo de cinco pontas, laranja removido do esquema de cores do KDE, painel fixo, animações do KWin reduzidas, cartão de login "identificação do operador".
+## v0.2: Project Sovereign
 
-### Fase 4: CI e builds (cronologia dos erros)
+- Edições, Owner Console, identidade (papéis OWNER/ADMIN/OPERATOR/ANALYST/AUDITOR/USER/PENDING), módulos, IA como componente controlado, documentos exigidos.
+- Decisão do dono: usar KDE Plasma modificado (ADR 0005): pacotes do Arch mais camada de tema própria, sem fork.
+- **Acertos:** documentação e regras de segurança registradas e cobertas por testes.
+- **Problemas:** nenhum build real ainda; tudo validado só por testes locais.
 
-| # | Erro | Causa | Correção |
-|---|---|---|---|
-| 1 | `unknown tier(s): desktop-plasma` | Workflow rodou na `main`, que não tinha o tier | Rodar na branch `sovereign` |
-| 2 | Keyring BlackArch: `invalid or corrupted package (PGP signature)` | Chave do BlackArch não confiada no pacman | Primeiro um workaround com `SigLevel=Never` (descartado); depois o script `setup-blackarch-host.sh` do `main`, que verifica o assinante fixo e o marca como confiável |
-| 3 | Conflitos de merge e permissões perdidas | Uploads pela web removeram bits de execução e trocaram o symlink `localtime` por cópia | Restaurei permissões e symlink a partir da `sovereign` |
-| 4 | Testes falhando no runner | Testes precisavam de root (`useradd --root`, PAM, `nft -c`) | CI passou a rodar `sudo -E env "PATH=$PATH" make test-fast` |
-| 5 | Teste de imagem do branding instável | Comparava bytes de PNG, que variam com Pillow/zlib | Comparação por pixels decodificados |
-| 6 | YAML quebrado | Nome de passo com dois-pontos | Nome corrigido |
-| 7 | Disco cheio no runner | Imagem grande | Limpeza de disco no início do job (commit do dono) |
-| 8 | Falha no upload do artefato | Cota de armazenamento do Actions esgotada | Opção `release`: divide a ISO em partes de 1900 MB num prerelease |
-| 9 | Falha ao gravar `build/release` | Diretório pertencia ao root | Usar `$RUNNER_TEMP/release` |
-| 10 | Commit/push feito com teste falhando | Eu encadeei commit e push sem condicionar ao resultado dos testes | Corrigido no commit seguinte. Regra adotada: só commitar com testes passando |
-| 11 | `plasma-x11-session` não existe nos repositórios | Nome de pacote escrito de memória | Removido do tier e do manifesto |
+## v0.3: Desktop Plasma e visual
 
-Builds bem-sucedidos de referência: `51661190716`, `51665905626` (2,09 GiB) e `51748611724` (a atual).
+- Tier `desktop-plasma`, Look-and-Feel `org.nightmare.desktop`, esquema de cores, perfil do Konsole, papel de parede, tema SDDM, extras (spectacle, ark, kate, gwenview, plasma-systemmonitor, kdeplasma-addons, kvantum, okular).
+- **Erros e correções do primeiro build:**
 
-### Fase 5: "a ISO não liga" (investigação de boot)
-
-Criei o workflow `boot-test.yml`, que sobe a ISO em QEMU (UEFI, BIOS e boot direto do kernel) e imprime tudo no log. Rodadas e achados:
-
-| Teste | O que mostrou | O que fiz |
+| Erro | Causa | Correção |
 |---|---|---|
-| 1 a 3 | Catálogo El Torito correto, volume `NIGHTMARE_202612`. Menu GRUB UEFI renderiza e inicia. Kernel e systemd chegam ao login em texto. Tela preta no resto | Ajustes no próprio teste (diretório de instalação é `/nightmare`, não `/arch`; códigos de saída; log completo) |
-| 4 (inspeção da imagem) | Xorg, kwin_wayland, plasmashell e SDDM presentes. `sddm-helper exited with 127`: o greeter morria na hora | Pacotes explícitos (Xorg, Mesa, runtime Qt6, ferramentas de VM) |
-| 5 | Ainda 127 com greeter X11 | Troquei o greeter para KWin (Wayland) |
-| 6 | **Causa raiz:** `/usr/bin/sddm-greeter: error while loading shared libraries: libQt5Quick.so.5` | O hook `image-finalize` agora aponta `/usr/bin/sddm-greeter` para `sddm-greeter-qt6` |
-| 7 | Greeter Qt6 roda, mas o tema caía no padrão: `Main.qml:72: Cannot assign to non-existent property "currentIndex"` | `import SddmComponents` (sem uso) escondia o ComboBox do QtQuick.Controls. Removi o import e adicionei teste de regressão |
-| 8 (última) | Tema Nightmare carrega sem erro. Aos 300 s a tela tinha 425 cores a 1280x800 | Sem correção pendente conhecida nessa etapa |
+| `unknown tier(s): desktop-plasma` | Workflow rodou na `main`, que não tem o tier | Rodar na `sovereign` |
+| Keyring BlackArch: PGP inválido | Chave não confiada no pacman | Primeiro `SigLevel=Never` (descartado); depois o `setup-blackarch-host.sh` do `main`, que verifica o assinante fixo e o marca como confiável |
+| Permissões e symlink perdidos | Upload pela web removeu bits de execução e trocou o symlink `localtime` por cópia | Restaurados a partir da `sovereign` |
+| `qt5-wayland` indisponível | Pacote fora do tier correto | Removido do tier e do manifesto |
 
-O workflow de teste ainda termina como falha. A causa provável é o limite de tempo do BIOS/UEFI no QEMU lento, mas isso não foi confirmado.
+## v0.4: CI estável, Command Seal e release em partes
 
-## 3. Menus de boot (GRUB e syslinux)
+- Pacote "Command Seal" do Hermes integrado: papel de parede institucional com selo de cinco pontas, laranja removido do esquema de cores do KDE, painel fixo, animações do KWin reduzidas, cartão de login "identificação do operador".
+- **Erros e correções:**
 
-Reescritos nesta sessão. Entradas: Live pt-BR (padrão), Live inglês, Instalar (marcada "em desenvolvimento"), Gráficos seguros (`nomodeset`), Recuperação (console de texto), Memtest, firmware UEFI, Reiniciar, Desligar. Cada uma com atalho de teclado, tempo de 15 s no GRUB e rodapé explicando as teclas. Testes automáticos do GRUB passam; a aparência no hardware real não foi vista.
+| Erro | Causa | Correção |
+|---|---|---|
+| Testes falhando no runner | Precisavam de root (`useradd --root`, PAM, `nft -c`) | CI roda `sudo -E env "PATH=$PATH" make test-fast` |
+| Teste de branding instável | Comparava bytes de PNG, que variam com Pillow/zlib | Comparação por pixels |
+| YAML quebrado | Nome de passo com dois-pontos | Nome corrigido |
+| Disco cheio no runner | Imagem grande | Limpeza no início do job (commit do dono) |
+| Upload do artefato falhou | Cota do Actions esgotada | Opção `release`: ISO dividida em partes de 1900 MB num prerelease |
+| Falha ao gravar `build/release` | Diretório do root | Uso de `$RUNNER_TEMP/release` |
+| Commit/push com teste falhando | Eu encadeei commit e push sem condicionar ao teste | Corrigido no commit seguinte; regra: só commitar com testes verdes |
 
-## 4. Desktop próprio
+- **Resultado:** builds `51661190716` e `51665905626` com sucesso, ISO de 2,09 GiB (2.243.493.888 bytes), 151 pacotes encontrados, checagem estrutural aprovada.
 
-- Escrito e testado em Python (14 testes): indexador de aplicativos (`nightmare-apps`), grupos, busca, lançamento sem shell, ações de sessão fixas.
-- Escrito, nunca validado: plasmoid `org.nightmare.launcher` (QML), script `nightmare-desktop-safe`.
-- Decisão consciente: barra de tarefas continua a `icontasks` original do Plasma, e não há tema de desktop Plasma próprio além do Look-and-Feel. Motivo: APIs que não consigo testar aqui.
+## v0.5: Boot, menus, launcher e instalador (marco atual)
 
-## 5. Lições aprendidas
+**Motivo:** o dono relatou que a ISO "não liga". Criei o workflow `boot-test.yml`, que sobe a ISO em QEMU (UEFI, BIOS e kernel direto) e imprime tudo no log.
 
-1. Nomes de pacote escritos de memória precisam ser checados contra o repositório (`verify-packages.sh`).
-2. Teste de boot em CI foi o que achou a causa raiz. Sem ele, eu teria continuado chutando.
-3. Testes que passam não provam que o desktop aparece. Só um boot real prova.
+**Investigação do boot:**
+
+| Rodada | O que mostrou | O que fiz |
+|---|---|---|
+| 1 a 3 | Catálogo El Torito correto, volume `NIGHTMARE_202612`; GRUB UEFI renderiza e inicia; kernel e systemd chegam ao login em texto; resto da tela preta | Ajustes no teste (diretório de instalação é `/nightmare`, não `/arch`; códigos de saída; log completo) |
+| 4 | Xorg, kwin_wayland, plasmashell, SDDM presentes; `sddm-helper exited with 127` | Pacotes explícitos: Xorg, Mesa, runtime Qt6, ferramentas de VM |
+| 5 | Ainda 127 com greeter X11 | Greeter passou a rodar no KWin (Wayland) |
+| 6 | **Causa raiz:** `/usr/bin/sddm-greeter` exigia `libQt5Quick.so.5`, ausente | `image-finalize` aponta `/usr/bin/sddm-greeter` para `sddm-greeter-qt6` |
+| 7 | Greeter Qt6 roda, mas o tema caía no padrão: `Main.qml:72: Cannot assign to non-existent property "currentIndex"` | `import SddmComponents` (sem uso) escondia o ComboBox; removido e coberto por teste de regressão |
+| 8 | Tema Nightmare carrega sem erro; aos 300 s a tela tinha 425 cores a 1280x800 | Nenhuma correção pendente conhecida nessa etapa |
+
+**Outros itens entregues nesta versão:**
+- Menus GRUB e syslinux reescritos: Live pt-BR (padrão), Live inglês, Instalar (marcado "em desenvolvimento"), Gráficos seguros (`nomodeset`), Recuperação, Memtest, firmware UEFI, Reiniciar, Desligar, com atalhos e rodapé de ajuda.
+- Launcher próprio: `nightmare-apps` (indexador de apps, grupos, busca, lançamento sem shell, ações de sessão fixas) e plasmoid `org.nightmare.launcher`; script `nightmare-desktop-safe`.
+- `nightmare-install`: pede a palavra `INSTALAR` e então abre o `archinstall`; nunca particiona sozinho nem mexe no boot do Windows.
+- Pacote `plasma-x11-session` removido (não existe nos repositórios).
+- Documento `docs/PLASMA.md` com os achados do boot.
+
+**Resultado:** build `51748611724` com sucesso, ISO de 2,26 GB, 420 testes locais passando. O workflow de teste de boot ainda termina como falha; a causa provável é o tempo limite do BIOS/UEFI no QEMU lento, não confirmada.
+
+**Lições:**
+1. Nome de pacote escrito de memória precisa ser conferido (`verify-packages.sh`).
+2. O teste de boot em CI achou a causa raiz; sem ele eu estaria chutando.
+3. Testes que passam não provam que o desktop aparece; só um boot real prova.
 4. Commit e push só depois de testes verdes.
 
-## 6. O que falta
+---
 
-- Confirmar o desktop Plasma depois do login (ideia: capturar a tela e salvar como evidência legível).
-- Checar sintaxe do QML do plasmoid e do SDDM no CI (`qmllint`).
-- Resolver o autoboot do menu BIOS.
-- Instalador de verdade (copiar a camada Nightmare para o disco).
-- Construir e testar a edição de produção.
-- Testar em hardware real e em VirtualBox/VMware.
+## O que falta
+
+1. Confirmar o desktop Plasma depois do login e guardar a captura de tela como evidência legível.
+2. Verificar a aparência real (painel, menu, papel de parede, login) em imagem.
+3. Checar a sintaxe do QML do plasmoid e do SDDM no CI (`qmllint`).
+4. Resolver o autoboot do menu BIOS e entender por que o teste de boot termina como falha.
+5. Instalador de verdade, que copie a camada Nightmare para o disco.
+6. Construir e testar a edição de produção.
+7. Barra de tarefas e tema de desktop próprios (hoje continua a `icontasks` original).
+8. Testar em VirtualBox, VMware e hardware real.
