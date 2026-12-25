@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Recovery for the Nightmare desktop: switch back to the stock Plasma look-and-feel and layout.
+# Use it when the Nightmare menu does not load. Touches only the current user's Plasma settings.
+set -euo pipefail
+kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage org.kde.breeze.desktop
+rm -f "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
+echo "Stock Plasma layout restored for $USER. Restarting the Plasma shell."
+if systemctl --user restart plasma-plasmashell.service 2>/dev/null; then exit 0; fi
+kquitapp6 plasmashell 2>/dev/null || true
+nohup plasmashell --replace >/dev/null 2>&1 &

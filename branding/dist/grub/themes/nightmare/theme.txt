@@ -55,15 +55,15 @@ title-text: ""
 + boot_menu {
   left = 8%
   top = 22%
-  width = 70%
-  height = 52%
+  width = 84%
+  height = 54%
   item_font = "Nightmare Regular 16"
   selected_item_font = "Nightmare Bold 24"
   item_color = "#F5F5F5"
   selected_item_color = "#050505"
-  item_height = 40
-  item_padding = 14
-  item_spacing = 6
+  item_height = 44
+  item_padding = 16
+  item_spacing = 8
   icon_width = 0
   icon_height = 0
   item_icon_space = 0
@@ -79,7 +79,7 @@ title-text: ""
   height = 24
   font = "Nightmare Regular 16"
   color = "#FF781F"
-  text = "Booting in %d seconds"
+  text = "Iniciando a opcao selecionada em %d segundos. Qualquer tecla pausa a contagem."
 }
 
 + label {
@@ -89,5 +89,5 @@ title-text: ""
   height = 24
   font = "Nightmare Regular 16"
   color = "#A6A6A6"
-  text = "Up/Down select    Enter boot    E edit entry    C command line"
+  text = "Setas: escolher    Enter: iniciar    E: editar    C: linha de comando    atalhos: L U I S R"
 }

@@ -1,0 +1,47 @@
+#!/bin/bash
+# nightmare-install - guided, text-mode installation entry point.
+#
+# STATUS: PARTIAL. This wrapper only prepares and starts the stock Arch installer
+# (archinstall). The result is an Arch Linux + BlackArch base system. The Nightmare
+# layer (shell, desktop, identity, branding) is NOT copied to the target yet.
+#
+# Safety rules: nothing is partitioned, formatted or written to a bootloader by this
+# script. The Windows bootloader and every disk stay untouched until the person
+# confirms the choices inside archinstall itself.
+set -u
+
+say() { printf '%s\n' "$*"; }
+
+if [ "$(id -u)" -ne 0 ]; then
+    say "nightmare-install needs administrative rights."
+    say "Run it with: sudo nightmare-install"
+    exit 1
+fi
+
+if ! command -v archinstall >/dev/null 2>&1; then
+    say "archinstall is not present in this image, so the installer cannot start."
+    say "Nothing was changed."
+    exit 2
+fi
+
+clear 2>/dev/null || true
+cat <<'TXT'
+NIGHTMARE OS - installation (PARTIAL, under development)
+
+ * This starts the stock Arch installer. The installed system will be Arch Linux
+   with the BlackArch repository. The Nightmare desktop and shell are NOT copied yet.
+ * You choose the disk and the partitioning inside archinstall. Nothing is changed
+   before you confirm there. Do not pick a disk that holds data you want to keep.
+ * Dual boot: this tool never edits the Windows bootloader. Pick the bootloader
+   option in archinstall yourself, and back up first.
+ * This live session may have been started without persistence: the password you
+   set here is lost on reboot. The installed system has its own accounts.
+
+TXT
+printf 'Type INSTALAR (all capitals) to start, anything else cancels: '
+read -r answer
+if [ "$answer" != "INSTALAR" ]; then
+    say "Cancelled. Nothing was changed."
+    exit 0
+fi
+exec archinstall

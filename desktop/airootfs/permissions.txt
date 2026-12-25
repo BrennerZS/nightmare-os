@@ -1,0 +1,2 @@
+/usr/bin/nightmare-apps 0:0:755
+/usr/bin/nightmare-desktop-safe 0:0:755

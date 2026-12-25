@@ -121,6 +121,9 @@ jobs:
           unsquashfs -cat iso/airootfs.sfs etc/sddm.conf.d/10-nightmare.conf 2>/dev/null || true
           unsquashfs -cat iso/airootfs.sfs usr/share/sddm/themes/nightmare/theme.conf.user 2>/dev/null | cut -c1-120 || true
           unsquashfs -ls iso/airootfs.sfs 'var/lib/pacman/local/*' 2>/dev/null | grep -E "(mesa|xorg-server|sddm|qt6-wayland|plasma-workspace|kwin|vulkan|virtualbox|open-vm|qemu-guest|xf86-video|linux-firmware)[a-z0-9._+-]*-[0-9]" | sed 's#.*/local/##' | sort -u | head -40 || true
+          echo '=== sddm package files ==='
+          unsquashfs -cat iso/airootfs.sfs 'var/lib/pacman/local/sddm-[0-9]*/files' 2>/dev/null | grep -E 'bin/|lib/sddm' | head -30 || true
+          unsquashfs -ls iso/airootfs.sfs 'usr/bin/sddm*' 'usr/lib/sddm/*' 2>/dev/null | tail -15 || true
           cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/OVMF_VARS.fd
           # Direct kernel boot: full kernel and systemd log on the serial port (no splash, no GRUB).
           xorriso -indev iso/nightmare.iso -find /nightmare -maxdepth 3 2>&1 | head -20 || true

@@ -251,15 +251,15 @@ title-text: ""
 + boot_menu {{
   left = 8%
   top = 22%
-  width = 70%
-  height = 52%
+  width = 84%
+  height = 54%
   item_font = "{regular_name}"
   selected_item_font = "{bold_name}"
   item_color = "{c["white"]}"
   selected_item_color = "{c["black"]}"
-  item_height = 40
-  item_padding = 14
-  item_spacing = 6
+  item_height = 44
+  item_padding = 16
+  item_spacing = 8
   icon_width = 0
   icon_height = 0
   item_icon_space = 0
@@ -275,7 +275,7 @@ title-text: ""
   height = 24
   font = "{regular_name}"
   color = "{c["orange"]}"
-  text = "Booting in %d seconds"
+  text = "Iniciando a opcao selecionada em %d segundos. Qualquer tecla pausa a contagem."
 }}
 
 + label {{
@@ -285,7 +285,7 @@ title-text: ""
   height = 24
   font = "{regular_name}"
   color = "{c["gray"]}"
-  text = "Up/Down select    Enter boot    E edit entry    C command line"
+  text = "Setas: escolher    Enter: iniciar    E: editar    C: linha de comando    atalhos: L U I S R"
 }}
 '''
 

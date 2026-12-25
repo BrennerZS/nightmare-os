@@ -6,4 +6,4 @@ Comment=Account, role, MFA, policy and audit administration (terminal, asks for 
 Exec=konsole --profile Nightmare -e bash -lc "nightmare-owner status; echo; nightmare-owner --help; exec bash"
 Icon=preferences-system-privacy
 Terminal=false
-Categories=System;Security;
+Categories=System;Security;X-Nightmare;

@@ -11,3 +11,14 @@ case $- in
         fi
         ;;
 esac
+
+# Boot menu "install" / "recovery" entries: point to the right tool once, at login.
+case $- in
+    *i*)
+        if grep -qw 'nightmare.mode=install' /proc/cmdline 2>/dev/null; then
+            printf '%s\n' "Install mode: run  sudo nightmare-install  (guided, asks before touching any disk; PARTIAL)."
+        elif grep -qw 'nightmare.mode=recovery' /proc/cmdline 2>/dev/null; then
+            printf '%s\n' "Recovery mode: text console. Desktop reset: nightmare-desktop-safe (inside a desktop session)."
+        fi
+        ;;
+esac

@@ -16,11 +16,27 @@ kde-gtk-config
 breeze
 breeze-icons
 qt6-wayland
+qt6-declarative
+qt6-svg
+qt6-5compat
+qt6-multimedia
+plasma-x11-session
+xorg-server
+xorg-xauth
+xorg-xwayland
+xf86-input-libinput
+mesa
+vulkan-swrast
 pipewire
 pipewire-pulse
 wireplumber
 noto-fonts
 noto-fonts-emoji
+
+# guest integration so the desktop works in VirtualBox/VMware/QEMU (clipboard, resize, graphics)
+virtualbox-guest-utils
+open-vm-tools
+spice-vdagent
 
 # extras for a complete desktop (5 GB limit allows them; sizes unmeasured)
 spectacle

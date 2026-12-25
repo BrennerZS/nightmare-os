@@ -5,7 +5,7 @@ panel.location = "bottom";
 panel.height = 2 * Math.floor(gridUnit * 2.5 / 2);
 panel.floating = false;
 
-panel.addWidget("org.kde.plasma.kickoff");
+panel.addWidget("org.nightmare.launcher");
 panel.addWidget("org.kde.plasma.pager");
 
 var tasks = panel.addWidget("org.kde.plasma.icontasks");

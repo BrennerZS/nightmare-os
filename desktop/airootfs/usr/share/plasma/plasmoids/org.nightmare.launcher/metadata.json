@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Id": "org.nightmare.launcher",
+        "Name": "Nightmare Menu",
+        "Description": "Application menu of the Nightmare desktop: search, groups, Owner Console and session actions",
+        "Icon": "start-here",
+        "Category": "Application Launchers",
+        "Version": "0.1.0",
+        "License": "GPL-3.0-or-later",
+        "Authors": [{"Name": "Nightmare OS Project"}],
+        "EnabledByDefault": true
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

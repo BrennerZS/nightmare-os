@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Nightmare AI
+Comment=Controlled tool execution with audit and human confirmation (terminal). No model installed.
+Exec=konsole --profile Nightmare -e bash -lc "nightmare-ai --help; exec bash"
+Icon=applications-science
+Terminal=false
+Categories=System;X-Nightmare;

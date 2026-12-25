@@ -5,3 +5,4 @@
 /usr/lib/nightmare/image-finalize 0:0:755
 /etc/nightmare/nftables.nft 0:0:600
 /usr/bin/nightmare-persist 0:0:755
+/usr/bin/nightmare-install 0:0:755

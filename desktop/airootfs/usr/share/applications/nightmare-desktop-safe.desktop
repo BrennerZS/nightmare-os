@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Restaurar painel padrao
+Comment=Go back to the stock Plasma panel and menu if the Nightmare menu fails
+Exec=nightmare-desktop-safe
+Icon=edit-undo
+Terminal=false
+Categories=System;X-Nightmare;

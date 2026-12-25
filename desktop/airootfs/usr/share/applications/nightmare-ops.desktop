@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Nightmare Ops
+Comment=Modules: tools on demand, store, SOC, forensics, labs (terminal)
+Exec=konsole --profile Nightmare -e bash -lc "nightmare-ops --help; exec bash"
+Icon=utilities-terminal
+Terminal=false
+Categories=System;Security;X-Nightmare;
