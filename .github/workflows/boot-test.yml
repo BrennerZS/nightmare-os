@@ -4,6 +4,9 @@ name: boot-test
 # It reads the ISO from a prerelease made by build-iso with release=true.
 
 on:
+  push:
+    branches: [sovereign]
+    paths: [".github/workflows/boot-test.yml"]
   workflow_dispatch:
     inputs:
       tag:
@@ -35,7 +38,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="${{ inputs.tag }}"
+          tag="${{ inputs.tag || '' }}"
           [[ -n "$tag" ]] || tag="$(gh release list --limit 20 --json tagName -q '.[].tagName' | grep '^iso-' | head -1)"
           echo "release: $tag"
           mkdir -p iso && cd iso
@@ -63,7 +66,7 @@ jobs:
           accel=tcg
           [[ -w /dev/kvm ]] && accel=kvm
           echo "accelerator: $accel"
-          secs="${{ inputs.seconds }}"
+          secs="${{ inputs.seconds || '240' }}"
           run_vm() {
             name="$1"; shift
             last=0
