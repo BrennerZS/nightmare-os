@@ -24,7 +24,7 @@ permissions:
 jobs:
   boot:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
@@ -67,34 +67,45 @@ jobs:
           [[ -w /dev/kvm ]] && accel=kvm
           echo "accelerator: $accel"
           secs="${{ inputs.seconds || '600' }}"
+          shot() {  # shot <name> <label>: screendump, OCR the screen
+            echo "screendump logs/$1-$2.ppm" | socat - "UNIX-CONNECT:/tmp/$1.mon" >/dev/null 2>&1 || true
+            sleep 2
+            if [[ -s "logs/$1-$2.ppm" ]]; then
+              convert "logs/$1-$2.ppm" "logs/$1-$2.png" 2>/dev/null || true
+              echo "=== $1 screen at ${2}s (OCR) ==="
+              tesseract "logs/$1-$2.png" - 2>/dev/null | sed '/^\s*$/d' | head -40
+              rm -f "logs/$1-$2.ppm"
+            else
+              echo "=== $1: no screendump at ${2}s ==="
+            fi
+          }
           run_vm() {
             name="$1"; shift
-            last=0
             rm -f "/tmp/$name.mon"
-            qemu-system-x86_64 -machine q35,accel=$accel -cpu max -smp 2 -m 4096 \
+            qemu-system-x86_64 -machine q35,accel=$accel -cpu max -smp 4 -m 4096 \
               -display none -vga std -serial "file:logs/$name-serial.log" \
               -monitor "unix:/tmp/$name.mon,server,nowait" \
               -drive file=iso/nightmare.iso,media=cdrom,readonly=on -boot d "$@" &
             pid=$!
-            sleep 3
-            for t in 15 60 120 300 "${VM_SECS:-$secs}"; do
-              sleep_for=$(( t - ${last:-0} )); last=$t
-              (( sleep_for > 0 )) && sleep "$sleep_for"
-              echo "screendump logs/$name-$t.ppm" | socat - "UNIX-CONNECT:/tmp/$name.mon" >/dev/null 2>&1 || true
-              sleep 2
-              if [[ -s "logs/$name-$t.ppm" ]]; then
-                convert "logs/$name-$t.ppm" "logs/$name-$t.png" 2>/dev/null || true
-                echo "=== $name screen at ${t}s (OCR) ==="
-                tesseract "logs/$name-$t.png" - 2>/dev/null | sed '/^\s*$/d' | head -40
-                rm -f "logs/$name-$t.ppm"
-              else
-                echo "=== $name: no screendump at ${t}s ==="
+            max="${VM_SECS:-$secs}"; elapsed=0; done_at=0
+            while (( elapsed < max )); do
+              sleep 15; elapsed=$(( elapsed + 15 ))
+              case $elapsed in 15|60|120|300|600) shot "$name" "$elapsed";; esac
+              if (( done_at == 0 )) && sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' "logs/$name-serial.log" 2>/dev/null | grep -aqE "Reached target.*(Graphical Interface|Multi-User)|login:"; then
+                done_at=$elapsed; max=$(( elapsed + 90 )); echo "$name: reached a login target at ${elapsed}s"
               fi
+              kill -0 "$pid" 2>/dev/null || { echo "$name: qemu exited at ${elapsed}s"; break; }
             done
-            last=0
+            shot "$name" final
             kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
-            echo "=== $name serial log (last 80 lines) ==="
-            tail -n 120 "logs/$name-serial.log" | cut -c1-220
+            clean="logs/$name-serial.clean.log"
+            sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' "logs/$name-serial.log" | tr -d '\r' | grep -av "A start job is running" > "$clean" || true
+            echo "=== $name: problems in the serial log ==="
+            grep -aiE "fail|error|timed out|dependency|segfault|core dumped|emergency|panic|not found|cannot" "$clean" | sort | uniq -c | sort -rn | head -40 | cut -c1-220
+            echo "=== $name: targets reached ==="
+            grep -aE "Reached target|Started .*(SDDM|Simple Desktop)|Starting .*(SDDM|Display Manager)" "$clean" | cut -c1-160 | head -40
+            echo "=== $name serial log (last 40 lines) ==="
+            tail -n 40 "$clean" | cut -c1-220
           }
           sudo apt-get install -y -qq socat >/dev/null
           cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/OVMF_VARS.fd
@@ -106,11 +117,11 @@ jobs:
           label="$(xorriso -indev iso/nightmare.iso -pvd_info 2>/dev/null | sed -n 's/^Volume Id *: *//p' || true)"
           label="${label:-NIGHTMARE_202612}"
           echo "volume label: $label"
-          run_vm direct -kernel iso/vmlinuz -initrd iso/initrd \
+          VM_SECS=1200 run_vm direct -kernel iso/vmlinuz -initrd iso/initrd \
                  -append "archisobasedir=nightmare archisolabel=$label console=tty0 console=ttyS0,115200 loglevel=6 plymouth.enable=0 systemd.show_status=1 nightmare.debug=1"
-          VM_SECS=150 run_vm uefi -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+          VM_SECS=180 run_vm uefi -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
                       -drive if=pflash,format=raw,file=/tmp/OVMF_VARS.fd
-          VM_SECS=150 run_vm bios
+          VM_SECS=180 run_vm bios
 
       - name: Upload logs and screenshots
         if: always()
