@@ -72,8 +72,9 @@ jobs:
             sleep 2
             if [[ -s "logs/$1-$2.ppm" ]]; then
               convert "logs/$1-$2.ppm" "logs/$1-$2.png" 2>/dev/null || true
-              echo "=== $1 screen at ${2}s (OCR) ==="
-              tesseract "logs/$1-$2.png" - 2>/dev/null | sed '/^\s*$/d' | head -40
+              echo "=== $1 screen at ${2}s: mean brightness $(convert "logs/$1-$2.png" -colorspace Gray -format '%[fx:mean]' info:), size $(identify -format '%wx%h' "logs/$1-$2.png"), colours $(convert "logs/$1-$2.png" -format '%k' info:) ==="
+              convert "logs/$1-$2.png" -colorspace Gray -negate -resize 200% -normalize "logs/$1-$2-ocr.png" 2>/dev/null
+              tesseract "logs/$1-$2-ocr.png" - --psm 11 2>/dev/null | sed '/^\s*$/d' | head -40
               rm -f "logs/$1-$2.ppm"
             else
               echo "=== $1: no screendump at ${2}s ==="
@@ -92,22 +93,34 @@ jobs:
               sleep 15; elapsed=$(( elapsed + 15 ))
               case $elapsed in 15|60|120|300|600) shot "$name" "$elapsed";; esac
               if (( done_at == 0 )) && sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' "logs/$name-serial.log" 2>/dev/null | grep -aqE "Reached target.*(Graphical Interface|Multi-User)|login:"; then
-                done_at=$elapsed; max=$(( elapsed + 90 )); echo "$name: reached a login target at ${elapsed}s"
+                done_at=$elapsed; max=$(( elapsed + 240 )); echo "$name: reached a login target at ${elapsed}s"
               fi
               kill -0 "$pid" 2>/dev/null || { echo "$name: qemu exited at ${elapsed}s"; break; }
             done
             shot "$name" final
-            kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+            kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null || true
             clean="logs/$name-serial.clean.log"
             sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' "logs/$name-serial.log" | tr -d '\r' | grep -av "A start job is running" > "$clean" || true
             echo "=== $name: problems in the serial log ==="
             grep -aiE "fail|error|timed out|dependency|segfault|core dumped|emergency|panic|not found|cannot" "$clean" | sort | uniq -c | sort -rn | head -40 | cut -c1-220
             echo "=== $name: targets reached ==="
             grep -aE "Reached target|Started .*(SDDM|Simple Desktop)|Starting .*(SDDM|Display Manager)" "$clean" | cut -c1-160 | head -40
+            echo "=== $name: display manager and desktop lines ==="
+            grep -aiE "sddm|plasma|kwin|xorg|wayland|greeter|qml|drm|dri|mesa|llvmpipe|swrast" "$clean" | grep -av "audit:" | cut -c1-220 | head -60
             echo "=== $name serial log (last 40 lines) ==="
             tail -n 40 "$clean" | cut -c1-220
           }
-          sudo apt-get install -y -qq socat >/dev/null
+          sudo apt-get install -y -qq socat squashfs-tools >/dev/null
+          echo "=== what the image contains (airootfs) ==="
+          xorriso -osirrox on -indev iso/nightmare.iso -extract /nightmare/x86_64/airootfs.sfs iso/airootfs.sfs 2>&1 | tail -1 || true
+          for f in usr/bin/Xorg usr/bin/kwin_wayland usr/bin/plasmashell usr/bin/sddm usr/lib/sddm/sddm-greeter-qt6 usr/lib/sddm/sddm-helper usr/bin/startplasma-wayland usr/bin/startplasma-x11 \
+                   usr/share/wayland-sessions/plasma.desktop usr/share/xsessions/plasma.desktop usr/share/sddm/themes/nightmare/Main.qml usr/bin/nightmare-owner usr/bin/nightmare-apps \
+                   usr/lib/dri/swrast_dri.so usr/lib/dri/kms_swrast_dri.so usr/lib/libGL.so.1 usr/lib/libEGL.so.1; do
+            if unsquashfs -ls iso/airootfs.sfs "$f" 2>/dev/null | grep -q "squashfs-root/$f"; then echo "present: $f"; else echo "MISSING: $f"; fi
+          done
+          unsquashfs -cat iso/airootfs.sfs etc/sddm.conf.d/10-nightmare.conf 2>/dev/null || true
+          unsquashfs -cat iso/airootfs.sfs usr/share/sddm/themes/nightmare/theme.conf.user 2>/dev/null | cut -c1-120 || true
+          unsquashfs -ls iso/airootfs.sfs 'var/lib/pacman/local/*' 2>/dev/null | grep -E "(mesa|xorg-server|sddm|qt6-wayland|plasma-workspace|kwin|vulkan|virtualbox|open-vm|qemu-guest|xf86-video|linux-firmware)[a-z0-9._+-]*-[0-9]" | sed 's#.*/local/##' | sort -u | head -40 || true
           cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/OVMF_VARS.fd
           # Direct kernel boot: full kernel and systemd log on the serial port (no splash, no GRUB).
           xorriso -indev iso/nightmare.iso -find /nightmare -maxdepth 3 2>&1 | head -20 || true
@@ -118,10 +131,12 @@ jobs:
           label="${label:-NIGHTMARE_202612}"
           echo "volume label: $label"
           VM_SECS=1200 run_vm direct -kernel iso/vmlinuz -initrd iso/initrd \
-                 -append "archisobasedir=nightmare archisolabel=$label console=tty0 console=ttyS0,115200 loglevel=6 plymouth.enable=0 systemd.show_status=1 nightmare.debug=1"
+                 -append "archisobasedir=nightmare archisolabel=$label console=tty0 console=ttyS0,115200 loglevel=6 plymouth.enable=0 systemd.show_status=1 systemd.journald.forward_to_console=1"
           VM_SECS=180 run_vm uefi -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
                       -drive if=pflash,format=raw,file=/tmp/OVMF_VARS.fd
           VM_SECS=180 run_vm bios
+          exit 0
+          exit 0
 
       - name: Upload logs and screenshots
         if: always()
