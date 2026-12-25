@@ -99,9 +99,12 @@ jobs:
           sudo apt-get install -y -qq socat >/dev/null
           cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/OVMF_VARS.fd
           # Direct kernel boot: full kernel and systemd log on the serial port (no splash, no GRUB).
-          xorriso -osirrox on -indev iso/nightmare.iso -extract /arch/boot/x86_64/vmlinuz-linux iso/vmlinuz 2>/dev/null
-          xorriso -osirrox on -indev iso/nightmare.iso -extract /arch/boot/x86_64/initramfs-linux.img iso/initrd 2>/dev/null
-          label="$(xorriso -indev iso/nightmare.iso -pvd_info 2>/dev/null | sed -n 's/^Volume Id *: *//p')"
+          xorriso -indev iso/nightmare.iso -find /arch -maxdepth 3 2>&1 | head -20 || true
+          xorriso -osirrox on -indev iso/nightmare.iso -extract /arch/boot/x86_64/vmlinuz-linux iso/vmlinuz 2>&1 | tail -3 || true
+          xorriso -osirrox on -indev iso/nightmare.iso -extract /arch/boot/x86_64/initramfs-linux.img iso/initrd 2>&1 | tail -3 || true
+          ls -l iso/vmlinuz iso/initrd || true
+          label="$(xorriso -indev iso/nightmare.iso -pvd_info 2>/dev/null | sed -n 's/^Volume Id *: *//p' || true)"
+          label="${label:-NIGHTMARE_202612}"
           echo "volume label: $label"
           run_vm direct -kernel iso/vmlinuz -initrd iso/initrd \
                  -append "archisobasedir=arch archisolabel=$label console=tty0 console=ttyS0,115200 loglevel=6 plymouth.enable=0 systemd.show_status=1 nightmare.debug=1"
