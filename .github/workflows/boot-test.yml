@@ -124,6 +124,14 @@ jobs:
           echo '=== sddm package files ==='
           unsquashfs -cat iso/airootfs.sfs 'var/lib/pacman/local/sddm-[0-9]*/files' 2>/dev/null | grep -E 'bin/|lib/sddm' | head -30 || true
           unsquashfs -ls iso/airootfs.sfs 'usr/bin/sddm*' 'usr/lib/sddm/*' 2>/dev/null | tail -15 || true
+          echo '=== greeter shared library check ==='
+          rm -rf /tmp/gr && unsquashfs -d /tmp/gr iso/airootfs.sfs usr/bin/sddm-greeter-qt6 usr/bin/sddm-greeter 2>&1 | tail -2 || true
+          unsquashfs -ls iso/airootfs.sfs 'usr/lib/*' 2>/dev/null | sed 's#.*/##' | sort -u > /tmp/libs.txt || true
+          for b in /tmp/gr/usr/bin/sddm-greeter-qt6; do
+            readelf -d "$b" 2>/dev/null | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p' | while read -r l; do
+              grep -qx "$l" /tmp/libs.txt && echo "lib ok: $l" || echo "LIB MISSING: $l"
+            done
+          done || true
           cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/OVMF_VARS.fd
           # Direct kernel boot: full kernel and systemd log on the serial port (no splash, no GRUB).
           xorriso -indev iso/nightmare.iso -find /nightmare -maxdepth 3 2>&1 | head -20 || true

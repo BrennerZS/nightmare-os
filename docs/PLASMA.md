@@ -37,3 +37,12 @@ The panel has a launcher that opens Konsole with the Nightmare profile and runs 
 - ISO size with this tier is not measured.
 - Wayland session and SDDM startup are untested. If SDDM fails, the image still boots to a console, and `systemctl disable sddm` restores the text target.
 - Resource use (RAM at idle) is not measured.
+
+## Boot test findings (2026-12-25)
+
+- Run on the CI QEMU boot test: kernel, archiso and systemd reach the login prompt. SDDM started but its
+  X11 greeter exited with status 127 (`sddm-helper exited with 127`), which leaves a black screen.
+- Attempted fix: Xorg, Mesa, Qt 6 runtime and VM guest packages are now explicit in the `desktop-plasma`
+  tier, and SDDM runs its greeter on KWin (Wayland). **Not yet confirmed by a boot test** at the time of
+  writing; the boot-test workflow prints the greeter's missing shared libraries to help find the cause.
+- Recovery: boot menu entry "Graficos seguros" (nomodeset) and the text console entry still work as fallbacks.
