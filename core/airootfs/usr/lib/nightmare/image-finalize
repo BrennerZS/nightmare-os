@@ -77,6 +77,17 @@ step_accounts_layout() {
     systemd-tmpfiles --create /usr/lib/tmpfiles.d/nightmare.conf
 }
 
+# The boot test showed /usr/bin/sddm-greeter linked against Qt 5 (libQt5Quick.so.5 missing), while the
+# whole desktop is Qt 6. SDDM starts /usr/bin/sddm-greeter, so point it at the Qt 6 greeter.
+step_sddm_greeter() {
+    if [[ -x /usr/bin/sddm-greeter-qt6 ]]; then
+        ln -sf sddm-greeter-qt6 /usr/bin/sddm-greeter
+        log "sddm-greeter now points to the Qt 6 greeter"
+    else
+        log "WARNING: sddm-greeter-qt6 not found, left sddm-greeter unchanged"
+    fi
+}
+
 step_plymouth() {
     need "$STAGE/plymouthd.conf"
     install -Dm644 "$STAGE/plymouthd.conf" /etc/plymouth/plymouthd.conf
@@ -134,6 +145,7 @@ main() {
     step_accounts_layout
     step_home
     step_pam
+    step_sddm_greeter
     step_plymouth
     step_services
     step_checks

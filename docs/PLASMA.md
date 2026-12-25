@@ -46,3 +46,6 @@ The panel has a launcher that opens Konsole with the Nightmare profile and runs 
   tier, and SDDM runs its greeter on KWin (Wayland). **Not yet confirmed by a boot test** at the time of
   writing; the boot-test workflow prints the greeter's missing shared libraries to help find the cause.
 - Recovery: boot menu entry "Graficos seguros" (nomodeset) and the text console entry still work as fallbacks.
+- Root cause found by the second boot test: `/usr/bin/sddm-greeter` needs `libQt5Quick.so.5`, which is not
+  installed (the desktop is Qt 6), so the greeter never started. Fix: image-finalize points
+  `/usr/bin/sddm-greeter` at `sddm-greeter-qt6`. Not yet confirmed by a boot test.
