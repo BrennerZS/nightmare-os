@@ -8,6 +8,8 @@ case $- in
         if id -nG 2>/dev/null | tr ' ' '\n' | grep -qx 'nm-pending'; then
             printf '%s\n' "This account has no administrative rights yet. Change its password with: passwd"
             printf '%s\n' "(the rights are granted at your next login, once the temporary password was replaced)"
+        elif [ "$(id -un 2>/dev/null)" = "Secret" ]; then
+            printf '%s\n' "Recomendacao: a senha da conta Secret e publica. Troque quando quiser com: passwd (nao e obrigatorio)."
         fi
         ;;
 esac

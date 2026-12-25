@@ -1,6 +1,6 @@
 # Nightmare OS: apresentação e histórico por versão
 
-Última atualização: 2026-12-25 (marco v0.5, commit da branch `sovereign`).
+Última atualização: 2026-12-25 (marco v0.5.1, commit da branch `sovereign`).
 Regra do documento: só consta como "funciona" o que foi comprovado por teste ou log. O resto está marcado como não testado ou não verificado.
 Manutenção: a cada versão nova este arquivo é atualizado (nova seção de versão, resumo e lista "O que falta").
 
@@ -107,6 +107,16 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 2. O teste de boot em CI achou a causa raiz; sem ele eu estaria chutando.
 3. Testes que passam não provam que o desktop aparece; só um boot real prova.
 4. Commit e push só depois de testes verdes.
+
+## v0.5.1: conta Secret sempre disponível (decisão do dono)
+
+- **Relato:** o login com `Secret` / `Legion`, digitado corretamente, foi recusado.
+- **Hipótese (não confirmada em boot real):** a conta era criada com a senha expirada (`lastchg=0`) para forçar a troca; o console de texto pede a troca, mas a tela gráfica (SDDM) não sabe pedir e rejeita o login.
+- **Decisão do dono:** a conta deve estar sempre disponível, com recomendação de troca, sem obrigatoriedade ("liberdade").
+- **O que mudou (edição dev):** senha sem expiração; a conta nasce no grupo `nm-admin` (administradora, com `sudo` por senha); aviso no login gráfico e no terminal passou de "obrigatório" para "recomendado". Testes ajustados; 420 passam.
+- **Mantido:** login remoto continua negado (`DenyUsers Secret`, `sshd` desativado na imagem), por ser senha pública; a edição de produção continua sem credenciais padrão.
+- **Risco aceito pelo dono:** qualquer pessoa com acesso físico ou à sessão Live pode entrar como administrador. É coerente com uma imagem de testes, não com um sistema instalado em uso real; a recomendação de troca fica visível.
+- **Pendente:** confirmar o login em boot real (o teste de boot em CI ainda não faz login).
 
 ---
 

@@ -40,9 +40,9 @@ def test_dev_profile_contains_what_the_brief_requires(dev):
     first = json.loads((airootfs / "usr/share/nightmare/first-access.json").read_text())
     assert first["user"] == "Secret" and first["password_hash"].startswith("$6$") and first["public_password"] == "Legion"
     shadow = (airootfs / "etc/shadow").read_text().splitlines()
-    assert shadow[0].startswith("root:!") and shadow[1].startswith("Secret:$6$") and shadow[1].split(":")[2] == "0"
-    # Secret starts in nm-pending (GID 939): no admin rights until the password is changed.
-    assert "Secret:x:1000:939:" in (airootfs / "etc/passwd").read_text()
+    assert shadow[0].startswith("root:!") and shadow[1].startswith("Secret:$6$") and shadow[1].split(":")[2] != "0"
+    # Owner decision: Secret is always usable (nm-admin, GID 931); a password change is only recommended.
+    assert "Secret:x:1000:931:" in (airootfs / "etc/passwd").read_text()
     assert "Secret" in (airootfs / "etc/ssh/sshd_config.d/10-nightmare.conf").read_text()  # DenyUsers
 
 

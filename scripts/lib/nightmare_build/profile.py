@@ -244,10 +244,11 @@ def render_passwd_shadow(plan: creds.CredentialPlan, build_day: int) -> tuple[st
     if plan.has_account:
         assert plan.user and plan.password_hash
         gecos = "Nightmare first access (temporary)"
-        # Primary group nm-pending (GID 939, created by sysusers): no administrative rights until
-        # the temporary password has been changed. lastchg=0 makes login demand a new password.
-        passwd.append(f"{plan.user}:x:1000:939:{gecos}:/home/{plan.user}:/usr/bin/bash")
-        shadow.append(f"{plan.user}:{plan.password_hash}:0:0:99999:7:::")
+        # Owner decision (2026-12-25): the public first-access account is always usable and a password
+        # change is only RECOMMENDED, never forced. It is an administrator (primary group nm-admin,
+        # GID 931) with a password that does not expire. Remote login stays denied (sshd DenyUsers).
+        passwd.append(f"{plan.user}:x:1000:931:{gecos}:/home/{plan.user}:/usr/bin/bash")
+        shadow.append(f"{plan.user}:{plan.password_hash}:{build_day}:0:99999:7:::")
     return "\n".join(passwd) + "\n", "\n".join(shadow) + "\n"
 
 
@@ -440,7 +441,7 @@ def assemble(
             theme_user = airootfs / "usr" / "share" / "sddm" / "themes" / "nightmare" / "theme.conf.user"
             theme_user.parent.mkdir(parents=True, exist_ok=True)
             theme_user.write_text(
-                "[General]\nnotice=Primeiro acesso (edicao dev): usuario %s, senha %s. Sao credenciais publicas: troque a senha antes de receber privilegios administrativos. Nunca use para acesso remoto.\n" % (plan.user, plan.password),
+                "[General]\nnotice=Primeiro acesso (edicao dev): usuario %s, senha %s. Sao credenciais publicas e sempre disponiveis nesta edicao. Recomendamos trocar a senha (nao e obrigatorio). Nunca use para acesso remoto.\n" % (plan.user, plan.password),
                 encoding="utf-8",
             )
     installed = install_python_packages(root, out_dir)
@@ -687,8 +688,6 @@ def _security_findings(profile: Path, airootfs: Path, cfg: BuildConfig, plan: cr
             if name != "root" and pw.startswith("$"):
                 if name != allowed_user:
                     err("shadow", f"unexpected account with a password hash: {name}")
-                elif fields[2] != "0":
-                    err("shadow", f"{name}: lastchg must be 0 so the first login forces a password change")
     if passwd.is_file():
         for line in passwd.read_text(encoding="utf-8").splitlines():
             fields = line.split(":")

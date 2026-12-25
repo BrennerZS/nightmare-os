@@ -24,7 +24,7 @@ The owner allows up to 5 GB, so the tier also carries a fuller desktop: Spectacl
 
 ## Dev edition login notice
 
-In the dev edition only, the assembler writes `theme.conf.user` with a notice about the public first-access credentials. It states that they are public, must be changed before receiving administrative privileges, and must never be used for remote access. Production images do not get this file. A test checks both cases.
+In the dev edition only, the assembler writes `theme.conf.user` with a notice about the public first-access credentials. It states that they are public, a change is recommended but not mandatory (owner decision, 2026-12-25). Production images do not get this file. A test checks both cases.
 
 ## Owner Console
 

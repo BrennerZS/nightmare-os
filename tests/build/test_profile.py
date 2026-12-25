@@ -82,9 +82,9 @@ def test_dev_edition_accounts(fake_repo, tmp_path, cfg):
     passwd = (out / "airootfs/etc/passwd").read_text().splitlines()
     assert shadow[0].startswith("root:!*:")  # root locked
     secret = shadow[1].split(":")
-    assert secret[0] == "Secret" and secret[1].startswith("$6$") and secret[2] == "0"  # lastchg 0 forces change
+    assert secret[0] == "Secret" and secret[1].startswith("$6$") and secret[2] != "0"  # owner decision: change is recommended, not forced
     assert "Legion" not in "".join(shadow)  # only the hash is stored
-    assert passwd[1].startswith("Secret:x:1000:939:")
+    assert passwd[1].startswith("Secret:x:1000:931:")  # nm-admin: always usable
     info = (out / "airootfs/usr/share/nightmare/build-info.json").read_text()
     assert '"password": "Legion"' in info and "Never use them for remote access" in info
 
@@ -235,7 +235,6 @@ def test_validator_catches_hand_edited_shadow(fake_repo, tmp_path, cfg):
     found = [str(f) for f in pf.validate_profile(res.out_dir, cfg) if f.level == "error"]
     assert any("EMPTY password" in f for f in found)
     assert any("root must stay locked" in f for f in found)
-    assert any("lastchg must be 0" in f for f in found)
 
 
 def test_validator_catches_second_uid0_account(fake_repo, tmp_path, cfg):
