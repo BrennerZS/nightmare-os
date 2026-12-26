@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Security Arsenal (terminal)
+Comment=Mesma loja, em linha de comando
+Exec=konsole --profile Nightmare -e bash -lc "nightmare-store categories | head -40; echo; echo 'Exemplos: nightmare-store search wifi | nightmare-store plan aircrack-ng | nightmare-store collections | nightmare-store github search osint'; exec bash"
+Icon=utilities-terminal
+Terminal=false
+Categories=System;Security;X-Nightmare;

@@ -17,6 +17,36 @@ def _line(e) -> str:
     return f"{e.name:<28} {e.version:<14} {', '.join(e.categories)[:40]:<40} {e.desc[:60]}{flag}"
 
 
+def _github(a) -> int:
+    import os
+    import subprocess
+
+    from . import github
+    try:
+        if a.action == "search":
+            for r in github.search(a.arg):
+                print(f"{r['full_name']:<44} {r['stars']:>7}*  {r['language']:<12} {r['description'][:70]}")
+            return 0
+        dest = os.path.join(os.path.expanduser("~"), "Projetos", "github")
+        cmd = github.clone_command(a.arg, dest)
+    except github.GithubError as exc:
+        print(f"erro: {exc}", file=sys.stderr)
+        return 1
+    print("AVISO:", github.NOTICE)
+    print("Destino:", cmd[-1])
+    ok = a.yes
+    if not ok:
+        try:
+            ok = input("Digite CLONAR para continuar: ").strip() == "CLONAR"
+        except EOFError:
+            ok = False
+    if not ok:
+        print("Cancelado. Nada foi baixado.")
+        return 0
+    os.makedirs(dest, exist_ok=True)
+    return subprocess.run(cmd, check=False).returncode  # noqa: S603
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="nightmare-store", description="Loja e Security Arsenal do Nightmare OS")
     ap.add_argument("--catalog", default=str(DEFAULT_DIR), help="pasta com blackarch.json e kali.json")
@@ -41,14 +71,26 @@ def main(argv: list[str] | None = None) -> int:
     n.add_argument("--collection", default="")
     n.add_argument("--yes", action="store_true", help="confirma sem perguntar (use com cuidado)")
     n.add_argument("--allow-large", action="store_true")
+    g = sub.add_parser("gui", help="abre a loja grafica (somente 127.0.0.1)")
+    g.add_argument("--no-open", action="store_true")
+    g.add_argument("--port", type=int, default=0)
+    gh = sub.add_parser("github", help="busca e clona repositorios publicos do GitHub")
+    gh.add_argument("action", choices=["search", "clone"])
+    gh.add_argument("arg", help="texto da busca ou dono/repositorio")
+    gh.add_argument("--yes", action="store_true")
     a = ap.parse_args(argv)
 
+    if a.cmd == "github":
+        return _github(a)
     try:
         cat = Catalog.load(a.catalog)
     except (OSError, ValueError, KeyError) as exc:
         print(f"nao foi possivel ler o catalogo em {a.catalog}: {exc}", file=sys.stderr)
         return 1
 
+    if a.cmd == "gui":
+        from .webui import serve
+        return serve(cat, port=a.port, open_browser=not a.no_open)
     if a.cmd == "search":
         rows = cat.search(a.query, a.category, a.status, a.source, a.limit)
         if a.json:

@@ -1,0 +1,121 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loja Nightmare</title>
+<style>
+:root{--bg:#050505;--s1:#101010;--s2:#171717;--line:#2a2a2a;--fg:#F5F5F5;--mute:#A6A6A6;--red:#E32636;--red2:#9F1423;--org:#FF781F;--ok:#4cc38a}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,"Segoe UI",sans-serif;display:grid;grid-template-columns:232px 1fr 0;min-height:100vh}
+body.plan-open{grid-template-columns:232px 1fr 340px}
+nav{background:var(--s1);border-right:1px solid var(--line);padding:18px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px}
+.brand{padding:4px 12px 18px;font-weight:800;letter-spacing:.2em;font-size:13px}.brand b{color:var(--red)}
+nav button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;padding:11px 12px;min-height:44px;cursor:pointer;border-left:3px solid transparent;color:var(--mute)}
+nav button:hover{background:var(--s2);color:var(--fg)}
+nav button[aria-current=page]{border-left-color:var(--red);color:var(--fg);background:var(--s2)}
+:focus-visible{outline:2px solid var(--org);outline-offset:2px}
+.spacer{flex:1}.foot{padding:12px;color:var(--mute);font-size:12px}
+main{padding:22px 28px 60px;min-width:0}
+header.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+h1{font-size:22px;margin:0 12px 0 0;letter-spacing:.02em}
+input[type=search],select{background:var(--s1);color:var(--fg);border:1px solid var(--line);padding:10px 12px;min-height:44px;font:inherit}
+input[type=search]{flex:1;min-width:200px;max-width:520px}
+.lead{color:var(--mute);margin:2px 0 16px;max-width:70ch}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.chip{border:1px solid var(--line);background:var(--s1);color:var(--mute);padding:6px 12px;min-height:36px;cursor:pointer;font:inherit}
+.chip[aria-pressed=true]{border-color:var(--red);color:var(--fg);background:var(--s2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{background:var(--s1);border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:8px;min-height:168px}
+.card:hover{border-color:#444}
+.card h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h3 small{color:var(--mute);font-weight:400;font-size:12px;white-space:nowrap}
+.card p{margin:0;color:var(--mute);font-size:13.5px;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:11.5px;padding:2px 7px;border:1px solid var(--line);color:var(--mute)}
+.tag.off{border-color:var(--org);color:var(--org)}.tag.ok{border-color:var(--ok);color:var(--ok)}.tag.bad{border-color:var(--red);color:var(--red)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+button.act{background:var(--red);color:#fff;border:0;padding:8px 14px;min-height:40px;cursor:pointer;font:inherit;font-weight:600}
+button.act:hover{background:var(--red2)}button.act[disabled]{background:var(--s2);color:var(--mute);cursor:not-allowed}
+button.ghost{background:none;border:1px solid var(--line);color:var(--fg);padding:8px 14px;min-height:40px;cursor:pointer;font:inherit}
+a.lnk{color:var(--org)}
+aside{background:var(--s1);border-left:1px solid var(--line);padding:18px;position:sticky;top:0;height:100vh;overflow:auto;display:none}
+body.plan-open aside{display:block}
+aside h2{margin:0 0 10px;font-size:16px}aside ul{list-style:none;margin:0 0 14px;padding:0}
+aside li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+aside li button{background:none;border:0;color:var(--mute);cursor:pointer;min-width:32px;min-height:32px}
+.note{border-left:3px solid var(--org);padding:6px 10px;margin:10px 0;color:var(--mute);font-size:13px}
+.msg{color:var(--mute);padding:24px 0}
+.more{margin:18px 0}
+.col{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:var(--s1);border:1px solid var(--line);margin-bottom:8px}
+@media(max-width:860px){body,body.plan-open{grid-template-columns:1fr}nav{position:static;height:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.brand,.foot,.spacer{display:none}aside{position:fixed;inset:auto 0 0 0;height:60vh;border-left:0;border-top:1px solid var(--line);z-index:5}main{padding:16px}}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+</style></head><body>
+<nav aria-label="Secoes">
+<div class="brand">NIGHTMARE <b>STORE</b></div>
+<button data-v="tools" aria-current="page">Ferramentas</button>
+<button data-v="collections">Colecoes</button>
+<button data-v="github">GitHub</button>
+<button data-v="about">Sobre o catalogo</button>
+<div class="spacer"></div>
+<button id="planbtn" aria-expanded="false">Plano <span id="plancount">0</span></button>
+<div class="foot">Instala so com a sua confirmacao, no terminal.</div>
+</nav>
+<main id="main" tabindex="-1"></main>
+<aside id="plan" aria-label="Plano de instalacao"><h2>Plano de instalacao</h2><div id="planbody"></div></aside>
+<script>
+const T=location.pathname.split("/")[1],B="/"+T+"/api/";
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,a={},...k)=>{const n=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==="class")n.className=v;else if(x.startsWith("on"))n.addEventListener(x.slice(2),v);else if(v===true)n.setAttribute(x,"");else if(v!==false&&v!=null)n.setAttribute(x,v)}n.append(...k.filter(c=>c!=null));return n};
+const get=u=>fetch(B+u).then(r=>r.json());
+const post=(u,b)=>fetch(B+u,{method:"POST",headers:{"X-Nightmare":"1","Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json());
+const plan=new Set();let meta=null,view="tools",state={q:"",cat:"",src:"",off:0};
+const SRC={blackarch:"BlackArch","arch-official":"Arch",kali:"Kali"};
+function setView(v){view=v;document.querySelectorAll("nav [data-v]").forEach(b=>{b.toggleAttribute("aria-current",b.dataset.v===v);if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});({tools,collections,github,about})[v]();$("#main").focus()}
+function updatePlan(){$("#plancount").textContent=plan.size;const b=$("#planbody");b.replaceChildren();
+ if(!plan.size){b.append(el("p",{class:"msg"},"Nada selecionado. Use Adicionar ao plano nos cartoes."));return}
+ const ul=el("ul");for(const n of plan)ul.append(el("li",{},el("span",{},n),el("button",{"aria-label":"Remover "+n,onclick:()=>{plan.delete(n);updatePlan();if(view==="tools")paint()}},"×")));
+ b.append(ul);const out=el("div");b.append(out);
+ post("plan",{names:[...plan]}).then(p=>{out.replaceChildren(el("p",{},p.install.length+" pacote(s) serao instalados."));
+  for(const[n,w]of p.skipped)out.append(el("div",{class:"note"},n+": "+w));for(const n of p.notices)out.append(el("div",{class:"note"},n));
+  out.append(el("button",{class:"act",disabled:!p.install.length||p.large,onclick:()=>post("install",{names:[...plan]}).then(r=>toast(r.opened?"Terminal aberto: confirme la digitando INSTALAR.":(r.error||"Nao foi possivel abrir o terminal.")))},"Instalar no terminal"),
+   el("button",{class:"ghost",style:"margin-left:8px",onclick:()=>{plan.clear();updatePlan();if(view==="tools")paint()}},"Limpar"))})}
+function toast(t){const m=el("div",{class:"note",role:"status"},t);$("#planbody").prepend(m);setTimeout(()=>m.remove(),6000)}
+$("#planbtn").onclick=()=>{const o=document.body.classList.toggle("plan-open");$("#planbtn").setAttribute("aria-expanded",o);updatePlan()};
+document.querySelectorAll("nav [data-v]").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+function cardFor(e){const tags=el("div",{class:"tags"});for(const s of e.sources)tags.append(el("span",{class:"tag"},SRC[s]||s));
+ if(e.offensive)tags.append(el("span",{class:"tag off",title:"Use apenas em laboratorio proprio ou com autorizacao por escrito"},"uso autorizado"));
+ if(e.installed)tags.append(el("span",{class:"tag ok"},"instalado"));
+ if(!e.installable)tags.append(el("span",{class:"tag bad"},e.status==="kali-only"?"so no Kali":e.status));
+ const inPlan=plan.has(e.name);
+ const btn=el("button",{class:"act",disabled:!e.installable||e.installed,"aria-label":(inPlan?"Remover do plano ":"Adicionar ao plano ")+e.name,onclick:()=>{plan.has(e.name)?plan.delete(e.name):plan.add(e.name);updatePlan();paint()}},e.installed?"Instalado":inPlan?"No plano ✓":e.installable?"Adicionar ao plano":"Indisponivel");
+ return el("article",{class:"card"},el("h3",{},e.name,el("small",{},e.version.split("-")[0].slice(0,16))),el("p",{},e.desc||(e.status==="kali-only"?"Existe no Kali (APT). Sem pacote equivalente no Arch/BlackArch.":"")),
+  el("div",{class:"tags"},...e.categories.slice(0,2).map(c=>el("span",{class:"tag"},c))),tags,el("div",{class:"row"},btn,e.url?el("a",{class:"lnk",href:e.url,target:"_blank",rel:"noopener noreferrer"},"site"):null))}
+let items=[],total=0;
+function paint(){const g=$("#grid");if(!g)return;g.replaceChildren(...items.map(cardFor));$("#count").textContent=total+" resultado(s)";
+ const mb=$("#more");mb.hidden=items.length>=total}
+function load(reset){if(reset){state.off=0;items=[]}
+ const u="search?q="+encodeURIComponent(state.q)+"&category="+encodeURIComponent(state.cat)+"&source="+state.src+"&offset="+state.off;
+ return get(u).then(d=>{total=d.total;items=items.concat(d.items);state.off=items.length;paint()}).catch(()=>{$("#count").textContent="Falha ao ler o catalogo."})}
+function tools(){const m=$("#main");m.replaceChildren();
+ const q=el("input",{type:"search","aria-label":"Buscar ferramentas",placeholder:"Buscar: aircrack, nmap, wifi, forense...",value:state.q});let t;q.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{state.q=q.value;load(true)},220)};
+ const cat=el("select",{"aria-label":"Categoria"},el("option",{value:""},"Todas as categorias"),...Object.entries(meta.categories).slice(0,60).map(([c,n])=>el("option",{value:c},c+" ("+n+")")));cat.value=state.cat;cat.onchange=()=>{state.cat=cat.value;load(true)};
+ m.append(el("header",{class:"top"},el("h1",{},"Ferramentas"),q,cat),
+  el("p",{class:"lead"},"Catalogo BlackArch e Kali, "+meta.total+" nomes. Ferramentas ofensivas sao para laboratorio proprio ou avaliacao autorizada."));
+ const ch=el("div",{class:"chips",role:"group","aria-label":"Origem"});
+ for(const[v,l]of[["","Todas"],["blackarch","BlackArch"],["arch-official","Arch"],["kali","Kali"]]){const b=el("button",{class:"chip","aria-pressed":String(state.src===v),onclick:()=>{state.src=v;ch.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");load(true)}},l);ch.append(b)}
+ m.append(ch,el("div",{id:"count",class:"msg",role:"status"},"Carregando..."),el("div",{id:"grid",class:"grid"}),el("div",{class:"more"},el("button",{id:"more",class:"ghost",hidden:true,onclick:()=>load(false)},"Mostrar mais")));
+ load(true)}
+function collections(){const m=$("#main");m.replaceChildren(el("header",{class:"top"},el("h1",{},"Colecoes")),el("p",{class:"lead"},"Grupos feitos pelos mantenedores do BlackArch. Colecoes grandes pedem muito espaco em disco."));
+ for(const[n,c]of Object.entries(meta.collections)){m.append(el("div",{class:"col"},el("div",{},el("strong",{},n),el("div",{class:"tag",style:"display:inline-block;margin-left:8px"},c+" pacotes")),
+  el("button",{class:"ghost",onclick:()=>get("collection?name="+encodeURIComponent(n)).then(d=>{d.names.forEach(x=>plan.add(x));updatePlan();document.body.classList.add("plan-open")})},"Adicionar ao plano")))}}
+function github(){const m=$("#main");m.replaceChildren();const q=el("input",{type:"search","aria-label":"Buscar no GitHub",placeholder:"Buscar repositorios publicos: wifi audit, osint, fuzzer..."});
+ const out=el("div",{class:"grid"}),st=el("div",{class:"msg",role:"status"},"Digite uma busca e pressione Enter.");
+ q.onkeydown=e=>{if(e.key!=="Enter"||!q.value.trim())return;st.textContent="Buscando...";out.replaceChildren();
+  get("github?q="+encodeURIComponent(q.value)).then(d=>{if(d.error){st.textContent=d.error;return}st.textContent=d.items.length+" repositorio(s) publicos. "+d.notice;
+   for(const r of d.items)out.append(el("article",{class:"card"},el("h3",{},r.full_name,el("small",{},"★ "+r.stars)),el("p",{},r.description||"Sem descricao."),
+    el("div",{class:"tags"},r.language?el("span",{class:"tag"},r.language):null,r.license?el("span",{class:"tag"},r.license):el("span",{class:"tag bad"},"sem licenca"),r.archived?el("span",{class:"tag bad"},"arquivado"):null,el("span",{class:"tag"},"atualizado "+r.updated)),
+    el("div",{class:"row"},el("button",{class:"act",onclick:()=>post("clone",{full_name:r.full_name}).then(x=>st.textContent=x.opened?"Terminal aberto: confirme digitando CLONAR.":(x.error||"Nao foi possivel abrir o terminal."))},"Clonar (so baixa)"),el("a",{class:"lnk",href:r.url,target:"_blank",rel:"noopener noreferrer"},"ver no GitHub"))))})};
+ m.append(el("header",{class:"top"},el("h1",{},"GitHub"),q),el("p",{class:"lead"},"Busca em repositorios publicos. Clonar apenas baixa os arquivos para ~/Projetos/github; nada e compilado nem executado."),st,out)}
+function about(){const m=$("#main");m.replaceChildren(el("header",{class:"top"},el("h1",{},"Sobre o catalogo")));
+ const s=meta.status;m.append(el("p",{class:"lead"},"Total: "+meta.total+" nomes. Instalaveis: "+(s.ok||0)+". Python 2 (fim de vida, nao instalados): "+(s["python2-eol"]||0)+". Marcados como quebrados: "+(s.broken||0)+". Somente no Kali (APT, nao misturamos com pacman): "+(s["kali-only"]||0)+"."),
+  el("pre",{class:"card",style:"white-space:pre-wrap;overflow:auto"},JSON.stringify(meta.provenance,null,2)))}
+get("meta").then(d=>{meta=d;setView("tools")}).catch(()=>{$("#main").textContent="Nao foi possivel ler o catalogo."});
+updatePlan();
+</script></body></html>

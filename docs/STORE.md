@@ -33,3 +33,11 @@ Estado em 2026-12-26. Classificação: IMPLEMENTED = existe e tem teste automát
 git clone --depth 1 https://github.com/BlackArch/blackarch /tmp/blackarch
 python3 scripts/gen_blackarch_catalog.py /tmp/blackarch
 ```
+
+## Loja grafica (v0.7) — PARTIAL
+
+`nightmare-store gui` abre a loja no navegador (somente 127.0.0.1, token aleatorio por execucao, cabecalho `X-Nightmare` e checagem de Origin nos POST).
+Secoes: Ferramentas (busca, categoria, origem BlackArch/Arch/Kali), Colecoes, GitHub, Sobre o catalogo e o painel Plano.
+A tela nunca instala sozinha: "Instalar no terminal" abre o Konsole com `nightmare-store install ...`, onde ficam a confirmacao digitada (INSTALAR) e a senha do sudo.
+GitHub: busca na API publica; "Clonar" abre `nightmare-store github clone dono/repo` (confirmacao CLONAR, clone raso em ~/Projetos/github, nada e compilado nem executado).
+Verificado: testes de servidor e um teste em navegador real (busca, plano, abertura do terminal, GitHub com resposta simulada). Nao verificado: uso na ISO, consulta real ao GitHub, instalacao real com pacman.

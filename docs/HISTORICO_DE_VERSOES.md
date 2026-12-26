@@ -131,6 +131,15 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 
 ---
 
+## v0.7 (em andamento, 2026-12-26)
+
+- IMPLEMENTADO e testado: loja grafica (`nightmare-store gui`) com Ferramentas, Colecoes, GitHub, Sobre e painel Plano; nunca instala sozinha (abre o terminal, onde ficam a confirmacao INSTALAR e a senha do sudo). Teste em navegador real com capturas em `docs/evidence/store-*.png`.
+- IMPLEMENTADO e testado: busca e clone de repositorios publicos do GitHub (clone raso, confirmacao CLONAR, nada e compilado). Consulta real ao GitHub NAO testada (so resposta simulada).
+- PARCIAL, nao verificado em boot real: drivers de video no initramfs contra o piscar do boot.
+- Navegador Falkon e apps Gwenview, Kate, Okular de volta; ClamAV, Valgrind e firmware Marvell saem da ISO (sob demanda) para caber em arquivo unico. Tamanho final: so apos o build.
+- DECISAO: nao criamos menu de ferramentas ofensivas com execucao sem senha e sem root, nem senha de root. Ferramentas instalam pela loja; uso com sudo e a senha da conta.
+- Teste instavel observado uma vez: `test_files_create_rename_delete_and_editor` falhou na suite completa e passou isolado (2 de 2); causa nao investigada.
+
 ## O que falta
 
 1. Confirmar o desktop Plasma depois do login e guardar a captura de tela como evidência legível.
