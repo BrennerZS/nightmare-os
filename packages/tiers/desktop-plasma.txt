@@ -25,7 +25,6 @@ xorg-xauth
 xorg-xwayland
 xf86-input-libinput
 mesa
-vulkan-swrast
 pipewire
 pipewire-pulse
 wireplumber
@@ -40,9 +39,4 @@ spice-vdagent
 # extras for a complete desktop (5 GB limit allows them; sizes unmeasured)
 spectacle
 ark
-kate
-gwenview
 plasma-systemmonitor
-kdeplasma-addons
-kvantum
-okular
