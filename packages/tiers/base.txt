@@ -6,7 +6,6 @@
 base
 linux
 linux-firmware
-linux-firmware-marvell   # not part of the linux-firmware meta since the 2025 split; upstream releng lists it
 sof-firmware
 amd-ucode
 intel-ucode

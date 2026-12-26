@@ -40,3 +40,7 @@ spice-vdagent
 spectacle
 ark
 plasma-systemmonitor
+falkon                   # web browser (Qt WebEngine is already in the image)
+gwenview
+kate
+okular

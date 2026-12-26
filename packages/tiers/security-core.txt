@@ -10,7 +10,6 @@ john
 radare2
 sleuthkit
 yara
-clamav                   # signature database is NOT shipped (downloaded by freshclam on demand)
 lynis
 binwalk
 hydra

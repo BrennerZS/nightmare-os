@@ -114,17 +114,6 @@
       "in_default_iso": true
     },
     {
-      "package": "clamav",
-      "tier": "security-core",
-      "origin": "arch",
-      "category": "malware-analysis",
-      "docs": "https://archlinux.org/packages/?name=clamav",
-      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
-      "membership": "unverified",
-      "in_default_iso": true,
-      "note": "Signature database is not shipped; freshclam downloads it on demand."
-    },
-    {
       "package": "lynis",
       "tier": "security-core",
       "origin": "arch",
@@ -514,16 +503,6 @@
       "origin": "arch",
       "category": "development",
       "docs": "https://archlinux.org/packages/?name=gdb",
-      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
-      "membership": "indirect",
-      "in_default_iso": true
-    },
-    {
-      "package": "valgrind",
-      "tier": "development-core",
-      "origin": "arch",
-      "category": "development",
-      "docs": "https://archlinux.org/packages/?name=valgrind",
       "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
       "membership": "indirect",
       "in_default_iso": true
@@ -1077,6 +1056,54 @@
       "in_default_iso": true,
       "dual_use": false,
       "note": "Desktop component, not a security tool. Size not measured."
+    },
+    {
+      "package": "falkon",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "browser",
+      "docs": "https://archlinux.org/packages/?name=falkon",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Web browser based on Qt WebEngine, which the image already carries."
+    },
+    {
+      "package": "gwenview",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop-app",
+      "docs": "https://archlinux.org/packages/?name=gwenview",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Image viewer."
+    },
+    {
+      "package": "kate",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop-app",
+      "docs": "https://archlinux.org/packages/?name=kate",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Text editor."
+    },
+    {
+      "package": "okular",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop-app",
+      "docs": "https://archlinux.org/packages/?name=okular",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Document viewer."
     }
   ]
 }
