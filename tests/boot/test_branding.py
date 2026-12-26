@@ -65,7 +65,7 @@ def test_committed_dist_is_up_to_date(repo: Path, tmp_path: Path):
     assert stale == [], "run: python3 branding/src/generate.py"
 
 
-@pytest.mark.parametrize("rel", ["grub/themes/nightmare/background.png", "grub/themes/nightmare/mark.png", "syslinux/splash.png", "airootfs/usr/share/plymouth/themes/nightmare/mark.png", "airootfs/usr/share/plymouth/themes/nightmare/wordmark.png"])
+@pytest.mark.parametrize("rel", ["grub/themes/nightmare/background.png", "grub/themes/nightmare/mark.png", "syslinux/splash.png", "airootfs/usr/share/plymouth/themes/nightmare/emblem.png", "airootfs/usr/share/plymouth/themes/nightmare/wordmark.png"])
 def test_images_use_only_project_colours(repo: Path, rel: str):
     """Pixels are either near a palette colour, a gray/blend of two of them, or transparent.
 
@@ -126,12 +126,26 @@ def test_grub_cfg_points_at_the_files_the_branding_ships(repo: Path):
 def test_plymouth_theme_files_are_complete(repo: Path):
     d = repo / "branding/dist/airootfs/usr/share/plymouth/themes/nightmare"
     meta = (d / "nightmare.plymouth").read_text()
-    assert "ModuleName=script" in meta
+    assert "ModuleName=script" in meta and "ImageDir=" in meta and "ScriptFile=" in meta
     script = (d / "nightmare.script").read_text()
-    for image in ("mark.png", "wordmark.png", "bar-track.png", "bar-fill.png"):
+    for image in ("emblem.png", "halo.png", "eyes.png", "ember.png", "scan.png", "wordmark.png", "bar-track.png", "bar-fill.png"):
         assert (d / image).is_file() and f'"{image}"' in script
-    for hook in ("SetBootProgressFunction", "SetDisplayPasswordFunction", "SetDisplayNormalFunction"):
+    for hook in ("SetBootProgressFunction", "SetRefreshFunction", "SetDisplayPasswordFunction", "SetDisplayNormalFunction"):
         assert hook in script  # the passphrase prompt matters for encrypted persistence
+    assert sum(p.stat().st_size for p in d.iterdir()) < 12_000_000
+
+
+def test_no_moon_left_in_the_branding_sources(repo: Path):
+    for rel in ("branding/src/generate.py", "branding/src/plasma.py"):
+        text = (repo / rel).read_text().lower()
+        assert "crescent" not in text and "moon" not in text, rel
+
+
+def test_emblem_source_is_shipped_and_used(repo: Path):
+    src = repo / "branding/src/assets/emblem-source.png"
+    assert Image.open(src).size == (508, 508)
+    svg = (repo / "branding/dist/airootfs/usr/share/nightmare/branding/mark.svg").read_text()
+    assert "data:image/png;base64," in svg and "<circle" not in svg
 
 
 # ---- real GRUB in QEMU (slow: software emulation) ----------------------------------------------

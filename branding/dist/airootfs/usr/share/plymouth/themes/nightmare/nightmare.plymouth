@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=Nightmare
-Description=NIGHTMARE OS boot splash: black, white, red and orange
+Description=NIGHTMARE OS boot splash: animated emblem, red halo, embers and a thin progress bar
 ModuleName=script
 
 [script]

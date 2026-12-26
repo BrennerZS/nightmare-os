@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nightmare Settings
+Name[pt_BR]=Configuracoes do Nightmare
+Comment=Estado real do sistema: dispositivo, rede, armazenamento, energia, contas e seguranca
+Exec=nightmare-settings serve
+Icon=preferences-system
+Terminal=false
+Categories=Settings;System;X-Nightmare;

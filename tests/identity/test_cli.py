@@ -363,3 +363,14 @@ def test_audit_export_refuses_symlinks_and_existing_files(system, run_cli, tmp_p
         rc, out, _ = run_cli("audit", "export", str(target), env=ALICE, answers=(code(run_cli), "EXPORT AUDIT"))
         assert rc == 1
     assert victim.read_text() == "keep"
+
+
+def test_users_list_is_paged_and_show_gives_details(system, run_cli):
+    rc, out, _ = run_cli("users", "list", "--limit", "1", env=ALICE)
+    assert rc == 0 and "alice" in out and "bob" not in out and "--offset 1" in out
+    rc, out, _ = run_cli("users", "list", "--limit", "1", "--offset", "1", env=ALICE)
+    assert "bob" in out and "alice" not in out
+    rc, out, _ = run_cli("users", "show", "bob", env=ALICE)
+    assert rc == 0 and "operator" in out and "nm-operator" in out
+    rc, out, _ = run_cli("users", "show", "ghost-user", env=ALICE)
+    assert rc == 1 and "no such user" in out

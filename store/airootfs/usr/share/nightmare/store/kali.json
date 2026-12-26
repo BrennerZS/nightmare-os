@@ -1,0 +1,4736 @@
+{
+ "schema": 1,
+ "source": "https://www.kali.org/tools/all-tools/",
+ "retrieved": "2026-12-25",
+ "note": "Nomes e pacotes exatamente como na pagina oficial; descricoes nao constam nela.",
+ "tools": [
+  {
+   "name": "0trace",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "7zip",
+   "packages": [
+    "7zip",
+    "7zip-standalone"
+   ],
+   "commands": 5
+  },
+  {
+   "name": "above",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "adaptixc2",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "aesfix",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "aeskeyfind",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "afflib",
+   "packages": [
+    "afflib-tools",
+    "libafflib-dev",
+    "libafflib0t64"
+   ],
+   "commands": 15
+  },
+  {
+   "name": "aflplusplus",
+   "packages": [
+    "afl++",
+    "afl++-doc"
+   ],
+   "commands": 33
+  },
+  {
+   "name": "aircrack-ng",
+   "packages": [
+    "aircrack-ng",
+    "airgraph-ng"
+   ],
+   "commands": 26
+  },
+  {
+   "name": "airgeddon",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "altdns",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "amap",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "amass",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "android-sdk-meta",
+   "packages": [
+    "android-sdk",
+    "android-sdk-build-tools",
+    "android-sdk-build-tools-common",
+    "android-sdk-common",
+    "android-sdk-platform-tools",
+    "android-sdk-platform-tools-common"
+   ],
+   "commands": null
+  },
+  {
+   "name": "apache-users",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "apache2",
+   "packages": [
+    "apache2",
+    "apache2-bin",
+    "apache2-data",
+    "apache2-dev",
+    "apache2-doc",
+    "apache2-ssl-dev",
+    "apache2-suexec-custom",
+    "apache2-suexec-pristine",
+    "apache2-utils"
+   ],
+   "commands": 25
+  },
+  {
+   "name": "apktool",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "apple-bleee",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "arjun",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "armitage",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "arp-scan",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "arping",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "arpwatch",
+   "packages": [],
+   "commands": 6
+  },
+  {
+   "name": "arsenal-ng",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "asleap",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "assetfinder",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "atftp",
+   "packages": [
+    "atftp",
+    "atftpd"
+   ],
+   "commands": 3
+  },
+  {
+   "name": "atomic-operator",
+   "packages": [
+    "python3-atomic-operator"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "autopsy",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "autorecon",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "axel",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "azurehound",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "b374k",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "bed",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "beef-xss",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "berate-ap",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "bettercap",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "bettercap-ui",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "bind9",
+   "packages": [
+    "bind9",
+    "bind9-dev",
+    "bind9-dnsutils",
+    "bind9-doc",
+    "bind9-host",
+    "bind9-libs",
+    "bind9-utils"
+   ],
+   "commands": 30
+  },
+  {
+   "name": "bing-ip2hosts",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "binwalk",
+   "packages": [
+    "binwalk",
+    "python3-binwalk"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "binwalk3",
+   "packages": [
+    "binwalk3",
+    "librust-binwalk-dev"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "bloodhound",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "bloodhound-ce-python",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "bloodhound.py",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "bloodyad",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "blue-hydra",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "bluelog",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "blueranger",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "bluesnarfer",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "bluez",
+   "packages": [
+    "bluetooth",
+    "bluez",
+    "bluez-cups",
+    "bluez-meshd",
+    "bluez-obexd",
+    "bluez-source",
+    "bluez-test-scripts",
+    "bluez-test-tools",
+    "libbluetooth-dev",
+    "libbluetooth3"
+   ],
+   "commands": 38
+  },
+  {
+   "name": "bopscrk",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "bpf-linker",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "braa",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "bruteforce-luks",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "bruteforce-salted-openssl",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "bruteforce-wallet",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "bruteshark",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "brutespray",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "btscanner",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "bulk-extractor",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "bully",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "burpsuite",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "bytecode-viewer",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cabextract",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cadaver",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "caido",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "caido-cli",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "caldera",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "calico",
+   "packages": [
+    "calicoctl"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "capstone",
+   "packages": [
+    "capstone-tool",
+    "libcapstone-dev",
+    "libcapstone5",
+    "python3-capstone"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "ccrypt",
+   "packages": [
+    "ccrypt",
+    "elpa-ps-ccrypt"
+   ],
+   "commands": 5
+  },
+  {
+   "name": "certgraph",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "certi",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "certipy-ad",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cewl",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "chainsaw",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "changeme",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "chaosreader",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cherrytree",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "chirp",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "chisel",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "chisel-common-binaries",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "chkrootkit",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "chntpw",
+   "packages": [],
+   "commands": 5
+  },
+  {
+   "name": "chromium",
+   "packages": [
+    "chromium",
+    "chromium-common",
+    "chromium-driver",
+    "chromium-headless-shell",
+    "chromium-l10n",
+    "chromium-sandbox",
+    "chromium-shell"
+   ],
+   "commands": 4
+  },
+  {
+   "name": "cifs-utils",
+   "packages": [],
+   "commands": 9
+  },
+  {
+   "name": "cilium-cli",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "ciphey",
+   "packages": [
+    "python3-ciphey"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "cisco-auditing-tool",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "cisco-global-exploiter",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "cisco-ocs",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cisco-torch",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cisco7crack",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "clamav",
+   "packages": [
+    "clamav",
+    "clamav-base",
+    "clamav-daemon",
+    "clamav-doc",
+    "clamav-freshclam",
+    "clamav-milter",
+    "clamav-testfiles",
+    "clamdscan",
+    "libclamav-dev",
+    "libclamav12"
+   ],
+   "commands": 12
+  },
+  {
+   "name": "cloud-enum",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "cloudbrute",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cmospwd",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cmseek",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cntlm",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "code-oss",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "coercer",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "colly",
+   "packages": [
+    "colly",
+    "golang-github-gocolly-colly-dev"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "command-not-found",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "commix",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "copy-router-config",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "cosign",
+   "packages": [
+    "cosign",
+    "golang-github-sigstore-cosign-dev",
+    "golang-github-sigstore-cosign-v3-dev"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "covenant-kbx",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cowpatty",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "crack",
+   "packages": [
+    "crack",
+    "crack-common",
+    "crack-md5"
+   ],
+   "commands": 6
+  },
+  {
+   "name": "crackle",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "crackmapexec",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "creddump7",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cri-tools",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "crlfuzz",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "crowbar",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "crunch",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cryptcat",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cryptolyzer",
+   "packages": [
+    "python-cryptolyzer-doc",
+    "python3-cryptolyzer"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "cryptsetup",
+   "packages": [
+    "cryptsetup",
+    "cryptsetup-bin",
+    "cryptsetup-initramfs",
+    "cryptsetup-ssh",
+    "cryptsetup-suspend",
+    "cryptsetup-udeb",
+    "libcryptsetup-dev",
+    "libcryptsetup12",
+    "libcryptsetup12-udeb"
+   ],
+   "commands": 7
+  },
+  {
+   "name": "cryptsetup-nuke-password",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cupid-wpa",
+   "packages": [
+    "cupid-hostapd",
+    "cupid-wpasupplicant"
+   ],
+   "commands": 5
+  },
+  {
+   "name": "curl",
+   "packages": [
+    "curl",
+    "libcurl3t64-gnutls",
+    "libcurl4-doc",
+    "libcurl4-gnutls",
+    "libcurl4-gnutls-dev",
+    "libcurl4-openssl-dev",
+    "libcurl4t64"
+   ],
+   "commands": 4
+  },
+  {
+   "name": "cutecom",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cutycapt",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "cymothoa",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "dalfox",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "darkstat",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "davtest",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dbd",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dbeaver",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dc3dd",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dcfldd",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ddrescue",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "defectdojo",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "detect-it-easy",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "dex2jar",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dfdatetime",
+   "packages": [
+    "python3-dfdatetime"
+   ],
+   "commands": null
+  },
+  {
+   "name": "dfvfs",
+   "packages": [
+    "python3-dfvfs"
+   ],
+   "commands": null
+  },
+  {
+   "name": "dfwinreg",
+   "packages": [
+    "python3-dfwinreg"
+   ],
+   "commands": null
+  },
+  {
+   "name": "dhcpig",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "dirb",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "dirbuster",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dirsearch",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dislocker",
+   "packages": [
+    "dislocker",
+    "libdislocker0-dev",
+    "libdislocker0.7t64"
+   ],
+   "commands": 6
+  },
+  {
+   "name": "distorm3",
+   "packages": [
+    "libdistorm3-3",
+    "libdistorm3-dev",
+    "python3-distorm3"
+   ],
+   "commands": null
+  },
+  {
+   "name": "dmitry",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dns2tcp",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "dnscat2",
+   "packages": [
+    "dnscat2",
+    "dnscat2-client",
+    "dnscat2-server"
+   ],
+   "commands": 2
+  },
+  {
+   "name": "dnschef",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dnsenum",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dnsgen",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dnsmap",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "dnsrecon",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dnstracer",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dnstwist",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dnswalk",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dnsx",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "donut-shellcode",
+   "packages": [
+    "donut",
+    "python-donut-doc",
+    "python3-donut"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "doona",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dos2unix",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "dotdotpwn",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dploot",
+   "packages": [
+    "python3-dploot"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "dradis",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "driftnet",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dscan",
+   "packages": [
+    "dscan",
+    "dscan-doc"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "dsniff",
+   "packages": [],
+   "commands": 14
+  },
+  {
+   "name": "dufflebag",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dumpsterdiver",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "dumpzilla",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "dvwa",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "dwarf2json",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "eaphammer",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "eapmd5pass",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "edb-debugger",
+   "packages": [
+    "edb-debugger",
+    "edb-debugger-plugins"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "eksctl",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "email2phonenumber",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "emailharvester",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "enum4linux",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "enum4linux-ng",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "enumiax",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ethtool",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ettercap",
+   "packages": [
+    "ettercap-common",
+    "ettercap-graphical",
+    "ettercap-text-only"
+   ],
+   "commands": 7
+  },
+  {
+   "name": "evil-ssdp",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "evil-winrm",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "evil-winrm-py",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "evilginx2",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "exe2hexbat",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "exiflooter",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "exifprobe",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "exiv2",
+   "packages": [
+    "exiv2",
+    "libexiv2-28",
+    "libexiv2-data",
+    "libexiv2-dev",
+    "libexiv2-doc"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "expect",
+   "packages": [
+    "expect",
+    "tcl-expect",
+    "tcl-expect-dev"
+   ],
+   "commands": null
+  },
+  {
+   "name": "exploitdb",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "exploitdb-bin-sploits",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "exploitdb-papers",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ext3grep",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ext4magic",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "extundelete",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "eyewitness",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "faraday-agent-dispatcher",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "faraday-cli",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "fatcat",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "fcrackzip",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "fern-wifi-cracker",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "feroxbuster",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ferret-sidejack",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ffuf",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "fierce",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "fiked",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "finalrecon",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "findomain",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "firefox-developer-edition-kbx",
+   "packages": [
+    "firefox-developer-edition-en-us-kbx"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "firewalk",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "firmware-mod-kit",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "flashrom",
+   "packages": [
+    "flashrom",
+    "libflashrom-dev",
+    "libflashrom1"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "fluxion",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "foremost",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "forensic-artifacts",
+   "packages": [
+    "forensic-artifacts",
+    "python3-artifacts"
+   ],
+   "commands": null
+  },
+  {
+   "name": "forensics-colorize",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "fping",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "fragrouter",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "framework2",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "freeradius",
+   "packages": [
+    "freeradius",
+    "freeradius-common",
+    "freeradius-config",
+    "freeradius-dhcp",
+    "freeradius-iodbc",
+    "freeradius-krb5",
+    "freeradius-ldap",
+    "freeradius-memcached",
+    "freeradius-mysql",
+    "freeradius-postgresql",
+    "freeradius-python3",
+    "freeradius-redis",
+    "freeradius-rest",
+    "freeradius-utils",
+    "freeradius-yubikey",
+    "libfreeradius-dev",
+    "libfreeradius3"
+   ],
+   "commands": 21
+  },
+  {
+   "name": "freeradius-wpe",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "freerdp3",
+   "packages": [
+    "freerdp-proxy",
+    "freerdp-proxy-modules",
+    "freerdp-sdl",
+    "freerdp-shadow-x11",
+    "freerdp-wayland",
+    "freerdp-x11",
+    "freerdp3-dev",
+    "freerdp3-proxy",
+    "freerdp3-proxy-modules",
+    "freerdp3-sdl",
+    "freerdp3-shadow-x11",
+    "freerdp3-wayland",
+    "freerdp3-x11",
+    "libfreerdp-client3-3",
+    "libfreerdp-server-proxy3-3",
+    "libfreerdp-server3-3",
+    "libfreerdp-shadow-subsystem3-3",
+    "libfreerdp-shadow3-3",
+    "libfreerdp3-3",
+    "libwinpr-tools3-3",
+    "libwinpr3-3",
+    "libwinpr3-dev",
+    "winpr-utils",
+    "winpr3-utils",
+    "winpr-hash3"
+   ],
+   "commands": null
+  },
+  {
+   "name": "ftester",
+   "packages": [
+    "ftester"
+   ],
+   "commands": 3
+  },
+  {
+   "name": "fwbuilder",
+   "packages": [
+    "fwbuilder",
+    "fwbuilder-common",
+    "fwbuilder-doc"
+   ],
+   "commands": 10
+  },
+  {
+   "name": "galleta",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "gdb",
+   "packages": [
+    "gdb",
+    "gdb-minimal",
+    "gdb-multiarch",
+    "gdb-source",
+    "gdbserver"
+   ],
+   "commands": 7
+  },
+  {
+   "name": "gdb-peda",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "gdisk",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "gef",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "gemini-cli",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "getallurls",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "getsploit",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ghidra",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "git",
+   "packages": [
+    "git",
+    "git-all",
+    "git-cvs",
+    "git-doc",
+    "git-email",
+    "git-gui",
+    "git-man",
+    "git-svn",
+    "gitk",
+    "gitweb"
+   ],
+   "commands": 8
+  },
+  {
+   "name": "gitleaks",
+   "packages": [
+    "gitleaks",
+    "golang-github-gitleaks-gitleaks-dev"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "gitxray",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "glibc",
+   "packages": [
+    "glibc-doc",
+    "glibc-source",
+    "libc-bin",
+    "libc-dev-bin",
+    "libc-devtools",
+    "libc-gconv-modules-extra",
+    "libc-l10n",
+    "libc0.3",
+    "libc0.3-dbg",
+    "libc0.3-dev",
+    "libc0.3-udeb",
+    "libc6",
+    "libc6-amd64",
+    "libc6-dbg",
+    "libc6-dev",
+    "libc6-dev-amd64",
+    "libc6-dev-i386",
+    "libc6-dev-mips32",
+    "libc6-dev-mips64",
+    "libc6-dev-mipsn32",
+    "libc6-dev-powerpc",
+    "libc6-dev-ppc64",
+    "libc6-dev-sparc",
+    "libc6-dev-sparc64",
+    "libc6-dev-x32",
+    "libc6-i386",
+    "libc6-mips32",
+    "libc6-mips64",
+    "libc6-mipsn32",
+    "libc6-powerpc",
+    "libc6-ppc64",
+    "libc6-sparc",
+    "libc6-sparc64",
+    "libc6-udeb",
+    "libc6-x32",
+    "libc6.1",
+    "libc6.1-dbg",
+    "libc6.1-dev",
+    "libc6.1-udeb",
+    "locales",
+    "locales-all",
+    "nscd"
+   ],
+   "commands": 24
+  },
+  {
+   "name": "gobuster",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "godoh",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "golang-github-binject-go-donut",
+   "packages": [
+    "golang-github-binject-go-donut",
+    "golang-github-binject-go-donut-dev"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "goldeneye",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "goofile",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "google-nexus-tools",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "gophish",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "goshs",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "gospider",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "gowitness",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "gpart",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "gparted",
+   "packages": [
+    "gparted",
+    "gparted-common"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "gpp-decrypt",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "graudit",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "grokevt",
+   "packages": [],
+   "commands": 6
+  },
+  {
+   "name": "gsocket",
+   "packages": [],
+   "commands": 5
+  },
+  {
+   "name": "gss-ntlmssp",
+   "packages": [
+    "gss-ntlmssp",
+    "gss-ntlmssp-dev"
+   ],
+   "commands": null
+  },
+  {
+   "name": "gtkhash",
+   "packages": [
+    "caja-gtkhash",
+    "gtkhash",
+    "nemo-gtkhash",
+    "thunar-gtkhash"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "guymager",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "gvm",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "h8mail",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "hackrf",
+   "packages": [
+    "hackrf",
+    "hackrf-doc",
+    "hackrf-firmware",
+    "libhackrf-dev",
+    "libhackrf0"
+   ],
+   "commands": 9
+  },
+  {
+   "name": "hak5-wifi-coconut",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "hakrawler",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "hamster-sidejack",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "hash-identifier",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "hashcat",
+   "packages": [
+    "hashcat",
+    "hashcat-data"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "hashcat-utils",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "hashdeep",
+   "packages": [],
+   "commands": 6
+  },
+  {
+   "name": "hashid",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "hashrat",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "havoc",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "hb-honeypot",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "hcxtools",
+   "packages": [],
+   "commands": 10
+  },
+  {
+   "name": "heartleech",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "hekatomb",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "hexinject",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "hexstrike-ai",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "hexwalk",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "hivex",
+   "packages": [
+    "libhivex-bin",
+    "libhivex-dev",
+    "libhivex-ocaml",
+    "libhivex-ocaml-dev",
+    "libhivex0",
+    "libwin-hivex-perl",
+    "python3-hivex",
+    "ruby-hivex"
+   ],
+   "commands": 4
+  },
+  {
+   "name": "hoaxshell",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "horst",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "hostapd-mana",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "hostapd-wpe",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "hosthunter",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "hostsman",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "hotpatch",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "hping3",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "htshells",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "httprint",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "httprobe",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "httpx-toolkit",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "httrack",
+   "packages": [
+    "httrack",
+    "httrack-doc",
+    "libhttrack-dev",
+    "libhttrack3",
+    "proxytrack",
+    "webhttrack",
+    "webhttrack-common"
+   ],
+   "commands": 4
+  },
+  {
+   "name": "hubble",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "humble",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "hurl",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "hydra",
+   "packages": [
+    "hydra",
+    "hydra-gtk"
+   ],
+   "commands": 5
+  },
+  {
+   "name": "hyperion",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "i2c-tools",
+   "packages": [
+    "i2c-tools",
+    "libi2c-dev",
+    "libi2c0",
+    "python3-smbus"
+   ],
+   "commands": 10
+  },
+  {
+   "name": "iaxflood",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ibombshell",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ident-user-enum",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ifenslave",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ike-scan",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "imhex",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "impacket",
+   "packages": [
+    "python3-impacket"
+   ],
+   "commands": 5
+  },
+  {
+   "name": "impacket-scripts",
+   "packages": [],
+   "commands": 56
+  },
+  {
+   "name": "inspectrum",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "inspy",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "instaloader",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "intrace",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "inviteflood",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "iodine",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "ipv6toolkit",
+   "packages": [],
+   "commands": 19
+  },
+  {
+   "name": "irpas",
+   "packages": [],
+   "commands": 16
+  },
+  {
+   "name": "ismtp",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "isr-evilgrade",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "ivre",
+   "packages": [
+    "ivre",
+    "ivre-doc"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "iw",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "jadx",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "javasnoop",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "jboss-autopwn",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "jd-gui",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "john",
+   "packages": [
+    "john",
+    "john-data"
+   ],
+   "commands": null
+  },
+  {
+   "name": "johnny",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "joomscan",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "joplin",
+   "packages": [
+    "joplin",
+    "joplin-cli"
+   ],
+   "commands": 2
+  },
+  {
+   "name": "jsp-file-browser",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "jsql",
+   "packages": [
+    "jsql-injection"
+   ],
+   "commands": 2
+  },
+  {
+   "name": "juice-shop",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "kali-autopilot",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "kali-community-wallpapers",
+   "packages": [
+    "kali-community-wallpapers",
+    "kali-wallpapers-community"
+   ],
+   "commands": 0
+  },
+  {
+   "name": "kali-defaults",
+   "packages": [
+    "kali-defaults",
+    "kali-defaults-desktop"
+   ],
+   "commands": 8
+  },
+  {
+   "name": "kali-meta",
+   "packages": [],
+   "commands": 0
+  },
+  {
+   "name": "kali-tweaks",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "kali-wallpapers",
+   "packages": [
+    "kali-wallpapers-2022",
+    "kali-wallpapers-2023",
+    "kali-wallpapers-2024",
+    "kali-wallpapers-2025",
+    "kali-wallpapers-2026",
+    "kali-wallpapers-all",
+    "kali-wallpapers-legacy",
+    "kali-wallpapers-mobile-2023"
+   ],
+   "commands": 0
+  },
+  {
+   "name": "kalibrate-rtl",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "katana",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "kerberoast",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "kismet",
+   "packages": [
+    "kismet",
+    "kismet-capture-antsdr-droneid",
+    "kismet-capture-bladerf-wiphy",
+    "kismet-capture-catsniffer-zigbee",
+    "kismet-capture-cell-at",
+    "kismet-capture-cell-diag",
+    "kismet-capture-common",
+    "kismet-capture-freaklabs-zigbee",
+    "kismet-capture-hak5-wifi-coconut",
+    "kismet-capture-linux-bluetooth",
+    "kismet-capture-linux-wifi",
+    "kismet-capture-lorapipe",
+    "kismet-capture-mm8108-halow",
+    "kismet-capture-nrf-51822",
+    "kismet-capture-nrf-52840",
+    "kismet-capture-nrf-mousejack",
+    "kismet-capture-nxp-kw41z",
+    "kismet-capture-radiacode-usb",
+    "kismet-capture-rtl433",
+    "kismet-capture-rtladsb",
+    "kismet-capture-rtlais",
+    "kismet-capture-rtlaisadsb",
+    "kismet-capture-rz-killerbee",
+    "kismet-capture-serial-radview",
+    "kismet-capture-sniffle-ble",
+    "kismet-capture-ti-cc-2531",
+    "kismet-capture-ti-cc-2540",
+    "kismet-capture-ubertooth-one",
+    "kismet-capture-usbwifi",
+    "kismet-capture-wch-ble-analyzer-pro",
+    "kismet-core",
+    "kismet-logtools",
+    "kismet-plugins",
+    "python3-kismetcapturefreaklabszigbee",
+    "python3-kismetcapturertl433",
+    "python3-kismetcapturertladsb"
+   ],
+   "commands": 48
+  },
+  {
+   "name": "knocker",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "koadic",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "koi",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "krbrelayx",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "kubernetes-helm",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "kustomize",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "lapsdumper",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "laudanum",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "lbd",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ldeep",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "legba",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "legion",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "libewf",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "libfindrtp",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "libimage-exiftool-perl",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "libpst",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "libsmali-java",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ligolo-mp",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ligolo-ng",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ligolo-ng-common-binaries",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "linkedin2username",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "linux-exploit-suggester",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "llm-tools-nmap",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "llvm-defaults",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "lsof",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "lvm2",
+   "packages": [
+    "lvm2-dbusd",
+    "lvm2-lockd",
+    "lvm2-udeb"
+   ],
+   "commands": null
+  },
+  {
+   "name": "lynis",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "mac-robber",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "macchanger",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "magicrescue",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "maltego",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "maltego-teeth",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "maryam",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "maskprocessor",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "masscan",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "massdns",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "mc",
+   "packages": [
+    "mc",
+    "mc-data"
+   ],
+   "commands": 4
+  },
+  {
+   "name": "mcp-kali-server",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "mdbtools",
+   "packages": [
+    "libmdb3t64",
+    "libmdbsql3t64",
+    "mdbtools",
+    "mdbtools-dev",
+    "mdbtools-doc",
+    "odbc-mdbtools"
+   ],
+   "commands": 14
+  },
+  {
+   "name": "mdk3",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "mdk4",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "medusa",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "memdump",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "mercurial",
+   "packages": [
+    "mercurial",
+    "mercurial-common"
+   ],
+   "commands": 3
+  },
+  {
+   "name": "merlin",
+   "packages": [
+    "golang-github-ne0nd0g-merlin-dev",
+    "merlin",
+    "merlin-server"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "merlin-agent",
+   "packages": [
+    "golang-github-ne0nd0g-merlin-agent-dev",
+    "merlin-agent"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "metacam",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "metagoofil",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "metasploit-framework",
+   "packages": [],
+   "commands": 24
+  },
+  {
+   "name": "metasploitmcp",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "mimikatz",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "minicom",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "miredo",
+   "packages": [
+    "miredo",
+    "miredo-server"
+   ],
+   "commands": 4
+  },
+  {
+   "name": "missidentify",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "mitm6",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "mitmproxy",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "mongo-tools",
+   "packages": [],
+   "commands": 7
+  },
+  {
+   "name": "msfpc",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "msitools",
+   "packages": [
+    "gir1.2-libmsi-1.0",
+    "libmsi-1.0-0",
+    "libmsi-dev",
+    "msitools",
+    "wixl",
+    "wixl-data"
+   ],
+   "commands": 7
+  },
+  {
+   "name": "mssqlpwner",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "multiforcer",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "multimac",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "multimon-ng",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "mxcheck",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "myrescue",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "mysql-defaults",
+   "packages": [
+    "default-libmysqlclient-dev",
+    "default-mysql-client",
+    "default-mysql-client-core",
+    "default-mysql-server",
+    "default-mysql-server-core",
+    "mysql-common"
+   ],
+   "commands": null
+  },
+  {
+   "name": "naabu",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "name-that-hash",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "nasm",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "nasty",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "nbtscan",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "nbtscan-unixwiz",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ncat-w32",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ncrack",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ncurses-hexedit",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "net-snmp",
+   "packages": [
+    "libnetsnmptrapd45",
+    "libsnmp-base",
+    "libsnmp-dev",
+    "libsnmp-perl",
+    "libsnmp45",
+    "snmp",
+    "snmpd",
+    "snmptrapd",
+    "tkmib"
+   ],
+   "commands": 34
+  },
+  {
+   "name": "net-tools",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "netbase",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "netcat",
+   "packages": [
+    "netcat-traditional"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "netdiscover",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "netexec",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "netmask",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "netscanner",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "netsed",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "netsniff-ng",
+   "packages": [],
+   "commands": 8
+  },
+  {
+   "name": "netw-ib-ox-ag",
+   "packages": [
+    "netwag",
+    "netwag-doc",
+    "netwox",
+    "netwox-doc"
+   ],
+   "commands": 2
+  },
+  {
+   "name": "nextnet",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "nfs-utils",
+   "packages": [
+    "libnfsidmap-dev",
+    "libnfsidmap1",
+    "nfs-common",
+    "nfs-kernel-server"
+   ],
+   "commands": 29
+  },
+  {
+   "name": "ngrep",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "nikto",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "nipper-ng",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "nishang",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "nmap",
+   "packages": [
+    "ncat",
+    "ndiff",
+    "nmap",
+    "nmap-common",
+    "zenmap"
+   ],
+   "commands": 5
+  },
+  {
+   "name": "nmapsi4",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "nuclei",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "obsidian",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "oclgausscrack",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "odat",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "offsec-courses",
+   "packages": [
+    "offsec-awae",
+    "offsec-awae-python2",
+    "offsec-exp100",
+    "offsec-exp301",
+    "offsec-pen300",
+    "offsec-pwk"
+   ],
+   "commands": null
+  },
+  {
+   "name": "ohrwurm",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "oletools",
+   "packages": [],
+   "commands": 15
+  },
+  {
+   "name": "ollydbg",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "onesixtyone",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "openocd",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "openssh",
+   "packages": [
+    "openssh-client",
+    "openssh-client-udeb",
+    "openssh-common",
+    "openssh-server",
+    "openssh-server-udeb",
+    "openssh-sftp-server",
+    "openssh-tests",
+    "ssh",
+    "ssh-askpass-gnome"
+   ],
+   "commands": 19
+  },
+  {
+   "name": "openssh-ssh1",
+   "packages": [
+    "openssh-client-ssh1"
+   ],
+   "commands": 3
+  },
+  {
+   "name": "openssl",
+   "packages": [
+    "libcrypto3-udeb",
+    "libssl-dev",
+    "libssl-doc",
+    "libssl3-udeb",
+    "libssl3t64",
+    "openssl",
+    "openssl-provider-fips",
+    "openssl-provider-legacy"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "opentaxii",
+   "packages": [
+    "opentaxii",
+    "opentaxii-doc"
+   ],
+   "commands": 8
+  },
+  {
+   "name": "openvpn",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ophcrack",
+   "packages": [
+    "ophcrack",
+    "ophcrack-cli"
+   ],
+   "commands": 2
+  },
+  {
+   "name": "oscanner",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "osrframework",
+   "packages": [],
+   "commands": 16
+  },
+  {
+   "name": "owasp-mantra-ff",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "owl",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "p0f",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "pack",
+   "packages": [],
+   "commands": 8
+  },
+  {
+   "name": "pack2",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "pacu",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "padbuster",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "paros",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "parsero",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "parted",
+   "packages": [
+    "libparted-dev",
+    "libparted-fs-resize0-udeb",
+    "libparted-fs-resize0t64",
+    "libparted-i18n",
+    "libparted2-udeb",
+    "libparted2t64",
+    "parted",
+    "parted-doc",
+    "parted-udeb"
+   ],
+   "commands": 2
+  },
+  {
+   "name": "pasco",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "passdetective",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "passing-the-hash",
+   "packages": [],
+   "commands": 9
+  },
+  {
+   "name": "patator",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "patchleaks",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "payloadsallthethings",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "pdf-parser",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "pdfcrack",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "pdfid",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "peass-ng",
+   "packages": [
+    "peass"
+   ],
+   "commands": 3
+  },
+  {
+   "name": "peirates",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "penelope",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "perl-cisco-copyconfig",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "phishery",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "photon",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "php-defaults",
+   "packages": [],
+   "commands": 10
+  },
+  {
+   "name": "phpggc",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "phpsploit",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "pipal",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "pixiewps",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "plaso",
+   "packages": [
+    "plaso",
+    "python3-plaso"
+   ],
+   "commands": 5
+  },
+  {
+   "name": "plocate",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "pnscan",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "pocsuite3",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "polenum",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "pompem",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "portspoof",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "poshc2",
+   "packages": [],
+   "commands": 11
+  },
+  {
+   "name": "powercat",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "powershell",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "powershell-empire",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "powersploit",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "princeprocessor",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "procps",
+   "packages": [
+    "libproc2-1",
+    "libproc2-dev",
+    "procps"
+   ],
+   "commands": 19
+  },
+  {
+   "name": "protos-sip",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "proxify",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "proximoth",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "proxmark3",
+   "packages": [
+    "proxmark3",
+    "proxmark3-common",
+    "proxmark3-doc",
+    "proxmark3-firmwares"
+   ],
+   "commands": 6
+  },
+  {
+   "name": "proxychains-ng",
+   "packages": [
+    "libproxychains4",
+    "proxychains4"
+   ],
+   "commands": 2
+  },
+  {
+   "name": "proxytunnel",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "pskracker",
+   "packages": [
+    "pskracker",
+    "pskracker-data"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "pspy",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "ptunnel",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "pwnat",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "pwncat",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "pyinstaller",
+   "packages": [
+    "pyinstaller",
+    "python3-pyinstaller"
+   ],
+   "commands": 6
+  },
+  {
+   "name": "pyinstxtractor",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "python-defaults",
+   "packages": [
+    "libpython-all-dbg",
+    "libpython-all-dev",
+    "libpython2-dbg",
+    "libpython2-dev",
+    "libpython2-stdlib",
+    "python-all",
+    "python-all-dbg",
+    "python-all-dev",
+    "python2",
+    "python2-dbg",
+    "python2-dev",
+    "python2-doc",
+    "python2-minimal"
+   ],
+   "commands": 12
+  },
+  {
+   "name": "python-faraday",
+   "packages": [
+    "faraday",
+    "python-faraday"
+   ],
+   "commands": 9
+  },
+  {
+   "name": "python-ldapdomaindump",
+   "packages": [
+    "python3-ldapdomaindump"
+   ],
+   "commands": 3
+  },
+  {
+   "name": "python-pip",
+   "packages": [
+    "python3-pip",
+    "python3-pip-whl"
+   ],
+   "commands": 2
+  },
+  {
+   "name": "python-pipx",
+   "packages": [
+    "pipx"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "python-virtualenv",
+   "packages": [
+    "python3-virtualenv",
+    "virtualenv"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "qemu",
+   "packages": [
+    "qemu-block-extra",
+    "qemu-guest-agent",
+    "qemu-system",
+    "qemu-system-arm",
+    "qemu-system-common",
+    "qemu-system-data",
+    "qemu-system-gui",
+    "qemu-system-mips",
+    "qemu-system-misc",
+    "qemu-system-modules-opengl",
+    "qemu-system-modules-spice",
+    "qemu-system-ppc",
+    "qemu-system-riscv",
+    "qemu-system-s390x",
+    "qemu-system-sparc",
+    "qemu-system-x86",
+    "qemu-system-xen",
+    "qemu-user",
+    "qemu-user-binfmt",
+    "qemu-utils"
+   ],
+   "commands": 86
+  },
+  {
+   "name": "qsreplace",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "qsslcaudit",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "quark-engine",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "radare2",
+   "packages": [
+    "libradare2-6.0.0t64",
+    "libradare2-common",
+    "libradare2-dev",
+    "radare2"
+   ],
+   "commands": 17
+  },
+  {
+   "name": "rainbowcrack",
+   "packages": [],
+   "commands": 6
+  },
+  {
+   "name": "rake",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rarcrack",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "raven",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rcracki-mt",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "rdesktop",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "readpe",
+   "packages": [
+    "libpe-dev",
+    "libpe1t64",
+    "readpe"
+   ],
+   "commands": 11
+  },
+  {
+   "name": "reaver",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "rebind",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "recon-ng",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "reconspider",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "recordmydesktop",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "recoverdm",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "recoverjpeg",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "redfang",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "redsnarf",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "redsocks",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "reglookup",
+   "packages": [
+    "libregfi-dev",
+    "libregfi1t64",
+    "python3-pyregfi",
+    "reglookup",
+    "reglookup-doc"
+   ],
+   "commands": 3
+  },
+  {
+   "name": "regripper",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rekono",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rephrase",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "requests",
+   "packages": [
+    "python-requests-doc",
+    "python3-requests"
+   ],
+   "commands": null
+  },
+  {
+   "name": "responder",
+   "packages": [],
+   "commands": 7
+  },
+  {
+   "name": "rev-proxy-grapher",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rfcat",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "rfdump",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ridenum",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rifiuti",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rifiuti2",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "rizin",
+   "packages": [
+    "librizin-common",
+    "librizin-dev",
+    "librizin0",
+    "rizin"
+   ],
+   "commands": 12
+  },
+  {
+   "name": "rizin-cutter",
+   "packages": [
+    "librizin-cutter-dev",
+    "rizin-cutter"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "rkhunter",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rling",
+   "packages": [],
+   "commands": 5
+  },
+  {
+   "name": "robotstxt",
+   "packages": [
+    "golang-github-temoto-robotstxt-dev",
+    "robotstxt"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "ropper",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "routerkeygenpc",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "routersploit",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "rsakeyfind",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rsmangler",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rtpbreak",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rtpflood",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rtpinsertsound",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rtpmixsound",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rubeus",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ruby-pedump",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "rustscan",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "rz-ghidra",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "s3scanner",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "safecopy",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sakis3g",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "samba",
+   "packages": [
+    "ctdb",
+    "ldb-tools",
+    "libldb-dev",
+    "libldb2",
+    "libnss-winbind",
+    "libpam-winbind",
+    "libsmbclient",
+    "libsmbclient-dev",
+    "libsmbclient0",
+    "libtalloc-dev",
+    "libtalloc2",
+    "libtdb-dev",
+    "libtdb1",
+    "libtevent-dev",
+    "libtevent0",
+    "libtevent0t64",
+    "libwbclient-dev",
+    "libwbclient0",
+    "python3-ldb",
+    "python3-samba",
+    "python3-talloc",
+    "python3-tdb",
+    "registry-tools",
+    "samba",
+    "samba-ad-dc",
+    "samba-ad-provision",
+    "samba-common",
+    "samba-common-bin",
+    "samba-dev",
+    "samba-dsdb-modules",
+    "samba-libs",
+    "samba-testsuite",
+    "samba-vfs-ceph",
+    "samba-vfs-glusterfs",
+    "samba-vfs-modules",
+    "smbclient",
+    "tdb-tools",
+    "winbind"
+   ],
+   "commands": 63
+  },
+  {
+   "name": "samdump2",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sara",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sbd",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "scalpel",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "scapy",
+   "packages": [
+    "python3-scapy"
+   ],
+   "commands": 2
+  },
+  {
+   "name": "scrappy",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "screen",
+   "packages": [
+    "screen",
+    "screen-udeb"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "scrounge-ntfs",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sctpscan",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sdrangel",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "seclists",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "secure-socket-funneling",
+   "packages": [
+    "secure-socket-funneling-windows-binaries"
+   ],
+   "commands": 0
+  },
+  {
+   "name": "sendemail",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "sentrypeer",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "set",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "sfuzz",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "sharphound",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sharpshooter",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "shed",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "shell-gpt",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "shellfire",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "shellnoob",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "shellter",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sherlock",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sickle-pdk",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sidguesser",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "siege",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "sigma-cli",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "silenttrinity",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "siparmyknife",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sipcrack",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "sipp",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sippts",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "sipsak",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sipvicious",
+   "packages": [],
+   "commands": 5
+  },
+  {
+   "name": "skipfish",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sleuthkit",
+   "packages": [
+    "libsleuthkit-java",
+    "libsleuthkit-jni",
+    "libtsk-dev",
+    "libtsk23",
+    "sleuthkit"
+   ],
+   "commands": 33
+  },
+  {
+   "name": "slimtoolkit",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "sliver",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "slowhttptest",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "smbmap",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "smtp-user-enum",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sn0int",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "snaffler-ng",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "sniffjoke",
+   "packages": [],
+   "commands": 5
+  },
+  {
+   "name": "snmpcheck",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "snmpenum",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "snort",
+   "packages": [
+    "snort",
+    "snort-common",
+    "snort-common-libraries",
+    "snort-doc",
+    "snort-rules-default"
+   ],
+   "commands": 6
+  },
+  {
+   "name": "snowdrop",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "socat",
+   "packages": [],
+   "commands": 7
+  },
+  {
+   "name": "sparrow-wifi",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "spiderfoot",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "spike",
+   "packages": [],
+   "commands": 29
+  },
+  {
+   "name": "spire",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "sploitscan",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "spooftooph",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "spray",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sprayhound",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sprayingtoolkit",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "spraykatz",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sqldict",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sqlitebrowser",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sqlmap",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "sqlmc",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sqlninja",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sqlsus",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ssdeep",
+   "packages": [
+    "libfuzzy-dev",
+    "libfuzzy2",
+    "ssdeep"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "sshuttle",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "ssldump",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sslh",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "sslscan",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sslsniff",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sslsplit",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sslstrip",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sslyze",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sstimap",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "starkiller",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "statsprocessor",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "stegcracker",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "steghide",
+   "packages": [
+    "steghide",
+    "steghide-doc"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "stegosuite",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "stegsnow",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "stunnel",
+   "packages": [
+    "stunnel",
+    "stunnel4"
+   ],
+   "commands": 3
+  },
+  {
+   "name": "subfinder",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "subjack",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sublist3r",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "subversion",
+   "packages": [
+    "libapache2-mod-svn",
+    "libsvn-dev",
+    "libsvn-doc",
+    "libsvn-java",
+    "libsvn-perl",
+    "libsvn1",
+    "python3-subversion",
+    "ruby-svn",
+    "subversion",
+    "subversion-tools"
+   ],
+   "commands": 26
+  },
+  {
+   "name": "sucrack",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "sudo",
+   "packages": [
+    "libnss-sudo",
+    "sudo",
+    "sudo-ldap"
+   ],
+   "commands": 7
+  },
+  {
+   "name": "swaks",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "syft",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "t50",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "tailscale",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "tcpdump",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "tcpflow",
+   "packages": [
+    "tcpflow",
+    "tcpflow-nox"
+   ],
+   "commands": 3
+  },
+  {
+   "name": "tcpick",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "tcpreplay",
+   "packages": [],
+   "commands": 7
+  },
+  {
+   "name": "teamsploit",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "termineter",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "terraform",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "testdisk",
+   "packages": [
+    "photorec",
+    "qphotorec",
+    "testdisk"
+   ],
+   "commands": 4
+  },
+  {
+   "name": "testssl.sh",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "tetragon",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "tftp-hpa",
+   "packages": [
+    "tftp-hpa",
+    "tftpd-hpa"
+   ],
+   "commands": 2
+  },
+  {
+   "name": "tftpd32",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "thc-ipv6",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "thc-pptp-bruter",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "thc-ssl-dos",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "theharvester",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "tiger",
+   "packages": [
+    "tiger",
+    "tiger-otheros"
+   ],
+   "commands": 3
+  },
+  {
+   "name": "tightvnc",
+   "packages": [
+    "tightvncpasswd",
+    "tightvncserver",
+    "xtightvncviewer"
+   ],
+   "commands": 5
+  },
+  {
+   "name": "tinja",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "tlssled",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "tmux",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "tnftp",
+   "packages": [
+    "ftp",
+    "tnftp"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "tnscmd10g",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "tookie-osint",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "traceroute",
+   "packages": [],
+   "commands": 6
+  },
+  {
+   "name": "tree",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "trivy",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "truecrack",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "trufflehog",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "tundeep",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "twofi",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "tzdata",
+   "packages": [
+    "tzdata",
+    "tzdata-legacy"
+   ],
+   "commands": null
+  },
+  {
+   "name": "ubertooth",
+   "packages": [
+    "libubertooth-dev",
+    "libubertooth1",
+    "ubertooth",
+    "ubertooth-firmware",
+    "ubertooth-firmware-source"
+   ],
+   "commands": 14
+  },
+  {
+   "name": "udptunnel",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "uhd",
+   "packages": [
+    "libuhd-dev",
+    "libuhd4.9.0",
+    "libuhd4.9.0-dpdk",
+    "libuhd4.9.0-dpdk-tests",
+    "python3-uhd",
+    "uhd-doc",
+    "uhd-host",
+    "uhd-rfnoc-dev"
+   ],
+   "commands": 13
+  },
+  {
+   "name": "uhd-images",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "unar",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "unblob",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "undbx",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "unhide",
+   "packages": [
+    "unhide",
+    "unhide-gui"
+   ],
+   "commands": 6
+  },
+  {
+   "name": "unhide.rb",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "unicorn-magic",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "unicornscan",
+   "packages": [],
+   "commands": 5
+  },
+  {
+   "name": "uniscan",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "unix-privesc-check",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "unrar-nonfree",
+   "packages": [
+    "libunrar-dev",
+    "libunrar-headers",
+    "libunrar5t64",
+    "unrar"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "upx-ucl",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "urlcrazy",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "uro",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "util-linux",
+   "packages": [
+    "bsdextrautils",
+    "bsdutils",
+    "eject",
+    "eject-udeb",
+    "fdisk",
+    "fdisk-udeb",
+    "lastlog2",
+    "libblkid-dev",
+    "libblkid1",
+    "libblkid1-udeb",
+    "libfdisk-dev",
+    "libfdisk1",
+    "libfdisk1-udeb",
+    "liblastlog2-2",
+    "liblastlog2-dev",
+    "libmount-dev",
+    "libmount1",
+    "libmount1-udeb",
+    "libpam-lastlog2",
+    "libsmartcols-dev",
+    "libsmartcols1",
+    "libsmartcols1-udeb",
+    "libuuid1",
+    "libuuid1-udeb",
+    "login",
+    "mount",
+    "rfkill",
+    "util-linux",
+    "util-linux-extra",
+    "util-linux-locales",
+    "util-linux-udeb",
+    "uuid-dev",
+    "uuid-runtime"
+   ],
+   "commands": 123
+  },
+  {
+   "name": "vboot-utils",
+   "packages": [
+    "cgpt",
+    "vboot-kernel-utils",
+    "vboot-utils"
+   ],
+   "commands": 15
+  },
+  {
+   "name": "veil",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "villain",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "vim",
+   "packages": [
+    "vim",
+    "vim-common",
+    "vim-doc",
+    "vim-gtk3",
+    "vim-gui-common",
+    "vim-motif",
+    "vim-nox",
+    "vim-runtime",
+    "vim-tiny",
+    "xxd"
+   ],
+   "commands": 9
+  },
+  {
+   "name": "vinetto",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "vlan",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "voiphopper",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "vopono",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "vpnc",
+   "packages": [],
+   "commands": 5
+  },
+  {
+   "name": "vwifi-dkms",
+   "packages": [
+    "vwifi-dkms",
+    "vwifi-tool"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "wafw00f",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "wapiti",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "watobo",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "waybackpy",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "wce",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "web-cache-vulnerability-scanner",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "webacoo",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "webscarab",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "webshells",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "websploit",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "weevely",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "wfuzz",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "wget",
+   "packages": [
+    "wget",
+    "wget-udeb"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "wgetpaste",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "what-is-python",
+   "packages": [
+    "python-dev-is-python3",
+    "python-is-python3"
+   ],
+   "commands": 4
+  },
+  {
+   "name": "whatmask",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "whatweb",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "whois",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "wifi-honey",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "wifiphisher",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "wifipumpkin3",
+   "packages": [],
+   "commands": 6
+  },
+  {
+   "name": "wifite",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "wig",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "wig-ng",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "windows-binaries",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "windows-privesc-check",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "winregfs",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "wireshark",
+   "packages": [
+    "libwireshark-data",
+    "libwireshark-dev",
+    "libwireshark19",
+    "libwiretap-dev",
+    "libwiretap16",
+    "libwsutil-dev",
+    "libwsutil17",
+    "stratoshark",
+    "tshark",
+    "wireshark",
+    "wireshark-common",
+    "wireshark-dev",
+    "wireshark-doc"
+   ],
+   "commands": 18
+  },
+  {
+   "name": "witnessme",
+   "packages": [],
+   "commands": 3
+  },
+  {
+   "name": "wmi",
+   "packages": [
+    "wmi-client"
+   ],
+   "commands": 2
+  },
+  {
+   "name": "wordlistraider",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "wordlists",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "wotmate",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "wpa-sycophant",
+   "packages": [],
+   "commands": 1
+  },
+  {
+   "name": "wpprobe",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "wpscan",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "wsgidav",
+   "packages": [
+    "python-wsgidav-doc",
+    "python3-wsgidav"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "xclip",
+   "packages": [],
+   "commands": 4
+  },
+  {
+   "name": "xmount",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "xplico",
+   "packages": [],
+   "commands": 9
+  },
+  {
+   "name": "xspy",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "xsrfprobe",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "xsser",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "xsstrike",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "yara",
+   "packages": [
+    "libyara-dev",
+    "libyara10",
+    "yara",
+    "yara-doc"
+   ],
+   "commands": 2
+  },
+  {
+   "name": "yersinia",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "zaproxy",
+   "packages": [],
+   "commands": 2
+  },
+  {
+   "name": "zeditor",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "zerofree",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "zim",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "zonedb",
+   "packages": [
+    "golang-github-zonedb-zonedb-dev",
+    "zonedb"
+   ],
+   "commands": 1
+  },
+  {
+   "name": "zsh",
+   "packages": [
+    "zsh",
+    "zsh-common",
+    "zsh-dev",
+    "zsh-doc",
+    "zsh-static"
+   ],
+   "commands": 3
+  },
+  {
+   "name": "zsh-autosuggestions",
+   "packages": [],
+   "commands": null
+  },
+  {
+   "name": "zsh-syntax-highlighting",
+   "packages": [],
+   "commands": null
+  }
+ ]
+}

@@ -214,13 +214,36 @@ def cmd_status(ctx: Context, args: argparse.Namespace) -> int:
     return 0
 
 
+def _user_row(ctx: Context, u) -> str:
+    enrolled = MFA_NAME_RE.match(u.name) and mfa_path(ctx.paths, u.name).is_file()
+    return f"{u.name:<20}{u.uid:<8}{u.role or '-':<10}{'yes' if u.locked else 'no':<8}{'yes' if u.password_changed else 'no':<12}{'yes' if enrolled else 'no'}"
+
+
 def cmd_users_list(ctx: Context, args: argparse.Namespace) -> int:
+    """Paged on purpose: a long directory must not flood the terminal. Details come from `users show`."""
     if not authorize(ctx, "identity.list"):
         return 1
+    users = ctx.accounts.list_users()
+    limit = max(1, int(getattr(args, "limit", 20)))
+    offset = max(0, int(getattr(args, "offset", 0)))
     ctx.say(f"{'USER':<20}{'UID':<8}{'ROLE':<10}{'LOCKED':<8}{'PW CHANGED':<12}MFA")
-    for u in ctx.accounts.list_users():
-        enrolled = MFA_NAME_RE.match(u.name) and mfa_path(ctx.paths, u.name).is_file()
-        ctx.say(f"{u.name:<20}{u.uid:<8}{u.role or '-':<10}{'yes' if u.locked else 'no':<8}{'yes' if u.password_changed else 'no':<12}{'yes' if enrolled else 'no'}")
+    for u in users[offset : offset + limit]:
+        ctx.say(_user_row(ctx, u))
+    if offset + limit < len(users):
+        ctx.say(f"-- showing {offset + 1}-{offset + limit} of {len(users)}; next page: users list --offset {offset + limit}")
+    return 0
+
+
+def cmd_users_show(ctx: Context, args: argparse.Namespace) -> int:
+    if not authorize(ctx, "identity.list", args.name):
+        return 1
+    user = ctx.accounts.get_user(args.name)
+    if user is None:
+        ctx.say(f"no such user: {args.name}")
+        return 1
+    ctx.say(f"{'USER':<20}{'UID':<8}{'ROLE':<10}{'LOCKED':<8}{'PW CHANGED':<12}MFA")
+    ctx.say(_user_row(ctx, user))
+    ctx.say(f"groups: {', '.join(sorted(user.groups)) or '-'}")
     return 0
 
 
@@ -526,7 +549,13 @@ def owner_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status").set_defaults(func=cmd_status)
     users = sub.add_parser("users").add_subparsers(dest="sub", required=True)
-    users.add_parser("list").set_defaults(func=cmd_users_list)
+    ul = users.add_parser("list")
+    ul.add_argument("--limit", type=int, default=20)
+    ul.add_argument("--offset", type=int, default=0)
+    ul.set_defaults(func=cmd_users_list)
+    us = users.add_parser("show")
+    us.add_argument("name")
+    us.set_defaults(func=cmd_users_show)
     a = users.add_parser("add")
     a.add_argument("name")
     a.add_argument("--role", required=True, choices=rbac.ASSIGNABLE)

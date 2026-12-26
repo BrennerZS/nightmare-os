@@ -1,0 +1,117 @@
+"""nightmare-store command line."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import __version__
+from .catalog import DEFAULT_DIR, Catalog
+from .plan import make_plan, run_plan
+
+
+def _line(e) -> str:
+    flag = "" if e.installable else f"  [{e.status}]"
+    return f"{e.name:<28} {e.version:<14} {', '.join(e.categories)[:40]:<40} {e.desc[:60]}{flag}"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="nightmare-store", description="Loja e Security Arsenal do Nightmare OS")
+    ap.add_argument("--catalog", default=str(DEFAULT_DIR), help="pasta com blackarch.json e kali.json")
+    ap.add_argument("--json", action="store_true", help="saida em JSON")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("search", help="busca por nome ou descricao")
+    s.add_argument("query", nargs="?", default="")
+    s.add_argument("--category", default="")
+    s.add_argument("--status", default="", choices=["", "ok", "python2-eol", "broken", "kali-only"])
+    s.add_argument("--source", default="", choices=["", "blackarch", "arch-official", "kali"])
+    s.add_argument("--limit", type=int, default=50)
+    i = sub.add_parser("info", help="detalhes de uma ferramenta")
+    i.add_argument("name")
+    sub.add_parser("categories", help="categorias e contagens")
+    sub.add_parser("collections", help="colecoes (grupos do BlackArch)")
+    sub.add_parser("stats", help="totais e proveniencia do catalogo")
+    p = sub.add_parser("plan", help="mostra o que seria instalado (nao instala)")
+    p.add_argument("names", nargs="*")
+    p.add_argument("--collection", default="")
+    n = sub.add_parser("install", help="instala com confirmacao")
+    n.add_argument("names", nargs="*")
+    n.add_argument("--collection", default="")
+    n.add_argument("--yes", action="store_true", help="confirma sem perguntar (use com cuidado)")
+    n.add_argument("--allow-large", action="store_true")
+    a = ap.parse_args(argv)
+
+    try:
+        cat = Catalog.load(a.catalog)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"nao foi possivel ler o catalogo em {a.catalog}: {exc}", file=sys.stderr)
+        return 1
+
+    if a.cmd == "search":
+        rows = cat.search(a.query, a.category, a.status, a.source, a.limit)
+        if a.json:
+            print(json.dumps([e.to_dict() for e in rows], ensure_ascii=False))
+        else:
+            for e in rows:
+                print(_line(e))
+            print(f"-- {len(rows)} resultado(s)")
+        return 0
+    if a.cmd == "info":
+        e = cat.by_name.get(a.name)
+        if e is None:
+            print(f"{a.name}: nao consta no catalogo. Parecidos: {', '.join(cat.similar(a.name)) or 'nenhum'}")
+            return 1
+        print(json.dumps(e.to_dict(), ensure_ascii=False, indent=2))
+        return 0
+    if a.cmd == "categories":
+        for k, v in cat.categories().items():
+            print(f"{v:>5}  {k}")
+        return 0
+    if a.cmd == "collections":
+        for k, v in cat.collections().items():
+            print(f"{len(v):>5}  {k}")
+        return 0
+    if a.cmd == "stats":
+        by: dict[str, int] = {}
+        for e in cat.entries:
+            by[e.status] = by.get(e.status, 0) + 1
+        print(json.dumps({"total": len(cat.entries), "por_status": by, "proveniencia": cat.meta}, ensure_ascii=False, indent=2))
+        return 0
+
+    names = list(a.names)
+    if a.collection:
+        col = cat.collections().get(a.collection)
+        if col is None:
+            print(f"colecao desconhecida: {a.collection}. Veja: nightmare-store collections", file=sys.stderr)
+            return 1
+        names += col
+    if not names:
+        print("informe pacotes ou --collection", file=sys.stderr)
+        return 1
+    plan = make_plan(cat, names)
+    print(f"Instalar ({len(plan.install)}): {' '.join(plan.install[:40])}{' ...' if len(plan.install) > 40 else ''}")
+    for name, why in plan.skipped[:40]:
+        print(f"Ignorado: {name} - {why}")
+    for note in plan.notices:
+        print(f"AVISO: {note}")
+    if a.cmd == "plan":
+        print("Comando que seria executado:", " ".join(plan.command()[:6]), "...")
+        return 0
+    if not plan.install:
+        return 2
+    confirmed = a.yes
+    if not confirmed:
+        try:
+            confirmed = input("Digite INSTALAR para continuar: ").strip() == "INSTALAR"
+        except EOFError:
+            confirmed = False
+    if not confirmed:
+        print("Cancelado. Nada foi alterado.")
+        return 0
+    return run_plan(plan, True, a.allow_large)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

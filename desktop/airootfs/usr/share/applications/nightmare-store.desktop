@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Security Arsenal
+Name[pt_BR]=Security Arsenal (loja de ferramentas)
+Comment=Catalogo BlackArch e Kali: busca, colecoes, plano e instalacao com confirmacao
+Exec=konsole --profile Nightmare -e bash -lc "nightmare-store categories | head -40; echo; echo 'Exemplos: nightmare-store search wifi | nightmare-store info aircrack-ng | nightmare-store plan aircrack-ng | nightmare-store collections'; exec bash"
+Icon=security-high
+Terminal=false
+Categories=System;Security;X-Nightmare;

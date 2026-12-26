@@ -1,58 +1,234 @@
-# NIGHTMARE OS Plymouth theme (script module). Black background, mark, wordmark, thin red progress bar.
-# Written for this project. Not yet run on real hardware (see docs/TESTING.md).
+# NIGHTMARE OS Plymouth theme (script module).
+# The emblem rises out of the dark, the red halo ring pulses, the eyes ignite and flicker, embers drift
+# upward, a faint scanline sweeps down, and a thin red progress bar runs along the bottom.
+#
+# Written for this project. It only uses documented script calls: Image, Sprite, Window, Math and the
+# Plymouth.Set*Function hooks. It has been checked statically and previewed with a Python mirror of the
+# same maths (branding/src/boot_preview.py). It has NOT been run on a real Plymouth yet (docs/TESTING.md).
+#
+# Time comes from a frame counter, 50 frames per second, advanced by the refresh callback.
 
 Window.SetBackgroundTopColor(0.020, 0.020, 0.020);
 Window.SetBackgroundBottomColor(0.020, 0.020, 0.020);
 
 screen_w = Window.GetWidth();
 screen_h = Window.GetHeight();
+cx = screen_w / 2;
+sc = screen_h / 1080;
 
-mark.image = Image("mark.png");
-mark.sprite = Sprite(mark.image);
-mark.sprite.SetX(screen_w / 2 - mark.image.GetWidth() / 2);
-mark.sprite.SetY(screen_h / 2 - mark.image.GetHeight() / 2 - 70);
+# ---- helpers ------------------------------------------------------------------------------------
 
-word.image = Image("wordmark.png");
-word.sprite = Sprite(word.image);
-word.sprite.SetX(screen_w / 2 - word.image.GetWidth() / 2);
-word.sprite.SetY(screen_h / 2 + 60);
+# Smooth 0..1 ramp between a and b.
+fun ramp(a, b, v) {
+    if (v <= a) {
+        return 0;
+    }
+    if (v >= b) {
+        return 1;
+    }
+    x = (v - a) / (b - a);
+    return x * x * (3 - 2 * x);
+}
 
-track.image = Image("bar-track.png");
-track.sprite = Sprite(track.image);
-track.x = screen_w / 2 - track.image.GetWidth() / 2;
-track.y = screen_h / 2 + 140;
-track.sprite.SetX(track.x);
-track.sprite.SetY(track.y);
+# Deterministic pseudo random number in 0..1 from an integer seed.
+fun rand01(n) {
+    v = Math.Sin(n * 12.9898) * 43758.5453;
+    r = v - Math.Int(v);
+    if (r < 0) {
+        r = r + 1;
+    }
+    return r;
+}
 
-fill.image = Image("bar-fill.png");
-fill.sprite = Sprite(fill.image);
-fill.sprite.SetX(track.x);
-fill.sprite.SetY(track.y);
-fill.sprite.SetOpacity(1);
+fun clamp01(v) {
+    if (v < 0) {
+        return 0;
+    }
+    if (v > 1) {
+        return 1;
+    }
+    return v;
+}
+
+# ---- state --------------------------------------------------------------------------------------
+
+anim.frame = 0;
+anim.target = 0;
+anim.shown = 0;
+anim.fill_w = 0;
+
+# ---- emblem layers (all the same size, so they stack exactly) -------------------------------------
+
+emblem_h = Math.Int(screen_h * 0.50);
+emblem_x = Math.Int(cx - emblem_h / 2);
+emblem_y = Math.Int(screen_h * 0.07);
+
+raw_base = Image("emblem.png");
+raw_halo = Image("halo.png");
+raw_eyes = Image("eyes.png");
+img_base = raw_base.Scale(emblem_h, emblem_h);
+img_halo = raw_halo.Scale(emblem_h, emblem_h);
+img_eyes = raw_eyes.Scale(emblem_h, emblem_h);
+
+spr_base = Sprite(img_base);
+spr_halo = Sprite(img_halo);
+spr_eyes = Sprite(img_eyes);
+spr_base.SetZ(10);
+spr_halo.SetZ(11);
+spr_eyes.SetZ(12);
+spr_base.SetX(emblem_x);
+spr_base.SetY(emblem_y);
+spr_halo.SetX(emblem_x);
+spr_halo.SetY(emblem_y);
+spr_eyes.SetX(emblem_x);
+spr_eyes.SetY(emblem_y);
+spr_base.SetOpacity(0);
+spr_halo.SetOpacity(0);
+spr_eyes.SetOpacity(0);
+
+# ---- wordmark -----------------------------------------------------------------------------------
+
+img_word = Image("wordmark.png");
+spr_word = Sprite(img_word);
+spr_word.SetZ(10);
+spr_word.SetX(Math.Int(cx - img_word.GetWidth() / 2));
+spr_word.SetY(Math.Int(screen_h * 0.61));
+spr_word.SetOpacity(0);
+
+# ---- embers and scanline ------------------------------------------------------------------------
+
+ember_count = 28;
+img_ember = Image("ember.png");
+for (k = 0; k < ember_count; k++) {
+    spr_ember[k] = Sprite(img_ember);
+    spr_ember[k].SetZ(20);
+    spr_ember[k].SetOpacity(0);
+}
+
+raw_scan = Image("scan.png");
+img_scan = raw_scan.Scale(screen_w, 2);
+spr_scan = Sprite(img_scan);
+spr_scan.SetZ(30);
+spr_scan.SetX(0);
+spr_scan.SetY(0);
+spr_scan.SetOpacity(0);
+
+# ---- progress bar -------------------------------------------------------------------------------
+
+img_track = Image("bar-track.png");
+img_fill = Image("bar-fill.png");
+bar_x = Math.Int(cx - img_track.GetWidth() / 2);
+bar_y = Math.Int(screen_h * 0.91);
+spr_track = Sprite(img_track);
+spr_track.SetZ(40);
+spr_track.SetX(bar_x);
+spr_track.SetY(bar_y);
+spr_track.SetOpacity(0);
+spr_fill = Sprite(img_fill);
+spr_fill.SetZ(41);
+spr_fill.SetX(bar_x);
+spr_fill.SetY(bar_y);
+spr_fill.SetOpacity(0);
 
 fun progress_callback(duration, progress) {
-    width = Math.Int(track.image.GetWidth() * progress);
-    if (width < 1) width = 1;
-    fill.sprite.SetImage(fill.image.Scale(width, fill.image.GetHeight()));
+    anim.target = progress;
 }
 Plymouth.SetBootProgressFunction(progress_callback);
 
-# Passphrase prompt (encrypted persistence). Plain text plus one bullet per typed character.
+# ---- the animation ------------------------------------------------------------------------------
+
+fun refresh_callback() {
+    anim.frame = anim.frame + 1;
+    t = anim.frame / 50;
+
+    # Emblem: fades up out of the dark and breathes slowly.
+    rise = ramp(0.2, 3.0, t);
+    bob = Math.Sin(t * 0.9) * 4 * sc;
+    spr_base.SetOpacity(rise);
+    spr_base.SetY(Math.Int(emblem_y + bob));
+    spr_halo.SetY(Math.Int(emblem_y + bob));
+    spr_eyes.SetY(Math.Int(emblem_y + bob));
+
+    # Halo ring: red bloom, pulsing about every 2.4 seconds.
+    pulse = 0.55 + 0.45 * Math.Sin(t * 2.6);
+    spr_halo.SetOpacity(clamp01(ramp(1.4, 3.4, t) * pulse));
+
+    # Eyes: ignite at 2.6 s with a stutter, then flicker, with a slow blink.
+    on = ramp(2.6, 2.9, t);
+    flick = 0.78 + 0.14 * Math.Sin(t * 11) + 0.08 * Math.Sin(t * 27.3);
+    if (t < 3.4) {
+        flick = flick * (0.55 + 0.45 * Math.Sin(t * 45));
+    }
+    ph = t / 5.3 - Math.Int(t / 5.3);
+    if (t > 4 && ph > 0.96) {
+        flick = 0.12;
+    }
+    spr_eyes.SetOpacity(clamp01(on * flick));
+
+    # Wordmark and bar come in after the emblem.
+    spr_word.SetOpacity(ramp(1.6, 3.2, t));
+    spr_track.SetOpacity(ramp(1.0, 2.0, t));
+    spr_fill.SetOpacity(ramp(1.0, 2.0, t));
+
+    # Embers: drift upward, sway, fade in and out over their life.
+    span = screen_h * 0.85;
+    gate = ramp(1.5, 4.0, t);
+    for (j = 0; j < ember_count; j++) {
+        r1 = rand01(j * 4 + 1);
+        r2 = rand01(j * 4 + 2);
+        r3 = rand01(j * 4 + 3);
+        r4 = rand01(j * 4 + 4);
+        speed = (22 + r2 * 46) * sc;
+        m = t * speed + r3 * span;
+        m = m - Math.Int(m / span) * span;
+        life = m / span;
+        ex = cx + (r1 - 0.5) * screen_w * 0.62 + Math.Sin(t * 0.8 + r3 * 6.28) * 12 * sc;
+        ey = screen_h * 0.93 - m;
+        spr_ember[j].SetX(Math.Int(ex - 8));
+        spr_ember[j].SetY(Math.Int(ey - 8));
+        spr_ember[j].SetOpacity(clamp01(Math.Sin(life * 3.14159) * (0.35 + 0.65 * r4) * gate));
+    }
+
+    # Scanline: a faint red line sweeping down every four seconds.
+    sp = t / 4 - Math.Int(t / 4);
+    spr_scan.SetY(Math.Int(sp * screen_h));
+    spr_scan.SetOpacity(0.10 * ramp(1.0, 2.0, t));
+
+    # Progress bar: ease toward the reported boot progress, never shorter than a sliver.
+    anim.shown = anim.shown + (anim.target - anim.shown) * 0.08;
+    w = Math.Int(img_track.GetWidth() * anim.shown);
+    if (w < 2) {
+        w = 2;
+    }
+    if (w != anim.fill_w) {
+        anim.fill_w = w;
+        spr_fill.SetImage(img_fill.Scale(w, img_fill.GetHeight()));
+    }
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+# ---- passphrase prompt (encrypted persistence) ---------------------------------------------------
+# Plain text plus one bullet per typed character, placed between the wordmark and the bar.
+
 prompt.sprite = Sprite();
 bullets.sprite = Sprite();
+prompt.sprite.SetZ(50);
+bullets.sprite.SetZ(50);
 
 fun password_callback(prompt_text, bullet_count) {
     prompt_image = Image.Text(prompt_text, 0.96, 0.96, 0.96);
     prompt.sprite.SetImage(prompt_image);
-    prompt.sprite.SetX(screen_w / 2 - prompt_image.GetWidth() / 2);
-    prompt.sprite.SetY(track.y + 40);
+    prompt.sprite.SetX(Math.Int(cx - prompt_image.GetWidth() / 2));
+    prompt.sprite.SetY(bar_y - 90);
     prompt.sprite.SetOpacity(1);
     stars = "";
-    for (i = 0; i < bullet_count; i++) stars += "*";
+    for (i = 0; i < bullet_count; i++) {
+        stars += "*";
+    }
     bullets_image = Image.Text(stars, 1.0, 0.47, 0.12);
     bullets.sprite.SetImage(bullets_image);
-    bullets.sprite.SetX(screen_w / 2 - bullets_image.GetWidth() / 2);
-    bullets.sprite.SetY(track.y + 72);
+    bullets.sprite.SetX(Math.Int(cx - bullets_image.GetWidth() / 2));
+    bullets.sprite.SetY(bar_y - 60);
     bullets.sprite.SetOpacity(1);
 }
 Plymouth.SetDisplayPasswordFunction(password_callback);
@@ -63,12 +239,14 @@ fun normal_callback() {
 }
 Plymouth.SetDisplayNormalFunction(normal_callback);
 
-# Status messages (for example fsck output) under the bar.
+# ---- status messages (for example fsck output) under the bar --------------------------------------
+
 message.sprite = Sprite();
+message.sprite.SetZ(50);
 fun message_callback(text) {
     message_image = Image.Text(text, 0.65, 0.65, 0.65);
     message.sprite.SetImage(message_image);
-    message.sprite.SetX(screen_w / 2 - message_image.GetWidth() / 2);
-    message.sprite.SetY(track.y + 24);
+    message.sprite.SetX(Math.Int(cx - message_image.GetWidth() / 2));
+    message.sprite.SetY(bar_y + 20);
 }
 Plymouth.SetMessageFunction(message_callback);

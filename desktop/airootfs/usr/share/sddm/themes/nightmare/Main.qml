@@ -9,9 +9,39 @@ Rectangle {
     color: "#050505"
 
     property string failure: ""
+    // Wide screens: emblem on the left, access card on the right. Narrow screens: card centred, emblem faint behind it.
+    readonly property bool wide: root.width >= 1000
+    readonly property real cardOffset: wide ? root.width * 0.22 : 0
 
     Image { anchors.fill: parent; source: "background.jpg"; fillMode: Image.PreserveAspectCrop; asynchronous: true }
-    Rectangle { anchors.fill: parent; color: "#050505"; opacity: 0.55 }
+    Rectangle { anchors.fill: parent; color: "#050505"; opacity: 0.30 }
+
+    // emblem: still base plus two animated layers (halo pulse, eyes flicker). Same square, so they stack exactly.
+    Item {
+        id: emblem
+        height: Math.min(root.height * 0.62, root.width * 0.8)
+        width: height
+        x: root.wide ? root.width * 0.27 - width / 2 : (root.width - width) / 2
+        y: (root.height - height) / 2
+        opacity: root.wide ? 1.0 : 0.22
+        Image { id: emblemBase; anchors.fill: parent; source: "emblem.png"; smooth: true; fillMode: Image.PreserveAspectFit
+            opacity: 0
+            NumberAnimation on opacity { from: 0; to: 1; duration: 2200; easing.type: Easing.InOutQuad } }
+        Image { anchors.fill: parent; source: "emblem-halo.png"; smooth: true; fillMode: Image.PreserveAspectFit; opacity: 0.2
+            SequentialAnimation on opacity { loops: Animation.Infinite
+                NumberAnimation { to: 1.0; duration: 1200; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 0.25; duration: 1200; easing.type: Easing.InOutSine } } }
+        Image { anchors.fill: parent; source: "emblem-eyes.png"; smooth: true; fillMode: Image.PreserveAspectFit; opacity: 0.8
+            SequentialAnimation on opacity { loops: Animation.Infinite
+                NumberAnimation { to: 1.0; duration: 140 }
+                NumberAnimation { to: 0.7; duration: 380 }
+                NumberAnimation { to: 0.9; duration: 220 }
+                NumberAnimation { to: 0.55; duration: 600 }
+                NumberAnimation { to: 1.0; duration: 260 }
+                PauseAnimation { duration: 1400 }
+                NumberAnimation { to: 0.1; duration: 70 }
+                NumberAnimation { to: 0.9; duration: 110 } } }
+    }
 
     // letterhead
     Rectangle { anchors { top: parent.top; left: parent.left; right: parent.right } height: 3; color: "#E32636" }
@@ -38,7 +68,9 @@ Rectangle {
 
     // access card: centered, strict, single red rule
     Rectangle {
-        anchors.centerIn: parent
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: root.cardOffset
         width: Math.min(452, root.width - 16)
         height: form.implicitHeight + 48
         color: "#101010"; opacity: 0.94; border.color: "#101010"
@@ -47,7 +79,9 @@ Rectangle {
 
     Column {
         id: form
-        anchors.centerIn: parent
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: root.cardOffset
         width: Math.min(420, root.width - 32)
         spacing: 12
 

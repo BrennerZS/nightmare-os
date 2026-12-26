@@ -1,6 +1,6 @@
 # Nightmare OS: apresentação e histórico por versão
 
-Última atualização: 2026-12-25 (marco v0.5.1, commit da branch `sovereign`).
+Última atualização: 2026-12-26 (marco v0.6, commit da branch `sovereign`).
 Regra do documento: só consta como "funciona" o que foi comprovado por teste ou log. O resto está marcado como não testado ou não verificado.
 Manutenção: a cada versão nova este arquivo é atualizado (nova seção de versão, resumo e lista "O que falta").
 
@@ -117,6 +117,16 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 - **Mantido:** login remoto continua negado (`DenyUsers Secret`, `sshd` desativado na imagem), por ser senha pública; a edição de produção continua sem credenciais padrão.
 - **Risco aceito pelo dono:** qualquer pessoa com acesso físico ou à sessão Live pode entrar como administrador. É coerente com uma imagem de testes, não com um sistema instalado em uso real; a recomendação de troca fica visível.
 - **Pendente:** confirmar o login em boot real (o teste de boot em CI ainda não faz login).
+
+## v0.6: Arsenal de ferramentas, visual com o emblema, Owner Console e Configurações
+
+- **Catálogo real:** 4.827 entradas do BlackArch geradas dos PKGBUILD oficiais (commit e data gravados no JSON): 3.567 ok, 1.161 dependem de Python 2 (não instaladas), 99 quebradas segundo os mantenedores. Kali: 778 nomes extraídos da página oficial (completude estimada em cerca de 95%; pacotes e contagem de comandos incompletos). 436 nomes coincidem; o resto do Kali fica marcado `kali-only`, porque não se mistura APT com pacman.
+- **Security Arsenal / Store:** `nightmare-store` (busca, categorias, 52 coleções por grupo do BlackArch, plano, instalação com confirmação `INSTALAR`, histórico). 8 testes. Nunca executado contra o repositório BlackArch real. Interface gráfica, Flatpak, AUR e AppImage: planejados. Play Store: não distribuível pelo projeto; só seria possível via contêiner Android instalado pelo próprio usuário (não implementado).
+- **Visual:** a lua foi removida de todas as artes. O emblema enviado pelo dono virou: animação do Plymouth (emblema surge do escuro, halo vermelho pulsa, olhos acendem com tremulação, brasas, barra de progresso; 288 KB, verificada só de forma estática e por prévias em `docs/evidence/boot-anim-*.png`), fundo do GRUB e do syslinux, login SDDM e papel de parede.
+- **Owner Console:** a lista de usuários não carrega tudo de uma vez. No painel web, cada usuário é uma linha recolhida que só mostra detalhes ao abrir (busca e "mostrar mais" de 20 em 20). Na linha de comando, `users list` é paginado e há `users show`. O atalho do desktop passou a usar `sudo`, porque os comandos de administração exigem root. Textos desatualizados do painel (ISO "nunca gerada", troca de senha obrigatória) foram corrigidos.
+- **Central de Configurações:** `nightmare-settings` lê o estado real em 13 páginas (sistema, dispositivos, rede, personalização, aplicativos, contas, segurança, armazenamento, energia, acessibilidade, data e hora, idioma, atualizações), com visão web local (apenas 127.0.0.1, token por execução, somente leitura). Altera apenas fuso, hostname e teclado do console, com confirmação. 5 testes. A interface gráfica nativa e as demais alterações continuam planejadas.
+- **Decisão registrada do dono:** atualizações de segurança publicadas pelo painel, opcionais mas recomendadas; chave de assinatura do projeto fora do painel, de IAs e de conectores. Ainda não implementado.
+- **Não feito (pedido, mas fora do alcance desta versão):** aplicativo Android NETFORGE MOBILE (o dono pediu usar só a ideia), módulos AEGIS completos (localização, industrial, governo), loja gráfica, compositor próprio, todos os aplicativos nativos da lista. Nada disso existe.
 
 ---
 

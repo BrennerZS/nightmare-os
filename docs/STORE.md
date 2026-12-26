@@ -1,0 +1,35 @@
+# Nightmare Store e Security Arsenal
+
+Estado em 2026-12-26. Classificação: IMPLEMENTED = existe e tem teste automático; PARTIAL = existe, sem teste em boot real; PLANNED = não existe.
+
+## O que existe
+
+| Recurso | Estado | Observação |
+|---|---|---|
+| Catálogo BlackArch (4.827 entradas) | IMPLEMENTED | Gerado dos PKGBUILD e das listas do mantenedor (commit registrado no JSON) por `scripts/gen_blackarch_catalog.py` |
+| Catálogo Kali (778 nomes) | PARTIAL | Nomes da página oficial; pacotes e contagem de comandos incompletos; completude dos nomes estimada em cerca de 95% |
+| Mapeamento Kali para BlackArch/Arch | IMPLEMENTED | Por nome idêntico: 436 em comum. Ferramentas só do Kali ficam marcadas `kali-only` e não são instaláveis |
+| Busca, categorias, coleções, filtros | IMPLEMENTED | `nightmare-store search/info/categories/collections/stats` |
+| Plano e instalação com confirmação | IMPLEMENTED | `plan` só descreve; `install` pede digitar `INSTALAR` e usa `pacman -S --needed`; planos acima de 300 pacotes exigem `--allow-large`; histórico em `~/.local/state/nightmare-store/history.jsonl` |
+| Instalação real num sistema Arch | PARTIAL | Testada com executor simulado; nunca executada contra o repositório BlackArch (mirrors bloqueados no ambiente de build) |
+| Interface gráfica da loja | PLANNED | Hoje é linha de comando (atalho "Security Arsenal" abre o terminal) |
+
+## Regras
+
+- Nada é instalado automaticamente: a ISO leva só o catálogo (cerca de 2 MB), as ferramentas vêm sob demanda.
+- Ferramentas marcadas `python2-eol` (1.161) e `broken` (99) não são instaladas, com o motivo explicado.
+- Não se mistura APT com pacman: o Kali serve de inventário, não de fonte de pacotes.
+- Ferramentas de uso ofensivo mostram o aviso de laboratório próprio ou avaliação autorizada. Nenhuma varredura é executada pela loja.
+
+## Fontes futuras (PLANNED)
+
+- Flatpak/Flathub, AUR (com revisão do PKGBUILD) e AppImage (verificação de origem e integridade).
+- Google Play Store: não é um pacote que o projeto possa distribuir. Só seria possível via um contêiner Android (por exemplo Waydroid), instalado e licenciado pelo próprio usuário. Não está implementado nem prometido.
+- Repositório próprio assinado de atualizações e feed de avisos (decisão do dono: atualizações de segurança recomendadas para todos, opcionais para o usuário; a chave de assinatura fica fora do painel, de IAs e de conectores, e a publicação exige confirmação humana).
+
+## Atualizar o catálogo
+
+```
+git clone --depth 1 https://github.com/BlackArch/blackarch /tmp/blackarch
+python3 scripts/gen_blackarch_catalog.py /tmp/blackarch
+```

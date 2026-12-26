@@ -64,6 +64,7 @@ nav.rail a{display:block;padding:11px 16px;border-left:3px solid transparent;col
 nav.rail a:hover{color:var(--fg)}nav.rail a[aria-current=page]{color:var(--fg);border-left-color:var(--red);background:rgba(227,38,54,.08)}
 main{padding:24px 28px 64px;min-width:0}
 header.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.acc{border:1px solid var(--line);margin:0 0 6px}.acc>summary{display:flex;gap:12px;align-items:center;padding:10px 12px;cursor:pointer;min-height:44px;list-style:none}.acc>summary:focus-visible{outline:2px solid var(--org);outline-offset:-2px}.acc[open]>summary{border-bottom:1px solid var(--line)}.acc-body{padding:12px;max-height:50vh;overflow:auto}.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0 0 12px}.kv dt{color:var(--mute)}.kv dd{margin:0}
 .chip{display:inline-block;padding:2px 8px;border:1px solid var(--line);font:600 11px var(--mono);letter-spacing:.08em;color:var(--mute)}
 .chip.partial{border-color:var(--org-d);color:var(--org)}.chip.planned{color:var(--mute)}.chip.sample{border-color:var(--org);color:var(--org)}.chip.ok{border-color:var(--fg);color:var(--fg)}.chip.bad{border-color:var(--red);color:var(--red)}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
@@ -182,7 +183,7 @@ function finishBoot(){if(bootDone)return;bootDone=true;$("#bootbar").style.width
 
 /* login */
 function notice(){const ed=$("#edition").value;$("#devNotice").innerHTML=ed==="dev"
- ?`<b>Primeiro acesso (edição dev).</b> Usuário <span class="cred">Secret</span> e senha <span class="cred">Legion</span>. São credenciais públicas, só para o primeiro acesso local: você precisa trocar a senha antes de receber privilégios administrativos. Nunca use para acesso remoto nem como credencial permanente.`
+ ?`<b>Primeiro acesso (edição dev).</b> Usuário <span class="cred">Secret</span> e senha <span class="cred">Legion</span>. São credenciais públicas, sempre disponíveis nesta edição. Recomendamos trocar a senha, mas não é obrigatório. O login remoto fica negado para essa conta.`
  :`<b>Edição de produção.</b> Nenhuma credencial padrão. Use o assistente de primeiro boot ou as credenciais temporárias individuais geradas no build.`}
 $("#edition").addEventListener("input",notice);notice();
 $("#showpw").addEventListener("click",e=>{const p=$("#pass"),on=p.type==="password";p.type=on?"text":"password";e.target.textContent=on?"Ocultar":"Mostrar";e.target.setAttribute("aria-pressed",on)});
@@ -212,10 +213,23 @@ VIEWS.dashboard=()=>{const m=D.modules,p=m.filter(x=>x.status==="PARTIAL").lengt
  <div class="stat"><div class="n">${p}/${m.length}</div><div class="l">módulos com código testado offline (PARTIAL)</div></div>
  <div class="stat"><div class="n">${D.roles.length}</div><div class="l">papéis definidos</div></div>
  <div class="stat"><div class="n">${D.tiers.length}</div><div class="l">camadas de pacotes</div></div>
- <div class="stat"><div class="n">n/a</div><div class="l">tamanho da ISO: nunca medido (limite rígido ${D.iso_limit_gb} GB)</div></div></div>
- <h3 style="margin:28px 0 10px">Estado honesto</h3><ul class="mute"><li>Nenhuma ISO real foi gerada ainda.</li><li>Este console é um preview: autenticação simulada, sem ligação ao sistema.</li><li>Usuários e auditoria abaixo são dados de exemplo marcados como tal.</li></ul>`};
-VIEWS.users=()=>{const rows=D.sample_users.map(u=>[`<span class="mono">${esc(u.id)}</span>`,esc(u.email),`<span class="mono">${esc(u.cpf)}</span>`,esc(u.role),u.mfa?'<span class="chip ok">MFA</span>':'<span class="chip bad">SEM MFA</span>',u.suspended?'<span class="chip bad">SUSPENSO</span>':'<span class="chip ok">ATIVO</span>',`<button class="danger" data-act="${u.suspended?"recover":"suspend"}" data-id="${esc(u.id)}">${u.suspended?"Recuperar":"Suspender"}</button>`]);
- return`<p class="row"><span class="mute">Usuários da própria plataforma.</span>${sample()}</p><p class="mute" style="font-size:13px">CPF sempre mascarado aqui. Revelar exige o papel owner, finalidade declarada e fica no log de auditoria. Busca só por ID, e-mail verificado ou CPF (com finalidade).</p>${table(["ID","E-mail","CPF","Papel","MFA","Estado","Ação"],rows)}`};
+ <div class="stat"><div class="n">2,26 GB</div><div class="l">tamanho medido da ISO dev em 2026-12-25 (limite rígido ${D.iso_limit_gb} GB)</div></div></div>
+ <h3 style="margin:28px 0 10px">Estado honesto</h3><ul class="mute"><li>A ISO dev já é gerada no CI e passa na checagem estrutural; o login e o desktop ainda não foram confirmados em boot real.</li><li>Este console é um preview: autenticação simulada, sem ligação ao sistema.</li><li>Usuários e auditoria abaixo são dados de exemplo marcados como tal.</li></ul>`};
+VIEWS.users=()=>{const PAGE=20;S.uq=S.uq||"";S.un=S.un||PAGE;
+ const all=D.sample_users.filter(u=>!S.uq||(u.id+" "+u.email+" "+u.role).toLowerCase().includes(S.uq.toLowerCase()));
+ const shown=all.slice(0,S.un);
+ const item=u=>`<details class="acc" data-id="${esc(u.id)}"><summary><span class="mono">${esc(u.id)}</span><span class="mute">${esc(u.role)}</span>${u.suspended?'<span class="chip bad">SUSPENSO</span>':'<span class="chip ok">ATIVO</span>'}${u.mfa?'':'<span class="chip bad">SEM MFA</span>'}</summary><div class="acc-body" data-lazy="1"></div></details>`;
+ return`<p class="row"><span class="mute">Usuários da própria plataforma. Cada linha abre sob demanda; nada é carregado até você abrir.</span>${sample()}</p>
+ <p><label class="mute" for="uq">Buscar</label> <input id="uq" value="${esc(S.uq)}" placeholder="ID, e-mail ou papel" autocomplete="off"></p>
+ <div class="acc-list">${shown.map(item).join("")||emptyState("Nenhum usuário","Nada corresponde à busca.")}</div>
+ <p class="mute" style="font-size:13px">Mostrando ${shown.length} de ${all.length}. ${all.length>shown.length?'<button id="umore">Mostrar mais</button>':""}</p>
+ <p class="mute" style="font-size:13px">CPF sempre mascarado aqui. Revelar exige o papel owner, finalidade declarada e fica no log de auditoria. Busca só por ID, e-mail verificado ou CPF (com finalidade).</p>`};
+function userDetail(id){const u=D.sample_users.find(x=>x.id===id);if(!u)return"";
+ return`<dl class="kv"><dt>E-mail</dt><dd>${esc(u.email)}</dd><dt>CPF</dt><dd class="mono">${esc(u.cpf)}</dd><dt>Papel</dt><dd>${esc(u.role)}</dd><dt>MFA</dt><dd>${u.mfa?"ativo":"não inscrito"}</dd></dl>
+ <button class="danger" data-act="${u.suspended?"recover":"suspend"}" data-id="${esc(u.id)}">${u.suspended?"Recuperar":"Suspender"}</button>`}
+document.addEventListener("toggle",e=>{const d=e.target;if(d.classList&&d.classList.contains("acc")&&d.open){const b=d.querySelector(".acc-body");if(b&&b.dataset.lazy){b.innerHTML=userDetail(d.dataset.id);delete b.dataset.lazy}}},true);
+document.addEventListener("input",e=>{if(e.target.id==="uq"){S.uq=e.target.value;S.un=20;route();const i=document.getElementById("uq");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}});
+document.addEventListener("click",e=>{if(e.target.id==="umore"){S.un=(S.un||20)+20;route()}});
 VIEWS.roles=()=>{const head=["Permissão",...D.roles.map(r=>esc(r.name))];const rows=D.permissions.map(p=>[`<span class="mono">${esc(p)}</span>`,...D.roles.map(r=>r.permissions.includes(p)?'<span aria-label="permitido">&#10003;</span>':'<span class="mute" aria-label="negado">&mdash;</span>')]);
  return`<p class="mute">Gerado do código (identity/src/nightmare_identity/rbac.py). Só owner e admin têm sudo.</p>${table(head,rows)}<h3 style="margin:24px 0 10px">Grupos</h3>${table(["Papel","Grupo","GID","sudo"],D.roles.map(r=>[esc(r.name),`<span class="mono">${esc(r.group)}</span>`,r.gid,r.sudo?"sim":"não"]))}`};
 VIEWS.auth=()=>`<h3 style="margin-bottom:10px">Política (valores padrão do código)</h3>${table(["Regra","Valor"],[["Tamanho mínimo da senha",D.policy.min_length],["Tipos de caractere","≥ "+D.policy.min_classes],["Operações que exigem MFA recente",D.policy.mfa_required_for.map(p=>`<span class="mono">${esc(p)}</span>`).join("<br>")]])}<p class="mute">A política só pode ser endurecida, nunca abaixo desses pisos.</p>`;

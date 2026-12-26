@@ -16,14 +16,18 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "identity" / "src"))
 from nightmare_identity.issue import vt_kernel_params  # noqa: E402  (single source of the console palette)
 
-SS = 4  # supersampling factor for shapes
+sys.path.insert(0, str(HERE))
+import emblem  # noqa: E402
+
+PLYMOUTH_EMBLEM = 512  # side of the emblem layers shipped to Plymouth (the script scales them to the screen)
 
 
 def tokens() -> dict:
@@ -45,46 +49,29 @@ def font_file(spec: str) -> str:
 # ------------------------------------------------------------------------------------- mark
 
 
-# The mark: a red crescent (night) cut by a thin orange slash (the terminal "/"), on a 100x100 grid.
-CRESCENT_OUTER = (50.0, 50.0, 42.0)  # cx, cy, r
-CRESCENT_CUT = (66.0, 42.0, 34.0)
-SLASH = ((12.0, 88.0), (88.0, 12.0), 3.4)  # start, end, half thickness
+# The mark is the project emblem (branding/src/emblem.py, from assets/emblem-source.png): a guardian
+# helmet with a silver star, a red halo ring and red eyes.
 
 
-def slash_polygon(x: float, y: float, size: float) -> list[tuple[float, float]]:
-    (x0, y0), (x1, y1), half = SLASH
-    dx, dy = x1 - x0, y1 - y0
-    length = (dx * dx + dy * dy) ** 0.5
-    nx, ny = -dy / length * half, dx / length * half
-    raw = [(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]
-    return [(x + px * size / 100, y + py * size / 100) for px, py in raw]
+def emblem_square(size: int) -> Image.Image:
+    return emblem.square(size)
 
 
-def draw_mark(img: Image.Image, colors: dict, x: float, y: float, size: float, tint: str | None = None) -> None:
-    layer = Image.new("RGBA", (img.width * SS, img.height * SS), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    k = size * SS / 100
-
-    def circle(cx: float, cy: float, r: float, fill: tuple[int, ...]) -> None:
-        d.ellipse([(x * SS + (cx - r) * k, y * SS + (cy - r) * k), (x * SS + (cx + r) * k, y * SS + (cy + r) * k)], fill=fill)
-
-    circle(*CRESCENT_OUTER, rgb(colors[tint or "red"]) + (255,))
-    circle(*CRESCENT_CUT, (0, 0, 0, 0))  # ImageDraw on RGBA writes the value, so this clears the pixels
-    d.polygon(slash_polygon(x * SS, y * SS, size * SS), fill=rgb(colors[tint or "orange"]) + (255,))
-    layer = layer.resize(img.size, Image.BOX)
-    img.alpha_composite(layer)
+def draw_mark(img: Image.Image, x: float, y: float, size: int, opacity: float = 1.0) -> None:
+    emblem.over(img, emblem_square(size), (int(x), int(y)), opacity)
 
 
 def mark_svg(colors: dict) -> str:
-    ox, oy, orad = CRESCENT_OUTER
-    cx, cy, crad = CRESCENT_CUT
-    slash = " ".join(f"{px:.2f},{py:.2f}" for px, py in slash_polygon(0, 0, 100))
+    import base64
+    from io import BytesIO
+
+    buf = BytesIO()
+    emblem_square(256).save(buf, "PNG", optimize=True)
+    data = base64.b64encode(buf.getvalue()).decode("ascii")
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256" role="img" aria-label="Nightmare OS mark">\n'
-        f'  <defs><mask id="cut"><rect width="100" height="100" fill="#fff"/><circle cx="{cx:g}" cy="{cy:g}" r="{crad:g}" fill="#000"/></mask></defs>\n'
-        f'  <rect width="100" height="100" fill="{colors["black"]}"/>\n'
-        f'  <circle cx="{ox:g}" cy="{oy:g}" r="{orad:g}" fill="{colors["red"]}" mask="url(#cut)"/>\n'
-        f'  <polygon points="{slash}" fill="{colors["orange"]}"/>\n</svg>\n'
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Nightmare OS emblem">\n'
+        f'  <rect width="256" height="256" fill="{colors["black"]}"/>\n'
+        f'  <image width="256" height="256" xlink:href="data:image/png;base64,{data}"/>\n</svg>\n'
     )
 
 
@@ -105,19 +92,23 @@ def canvas(w: int, h: int, color: str) -> Image.Image:
 
 
 def make_background(t: dict, w: int, h: int) -> Image.Image:
-    """Decoration only. Text, mark and rule are theme components placed relative to the screen, so
-    they stay aligned at every resolution and aspect ratio (a baked-in layout drifts under 'crop')."""
+    """Decoration only: the emblem on the right, dimmed, with a red glow behind it. Text, rule and menu are
+    theme components placed relative to the screen, so they stay aligned at every resolution."""
     c = t["colors"]
     img = canvas(w, h, c["black"])
-    wm = int(900 * h / 1080)
-    draw_mark(img, {**c, "red": c["black-secondary"], "orange": c["black-secondary"]}, w - wm * 0.92, h * 0.5 - wm / 2, wm)
-    return img
+    size = int(h * 0.88)
+    ex, ey = int(w * 0.70 - size / 2), int(h * 0.50 - size / 2)
+    img.alpha_composite(emblem.radial_glow(w, h, ex + size / 2, ey + size * 0.42, size * 0.50, rgb(c["red-dark"]), 0.22))
+    draw_mark(img, ex, ey, size, 0.60)
+    return emblem.finish_rgb(img).convert("RGBA")
 
 
 def make_mark_png(t: dict, size: int) -> Image.Image:
-    big = Image.new("RGBA", (size * 4, size * 4), (0, 0, 0, 0))
-    draw_mark(big, t["colors"], 0, 0, size * 4)
-    return big.resize((size, size), Image.BOX)  # GRUB does not rescale image components reliably
+    # GRUB does not rescale image components reliably, so ship the exact size. Flattened on the theme
+    # black: at 64 px the thin strokes are mostly partial alpha, and the menu background there is flat black.
+    flat = canvas(size, size, t["colors"]["black"])
+    flat.alpha_composite(emblem_square(size))
+    return emblem.finish_rgb(flat).convert("RGBA")
 
 
 def make_rule(color: str) -> Image.Image:
@@ -133,31 +124,46 @@ def make_syslinux_splash(t: dict, regular: str, bold: str) -> Image.Image:
     c = t["colors"]
     img = canvas(w, h, c["black"])
     d = ImageDraw.Draw(img)
-    draw_mark(img, c, 24, 18, 56)
+    draw_mark(img, 24, 18, 56)
     title = ImageFont.truetype(bold, 26)
     small = ImageFont.truetype(regular, 12)
     text(d, (92, 24), "NIGHTMARE OS", title, c["white"], tracking=3)
     text(d, (92, 58), "ADVANCED OPERATIONS PLATFORM", small, c["gray"], tracking=1)
     d.rectangle([16, 90, 19, 440], fill=rgb(c["red"]))
     text(d, (24, 452), t["slogan_ascii"], small, c["gray"], tracking=1)
-    return img.convert("RGB")
+    return emblem.finish_rgb(img)
+
+
+def ember_sprite() -> Image.Image:
+    """16x16 ember: orange core, red falloff, transparent edge."""
+    n = 16
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    d = np.sqrt((xx - 7.5) ** 2 + (yy - 7.5) ** 2) / 7.5
+    a = np.clip(1.0 - d, 0, 1) ** 1.6
+    core = np.clip(1.0 - d * 2.2, 0, 1)
+    out = np.zeros((n, n, 4), np.uint8)
+    out[..., 0] = 255
+    out[..., 1] = np.clip(60 + core * 60, 0, 255).astype(np.uint8)  # between red #E32636 and orange #FF781F
+    out[..., 2] = np.clip(30 - core * 0, 0, 255).astype(np.uint8)
+    out[..., 3] = np.clip(a * 255 + 0.5, 0, 255).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
 
 
 def make_plymouth(t: dict, out: Path, regular: str, bold: str) -> None:
     c = t["colors"]
     out.mkdir(parents=True, exist_ok=True)
-    mark = canvas(192 * 2, 192 * 2, c["black"])
-    draw_mark(mark, c, 0, 0, 192 * 2)
-    mark = mark.resize((192, 192), Image.BOX)
-    mark.save(out / "mark.png", optimize=False)
+    for name, layer in (("emblem.png", "base"), ("halo.png", "halo"), ("eyes.png", "eyes")):
+        emblem.layer(layer, PLYMOUTH_EMBLEM).save(out / name, optimize=True)
+    ember_sprite().save(out / "ember.png")
+    Image.new("RGBA", (8, 2), rgb(c["red"]) + (255,)).save(out / "scan.png")
     word = Image.new("RGBA", (520, 56), (0, 0, 0, 0))
     wd = ImageDraw.Draw(word)
-    text(wd, (4, 4), "NIGHTMARE OS", ImageFont.truetype(bold, 34), c["white"], tracking=5)
-    word.save(out / "wordmark.png")
-    Image.new("RGBA", (400, 4), rgb(c["black-secondary"]) + (255,)).save(out / "bar-track.png")
-    Image.new("RGBA", (400, 4), rgb(c["red"]) + (255,)).save(out / "bar-fill.png")
+    end = text(wd, (4, 4), "NIGHTMARE OS", ImageFont.truetype(bold, 34), c["white"], tracking=5)
+    word.crop((0, 0, int(end) + 1, 56)).save(out / "wordmark.png")  # no empty right margin, so centring is exact
+    Image.new("RGBA", (400, 3), rgb(c["black-secondary"]) + (255,)).save(out / "bar-track.png")
+    Image.new("RGBA", (400, 3), rgb(c["red"]) + (255,)).save(out / "bar-fill.png")
     (out / "nightmare.plymouth").write_text(
-        "[Plymouth Theme]\nName=Nightmare\nDescription=NIGHTMARE OS boot splash: black, white, red and orange\n"
+        "[Plymouth Theme]\nName=Nightmare\nDescription=NIGHTMARE OS boot splash: animated emblem, red halo, embers and a thin progress bar\n"
         "ModuleName=script\n\n[script]\nImageDir=/usr/share/plymouth/themes/nightmare\n"
         "ScriptFile=/usr/share/plymouth/themes/nightmare/nightmare.script\n",
         encoding="utf-8",

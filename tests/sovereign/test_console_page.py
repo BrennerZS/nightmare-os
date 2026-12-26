@@ -104,6 +104,14 @@ def test_full_flow_in_a_real_browser():
         pg.click("#links a[data-k=users]")
         pg.wait_for_selector(".chip.sample")
         assert "SAMPLE DATA" in pg.inner_text("#view")
+        # the directory starts collapsed: rows exist, but no detail or action is loaded until one is opened
+        assert pg.locator("details.acc").count() >= 1
+        assert pg.locator("details.acc[open]").count() == 0
+        assert pg.locator("button[data-act]").count() == 0
+        first_mail = pg.evaluate("D.sample_users[0].email")
+        assert first_mail not in pg.inner_text("#view")  # details are not rendered before the row is opened
+        pg.click("details.acc >> nth=0 >> summary")
+        pg.wait_for_selector("details.acc[open] button[data-act=suspend]")
         pg.click("button[data-act=suspend]")
         pg.fill("#cPhrase", "wrong"); pg.fill("#cCode", "123456"); pg.click("#cOk")
         assert "não confere" in pg.inner_text("#cErr")

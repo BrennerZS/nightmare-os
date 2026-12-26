@@ -9,9 +9,13 @@ import json
 from io import BytesIO
 from pathlib import Path
 
+import sys
+
 from PIL import Image, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import emblem  # noqa: E402
 DIST = HERE.parent / "dist" / "airootfs"
 TOK = json.loads((HERE / "tokens.json").read_text())["colors"]
 
@@ -65,61 +69,45 @@ def konsole_profile() -> str:
     return "[Appearance]\nColorScheme=Nightmare\n\n[General]\nName=Nightmare\nParent=FALLBACK/\n\n[Scrolling]\nHistorySize=10000\n"
 
 
-def scene(w: int, h: int, seed: int = 7) -> Image.Image:
-    """Command Seal: an institutional, government-grade background. Graphite gradient,
-    fine engineering grid, a concentric seal with a five-point star, a red service band.
-    Serious, symmetric, flat. Palette hues only."""
-    import math
-
+def _field(w: int, h: int) -> Image.Image:
+    """Graphite field with a barely visible engineering grid."""
     s = h / 1080
     img = Image.new("RGB", (w, h), rgb("black"))
     d = ImageDraw.Draw(img)
-    for y in range(h):  # graphite field: black at the top, lifted steel near the bottom
+    for y in range(h):  # black at the top, lifted steel near the bottom
         t = y / h
         k = (t ** 1.8) * 0.28
         d.line([(0, y), (w, y)], fill=tuple(int(a + (b - a) * k) for a, b in zip(rgb("black"), rgb("gray"))))
-    # fine engineering grid, barely visible
     step = int(36 * s)
     for x in range(0, w, step):
         d.line([(x, 0), (x, h)], fill=(18, 18, 18), width=1)
     for y in range(0, h, step):
         d.line([(0, y), (w, y)], fill=(18, 18, 18), width=1)
-    # the seal: concentric rings, radial ticks, five-point star
-    cx, cy = w // 2, int(h * 0.46)
-    r_out = int(h * 0.30)
-    lw = max(2, int(2 * s))
-    for radius, name in ((r_out, "gray"), (int(r_out * 0.86), "red-dark"), (int(r_out * 0.60), "gray")):
-        dim = tuple(int(v * 0.55) for v in rgb(name))
-        d.ellipse([cx - radius, cy - radius, cx + radius, cy + radius], outline=dim, width=lw)
-    tick_r1 = int(r_out * 0.60)
-    for deg in range(0, 360, 6):
-        a = math.radians(deg)
-        if deg % 30 == 0:
-            tick_r0 = int(r_out * 0.92)
-            shade = tuple(int(v * 0.55) for v in rgb("gray"))
-        else:
-            tick_r0 = int(r_out * 0.86)
-            shade = tuple(int(v * 0.35) for v in rgb("gray"))
-        d.line([cx + tick_r0 * math.cos(a), cy + tick_r0 * math.sin(a),
-                cx + tick_r1 * math.cos(a), cy + tick_r1 * math.sin(a)], fill=shade, width=max(1, int(1.4 * s)))
-    # five-point star, government style: drawn between the inner rings
-    star_r = int(r_out * 0.34)
-    pts = []
-    for i in range(10):
-        ang = math.radians(-90 + i * 36)
-        rad = star_r if i % 2 == 0 else int(star_r * 0.42)
-        pts.append((cx + rad * math.cos(ang), cy + rad * math.sin(ang)))
-    d.polygon(pts, fill=rgb("black-secondary"), outline=tuple(int(v * 0.9) for v in rgb("gray")))
-    # service band: thin red rule above the base, flag-style
+    return img
+
+
+def scene(w: int, h: int, seed: int = 7, emblem_at: tuple[float, float] | None = (0.5, 0.47), emblem_scale: float = 0.70, show_emblem: bool = True) -> Image.Image:
+    """Dark graphite field with the NIGHTMARE OS emblem and a red glow behind it, a thin red service
+    band at the bottom, and a vignette. Palette hues only. With show_emblem=False only the glow is drawn
+    (the login screen puts the emblem on top as separate, animated layers)."""
+    s = h / 1080
+    img = _field(w, h).convert("RGBA")
+    if emblem_at is not None:
+        size = int(h * emblem_scale)
+        cx, cy = w * emblem_at[0], h * emblem_at[1]
+        img.alpha_composite(emblem.radial_glow(w, h, cx, cy - size * 0.08, size * 0.75, rgb("red-dark"), 0.34))
+        if show_emblem:
+            sq = emblem.square(size)
+            img.alpha_composite(sq, (int(cx - size / 2), int(cy - size / 2)))
+    d = ImageDraw.Draw(img)
     d.rectangle([0, h - int(10 * s), w, h - int(8 * s)], fill=rgb("red-dark"))
     d.rectangle([0, h - int(8 * s), w, h], fill=rgb("black"))
-    # vignette keeps the edges deep and the centre readable
+    img = img.convert("RGB")
     vig = Image.new("L", (w, h), 0)
     vd = ImageDraw.Draw(vig)
     vd.ellipse([-w * 0.15, -h * 0.25, w * 1.15, h * 1.25], fill=255)
     vig = vig.filter(ImageFilter.GaussianBlur(int(180 * s)))
-    img = Image.composite(img, Image.new("RGB", (w, h), rgb("black")), vig)
-    return img
+    return Image.composite(img, Image.new("RGB", (w, h), rgb("black")), vig)
 
 
 def wallpaper(w: int = 1920, h: int = 1080) -> bytes:
@@ -128,12 +116,18 @@ def wallpaper(w: int = 1920, h: int = 1080) -> bytes:
     return buf.getvalue()
 
 
-def jpeg(w: int, h: int, blur: int = 0, quality: int = 88) -> bytes:
-    img = scene(w, h)
+def jpeg(w: int, h: int, blur: int = 0, quality: int = 88, **kw) -> bytes:
+    img = scene(w, h, **kw)
     if blur:
         img = img.filter(ImageFilter.GaussianBlur(blur))
     buf = BytesIO()
     img.save(buf, "JPEG", quality=quality, optimize=True)
+    return buf.getvalue()
+
+
+def png_bytes(img: Image.Image) -> bytes:
+    buf = BytesIO()
+    img.save(buf, "PNG", optimize=True)
     return buf.getvalue()
 
 
@@ -149,7 +143,11 @@ def files() -> dict[str, bytes]:
         "usr/share/wallpapers/Nightmare/contents/images/1920x1080.png": wallpaper(),
         "usr/share/wallpapers/Nightmare/contents/images/2560x1440.jpg": jpeg(2560, 1440),
         "usr/share/wallpapers/Nightmare/contents/images/3840x2160.jpg": jpeg(3840, 2160),
-        "usr/share/sddm/themes/nightmare/background.jpg": jpeg(1920, 1080, blur=6),
+        # Login screen: glow only; the emblem, its pulsing halo and flickering eyes are separate layers the QML animates.
+        "usr/share/sddm/themes/nightmare/background.jpg": jpeg(1920, 1080, blur=3, emblem_at=(0.27, 0.5), emblem_scale=0.62, show_emblem=False),
+        "usr/share/sddm/themes/nightmare/emblem.png": png_bytes(emblem.layer("base", 640)),
+        "usr/share/sddm/themes/nightmare/emblem-halo.png": png_bytes(emblem.layer("halo", 640)),
+        "usr/share/sddm/themes/nightmare/emblem-eyes.png": png_bytes(emblem.layer("eyes", 640)),
     }
 
 
