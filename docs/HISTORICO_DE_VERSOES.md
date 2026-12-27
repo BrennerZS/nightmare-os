@@ -153,6 +153,12 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 - Owner Console visual: `sudo nightmare-owner gui`, somente leitura, autorização real (papel e MFA) no terminal. IMPLEMENTED (teste automatizado). Senha fixa pedida pelo dono NÃO foi implementada: um portão de senha em página web seria falso.
 - Verificação: suíte completa 508 passed; lint ok. Nada disto foi testado em boot real.
 
+### v0.7, parte 4 (2026-12-27): tour narrado
+
+- Tour com 11 slides (inclui o Night), com capturas renderizadas da loja, do Night, do Owner Console (dados de exemplo), do menu de boot e do splash; o desktop continua sendo mockup e está rotulado.
+- Vídeo narrado com a voz offline RHVoice Leticia-F123 (sintética). O áudio do ElevenLabs não pôde ser baixado neste ambiente; `render_tour_video.py --voice-dir` aceita as gravações.
+- Observado no render do GRUB em 800x600: o texto da contagem regressiva é cortado à direita. Ainda não corrigido.
+
 ## O que falta
 
 1. Confirmar o desktop Plasma depois do login e guardar a captura de tela como evidência legível.

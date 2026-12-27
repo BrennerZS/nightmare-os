@@ -27,7 +27,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 li{padding:12px 16px;border:1px solid var(--line);background:var(--glass);border-radius:14px;backdrop-filter:blur(14px)}
 li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:12px}
 .visual{border:1px solid var(--line);border-radius:22px;background:var(--glass);backdrop-filter:blur(18px);overflow:hidden;display:grid;place-items:center;min-height:320px;aspect-ratio:16/10}
-.visual img.shot{width:100%;height:100%;object-fit:cover;display:block}
+.visual img.shot{width:100%;height:100%;object-fit:contain;display:block}
 .visual img.mark{width:42%;max-width:260px;filter:drop-shadow(0 0 40px rgba(227,38,54,.45))}
 .tag{position:absolute}
 .figure{position:relative}
@@ -53,7 +53,7 @@ function el(t,c,x){const n=document.createElement(t);if(c)n.className=c;if(x!=nu
 function render(){const s=SLIDES[i],st=$("#stage");st.replaceChildren();
  const left=el("section","slide");left.append(el("p","kicker",s.kicker),el("h1","",s.title));const ul=el("ul");s.bullets.forEach(b=>ul.append(el("li","",b)));left.append(ul);
  const fig=el("div","figure"),v=el("div","visual");
- if(s.image){const im=el("img","shot");im.src=s.image;im.alt="Ilustração: "+s.title;v.append(im);fig.append(v);fig.append(el("span","note",s.image.startsWith("menu")?"Ilustração (mockup), não é captura do desktop real":"Captura da loja renderizada em teste"))}
+ if(s.image){const im=el("img","shot");im.src=s.image;im.alt="Ilustração: "+s.title;v.append(im);fig.append(v);if(s.note)fig.append(el("span","note",s.note))}
  else{const im=el("img","mark");im.src="emblem.svg";im.alt="";v.append(im);fig.append(v)}
  st.append(left,fig);
  $("#cap").replaceChildren(el("small","","NIGHT"),document.createTextNode(s.text));
@@ -71,7 +71,7 @@ render();
 
 def build() -> str:
     data = json.load(SRC.open(encoding="utf-8"))["slides"]
-    slim = [{k: s.get(k) for k in ("id", "title", "kicker", "bullets", "text", "image") if s.get(k)} for s in data]
+    slim = [{k: s.get(k) for k in ("id", "title", "kicker", "bullets", "text", "image", "note") if s.get(k)} for s in data]
     payload = json.dumps(slim, ensure_ascii=False).replace("</", "<\\/")
     return TEMPLATE.replace("__DATA__", payload)
 

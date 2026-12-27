@@ -1,6 +1,6 @@
 {
 "version": 1,
-"count": 152,
+"count": 136,
 "chunks": [
 {
 "source": "docs/ARCHITECTURE.md",
@@ -21,31 +21,6 @@
 "source": "docs/AUDIT-REPORT.md",
 "title": "Resumo",
 "text": "Existe e foi testado: pipeline de montagem do perfil, validador, portão de 5 GB, identidade/MFA/Owner Console, tema de boot, scripts de build com substitutos.  Não existe ainda: nenhuma ISO real. O sandbox não alcança os mirrors do Arch/BlackArch, não tem Docker nem /dev/kvm.  Testes automatizados: 309 (307 rápidos + 2 de GRUB em QEMU), todos passando na última execução completa; shellcheck limpo em 14 scripts."
-},
-{
-"source": "docs/AUDIT-REPORT.md",
-"title": "Tabela por área",
-"text": "| Funcionalidade | Existência | Qualidade | Evidência | Teste executado | Problemas | Prioridade | | --- | --- | --- | --- | --- | --- | --- | | 1. Repositório novo e independente | Existe | Bom | Histórico git próprio; scripts/check-independence.sh | Guarda de independência (teste + CI) | Nenhum conhecido | Baixa | | 2. Auditoria inicial do ambiente | Existe | Bom | docs/ENVIRONMENT-AUDIT.md | Observação direta | Tamanhos de ISO do BlackArch vêm de cache de 2023 | Baixa | | 3. Estratégia BlackArch | Existe | Médio | docs/BLACKARCH-STRATEGY.md, packages/manifest.json (6 verificadas na fonte, 28 indiretas, 29 não verificadas) | Testes de manifesto e de assinatura (setup com fakes) | Existência dos pacotes não confirmada nos repositórios reais; licenças de nmap e Burp pendentes | Alta | | 4. Perfil Archiso | Existe | Médio | Perfil gerado e validado para dev, production/wizard e production"
-},
-{
-"source": "docs/AUDIT-REPORT.md",
-"title": "Tabela por área",
-"text": "/individual com zero achados | tests/integration, tests/build/testprofile.py | Nunca passou pelo mkarchiso real; âncoras PAM e hook de finalização não verificados em pacotes reais | Alta | | 5. Listas de pacotes | Existe | Médio | packages/tiers/, 165 linhas | Composição, duplicatas, lista proibida de IA | Nomes não verificados nos repositórios; tamanho total desconhecido | Alta | | 6. Boot inicial (menus GRUB/syslinux) | Existe | Bom para o menu do GRUB; Não avaliado para syslinux | Capturas docs/evidence/grub-uefi.png e grub-bios.png do GRUB real com nossos arquivos | QEMU com OVMF e BIOS | Sem kernel: só o menu foi exibido; syslinux nunca renderizado | Alta | | 7. LiveBoot completo | Existe só como configuração | Não avaliado | n/a | Nenhum | Depende de ISO real | Alta | | 8. Terminal | Existe (prompt, banner, ambiente) | Médio | Banner testado em 3 idiomas/modos e largura de 80 colun"
-},
-{
-"source": "docs/AUDIT-REPORT.md",
-"title": "Tabela por área",
-"text": "as | tests/identity | Não executado em sistema vivo | Média | | 9. Autenticação básica | Existe | Bom na biblioteca/CLI; Médio na pilha PAM | Contas via shadow-utils real em raiz falsa; TOTP aceito pelo pamgoogleauthenticator real | 125 testes de identidade, 3 de compatibilidade PAM | Âncoras PAM testadas só com fixtures escritas de memória; ordem do hook de sessão e initgroups não verificadas | Alta | | 10. Nightmare Owner | Existe | Bom (console); Não avaliado (FIDO2) | Fluxos com RBAC, MFA, confirmação, trilha de auditoria encadeada | tests/identity/testcli.py | FIDO2 só com ferramenta falsa; operador/analista não conseguem se inscrever em MFA sozinhos; admin tem sudo total e pode contornar o console (RBAC/MFA do console valem para o console, não para o root) | Média | | 11. Identidade visual | Existe | Bom (GRUB/syslinux); Não avaliado (Plymouth) | Paleta exata, contraste WCAG, rende"
-},
-{
-"source": "docs/AUDIT-REPORT.md",
-"title": "Tabela por área",
-"text": "rização no GRUB real | tests/boot/testbranding.py | Tema Plymouth nunca carregado; licença da fonte a confirmar | Média | | 12. Script de build | Existe | Médio | scripts/build.sh falha em cada etapa ruim | Testes com mkarchiso, pacman, gpg falsos | mkarchiso real nunca executado; build-in-docker.sh e o workflow não foram executados | Alta | | 13. Limite de 5 GB | Existe | Bom (mecanismo); Não avaliado (ISO real) | Limite inclusivo, 5.000.000.001 bytes reprova, sem checksum para ISO rejeitada | Testes de limite e de pipeline | Tamanho real da ISO desconhecido (estimativa sem medição) | Alta | | 14. Testes em VM | Parcial | Médio | GRUB UEFI e BIOS no QEMU | 2 testes qemu | Sem boot de kernel; sem KVM (emulação lenta) | Alta | | 15. Documentação | Existe | Médio | docs/, READMEs de módulo conferidos por teste | Teste de coerência dos módulos | Faltam guias de uso final e de solução de pro"
-},
-{
-"source": "docs/AUDIT-REPORT.md",
-"title": "Tabela por área",
-"text": "blemas | Média | | Persistência criptografada | Existe | Médio | nightmare-persist com recusas de segurança | 5 testes só com caminhos temporários | Criptografia real não exercitada; integração com o live não existe | Média | | Módulos operacionais (governo, inteligência, forense, industrial, labs, GNSS, SOC, jogos, loja, ferramentas sob demanda) | Existe (motor + CLI nightmare-ops, sem interface gráfica) | Médio | 24 testes offline em tests/modules com entradas sintéticas (pcap Modbus, NMEA, log sshd), nft -c, cadeia de custódia adulterada, recusas de proveniência/revisão | tests/modules/testmodules.py | Nenhum teste contra dados, rede, pacman ou dispositivos reais; lab up --apply nunca executado; analisadores só em formatos básicos; sem front end | Alta | | IA futura (NIGHTMARE AI) | Só status | n/a | ai-future/README.md PLANNED / NOT INSTALLED | Teste de coerência | Nada instalado, de"
 },
 {
 "source": "docs/AUDIT-REPORT.md",
@@ -71,11 +46,6 @@
 "source": "docs/AUDIT-REPORT.md",
 "title": "Próximas ações",
 "text": "1. Rodar scripts/build.sh em uma máquina Arch (ou o workflow build-iso) e anexar o log e o relatório de pacotes. 2. Corrigir o que o primeiro build real revelar; só então atualizar as notas \"Não avaliado\". 3. Boot da ISO em VM com KVM: kernel, Plymouth, login, troca de senha do Secret, MFA. 4. Resolver L-1 a L-3."
-},
-{
-"source": "docs/AUDIT-REPORT.md",
-"title": "Addendum 0.5.0-dev: Plasma layer",
-"text": "| Funcionalidade | Existência | Qualidade | Evidência | Teste executado | Problemas | Prioridade | | --- | --- | --- | --- | --- | --- | --- | | Tier desktop-plasma | Existe | Não verificada | packages/tiers/desktop-plasma.txt; manifest com evidência \"unverified\" | Teste de consistência (texto) | Nomes de pacote de memória; tamanho não medido | Alta | | Look-and-Feel, layout, SDDM | Existe | Não verificada | desktop/airootfs | Presença e conteúdo como texto | Nunca carregado por Plasma/Qt; sintaxe QML/JS não validada | Alta | | Esquema de cores, Konsole, wallpaper | Existe | Boa na checagem de paleta e contraste | branding/src/plasma.py | Paleta, contraste 4.5, wallpaper sem azul/roxo | Aparência real não vista | Média | | Aviso dev no login | Existe | Boa | assembler | Dev tem aviso; produção não | Exibição real não vista | Média |"
 },
 {
 "source": "docs/BLACKARCH-STRATEGY.md",
@@ -165,12 +135,7 @@
 {
 "source": "docs/ENVIRONMENT-AUDIT.md",
 "title": "Ambiente de desenvolvimento (sandbox)",
-"text": "| Item | Valor observado | | --- | --- | | Sistema | Ubuntu 24.04.5 dentro de uma microVM Firecracker, kernel 6.18.44 | | Recursos | 2 CPUs, 7,8 GiB de RAM, cerca de 60 GB de disco, usuário root | | Linguagens | Python 3.13, Bash, git 2.43 | | Virtualização | QEMU 8 com OVMF; sem /dev/kvm, portanto só emulação por software (lenta) | | Ferramentas de ISO presentes | xorriso, mksquashfs, grub-mkrescue/grub-mkfont/grub-script-check, shellcheck | | Ferramentas de teste presentes | pamtester, pamgoogleauthenticator, nft, visudo, cryptsetup, openssl, Playwright/Chromium | | Ausentes | pacman, mkarchiso, pacstrap, daemon Docker | | Rede | Saída HTTPS por proxy com lista de permissão: pip e npm funcionam; mirrors do Arch, mirrors do BlackArch, Docker Hub, ghcr.io e downloads de releases do GitHub retornam 403 | Consequência direta: a ISO real não pode ser construída nesse ambiente. Tudo que depe"
-},
-{
-"source": "docs/ENVIRONMENT-AUDIT.md",
-"title": "Ambiente de desenvolvimento (sandbox)",
-"text": "nde de pacman/mkarchiso foi escrito, revisado contra o código-fonte do archiso e testado com substitutos (fakes), nunca contra os repositórios reais."
+"text": "Consequência direta: a ISO real não pode ser construída nesse ambiente. Tudo que depende de pacman/mkarchiso foi escrito, revisado contra o código-fonte do archiso e testado com substitutos (fakes), nunca contra os repositórios reais."
 },
 {
 "source": "docs/ENVIRONMENT-AUDIT.md",
@@ -204,16 +169,6 @@
 },
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
-"title": "Estado atual em uma tabela",
-"text": "| Item | Situação | Evidência | | ISO gera e passa na checagem estrutural | Funciona | Builds de CI com sucesso, verify-iso.sh passou | | Tamanho | 2,26 GB de 5 GB | Release iso-dev-51748611724: partes de 1.992.294.400 e 265.682.944 bytes | | Menu GRUB (UEFI) | Funciona | Teste em QEMU com captura e OCR | | Kernel, archiso e systemd até o login em texto | Funciona | Log serial do teste de boot | | Login SDDM com tema Nightmare | Carrega sem erro de QML | Log do teste de boot nº 8 | | Desktop Plasma depois do login | NÃO verificado | Nenhum teste chegou até lá | | Aparência real da tela | NÃO verificada | Só números (brilho, nº de cores) | | Autoboot do menu BIOS | NÃO resolvido | Menu aparece no serial, sem autoboot na janela do teste | | Instalador | Parcial, não testado | Abre o archinstall com confirmação; não copia a camada Nightmare | | Edição de produção | Nunca gerada | Só a dev f"
-},
-{
-"source": "docs/HISTORICO_DE_VERSOES.md",
-"title": "Estado atual em uma tabela",
-"text": "oi construída | | Launcher próprio (plasmoid) | QML nunca validado | Só os 14 testes Python do indexador passam | ---"
-},
-{
-"source": "docs/HISTORICO_DE_VERSOES.md",
 "title": "v0.1: Fundação",
 "text": "- Estrutura do repositório, perfil Archiso, camadas (core, identity, modules, shell, security, development), tiers de pacotes, manifesto, gates de tamanho, documentos, testes. - Interface HTML/CSS/JS de pré-visualização (console e desktop). - Acertos: base reproduzível e testada em Python; gate de 5 GB que derruba o build. - Problemas: nomes de pacote escritos de memória, sem checagem contra o repositório."
 },
@@ -225,32 +180,22 @@
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
 "title": "v0.3: Desktop Plasma e visual",
-"text": "- Tier desktop-plasma, Look-and-Feel org.nightmare.desktop, esquema de cores, perfil do Konsole, papel de parede, tema SDDM, extras (spectacle, ark, kate, gwenview, plasma-systemmonitor, kdeplasma-addons, kvantum, okular). - Erros e correções do primeiro build: | Erro | Causa | Correção | | unknown tier(s): desktop-plasma | Workflow rodou na main, que não tem o tier | Rodar na sovereign | | Keyring BlackArch: PGP inválido | Chave não confiada no pacman | Primeiro SigLevel=Never (descartado); depois o setup-blackarch-host.sh do main, que verifica o assinante fixo e o marca como confiável | | Permissões e symlink perdidos | Upload pela web removeu bits de execução e trocou o symlink localtime por cópia | Restaurados a partir da sovereign | | qt5-wayland indisponível | Pacote fora do tier correto | Removido do tier e do manifesto |"
+"text": "- Tier desktop-plasma, Look-and-Feel org.nightmare.desktop, esquema de cores, perfil do Konsole, papel de parede, tema SDDM, extras (spectacle, ark, kate, gwenview, plasma-systemmonitor, kdeplasma-addons, kvantum, okular). - Erros e correções do primeiro build:"
 },
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
 "title": "v0.4: CI estável, Command Seal e release em partes",
-"text": "- Pacote \"Command Seal\" do Hermes integrado: papel de parede institucional com selo de cinco pontas, laranja removido do esquema de cores do KDE, painel fixo, animações do KWin reduzidas, cartão de login \"identificação do operador\". - Erros e correções: | Erro | Causa | Correção | | Testes falhando no runner | Precisavam de root (useradd --root, PAM, nft -c) | CI roda sudo -E env \"PATH=$PATH\" make test-fast | | Teste de branding instável | Comparava bytes de PNG, que variam com Pillow/zlib | Comparação por pixels | | YAML quebrado | Nome de passo com dois-pontos | Nome corrigido | | Disco cheio no runner | Imagem grande | Limpeza no início do job (commit do dono) | | Upload do artefato falhou | Cota do Actions esgotada | Opção release: ISO dividida em partes de 1900 MB num prerelease | | Falha ao gravar build/release | Diretório do root | Uso de $RUNNERTEMP/release | | Commit/push com te"
-},
-{
-"source": "docs/HISTORICO_DE_VERSOES.md",
-"title": "v0.4: CI estável, Command Seal e release em partes",
-"text": "ste falhando | Eu encadeei commit e push sem condicionar ao teste | Corrigido no commit seguinte; regra: só commitar com testes verdes | - Resultado: builds 51661190716 e 51665905626 com sucesso, ISO de 2,09 GiB (2.243.493.888 bytes), 151 pacotes encontrados, checagem estrutural aprovada."
+"text": "- Pacote \"Command Seal\" do Hermes integrado: papel de parede institucional com selo de cinco pontas, laranja removido do esquema de cores do KDE, painel fixo, animações do KWin reduzidas, cartão de login \"identificação do operador\". - Erros e correções: - Resultado: builds 51661190716 e 51665905626 com sucesso, ISO de 2,09 GiB (2.243.493.888 bytes), 151 pacotes encontrados, checagem estrutural aprovada."
 },
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
 "title": "v0.5: Boot, menus, launcher e instalador (marco atual)",
-"text": "Motivo: o dono relatou que a ISO \"não liga\". Criei o workflow boot-test.yml, que sobe a ISO em QEMU (UEFI, BIOS e kernel direto) e imprime tudo no log. Investigação do boot: | Rodada | O que mostrou | O que fiz | | 1 a 3 | Catálogo El Torito correto, volume NIGHTMARE202612; GRUB UEFI renderiza e inicia; kernel e systemd chegam ao login em texto; resto da tela preta | Ajustes no teste (diretório de instalação é /nightmare, não /arch; códigos de saída; log completo) | | 4 | Xorg, kwinwayland, plasmashell, SDDM presentes; sddm-helper exited with 127 | Pacotes explícitos: Xorg, Mesa, runtime Qt6, ferramentas de VM | | 5 | Ainda 127 com greeter X11 | Greeter passou a rodar no KWin (Wayland) | | 6 | Causa raiz: /usr/bin/sddm-greeter exigia libQt5Quick.so.5, ausente | image-finalize aponta /usr/bin/sddm-greeter para sddm-greeter-qt6 | | 7 | Greeter Qt6 roda, mas o tema caía no padrão: Main.qml:"
+"text": "Motivo: o dono relatou que a ISO \"não liga\". Criei o workflow boot-test.yml, que sobe a ISO em QEMU (UEFI, BIOS e kernel direto) e imprime tudo no log. Investigação do boot: Outros itens entregues nesta versão: - Menus GRUB e syslinux reescritos: Live pt-BR (padrão), Live inglês, Instalar (marcado \"em desenvolvimento\"), Gráficos seguros (nomodeset), Recuperação, Memtest, firmware UEFI, Reiniciar, Desligar, com atalhos e rodapé de ajuda. - Launcher próprio: nightmare-apps (indexador de apps, grupos, busca, lançamento sem shell, ações de sessão fixas) e plasmoid org.nightmare.launcher; script nightmare-desktop-safe. - nightmare-install: pede a palavra INSTALAR e então abre o archinstall; nunca particiona sozinho nem mexe no boot do Windows. - Pacote plasma-x11-session removido (não existe nos repositórios). - Documento docs/PLASMA.md com os achados do boot. Resultado: build 51748611724 com"
 },
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
 "title": "v0.5: Boot, menus, launcher e instalador (marco atual)",
-"text": "72: Cannot assign to non-existent property \"currentIndex\" | import SddmComponents (sem uso) escondia o ComboBox; removido e coberto por teste de regressão | | 8 | Tema Nightmare carrega sem erro; aos 300 s a tela tinha 425 cores a 1280x800 | Nenhuma correção pendente conhecida nessa etapa | Outros itens entregues nesta versão: - Menus GRUB e syslinux reescritos: Live pt-BR (padrão), Live inglês, Instalar (marcado \"em desenvolvimento\"), Gráficos seguros (nomodeset), Recuperação, Memtest, firmware UEFI, Reiniciar, Desligar, com atalhos e rodapé de ajuda. - Launcher próprio: nightmare-apps (indexador de apps, grupos, busca, lançamento sem shell, ações de sessão fixas) e plasmoid org.nightmare.launcher; script nightmare-desktop-safe. - nightmare-install: pede a palavra INSTALAR e então abre o archinstall; nunca particiona sozinho nem mexe no boot do Windows. - Pacote plasma-x11-session remov"
-},
-{
-"source": "docs/HISTORICO_DE_VERSOES.md",
-"title": "v0.5: Boot, menus, launcher e instalador (marco atual)",
-"text": "ido (não existe nos repositórios). - Documento docs/PLASMA.md com os achados do boot. Resultado: build 51748611724 com sucesso, ISO de 2,26 GB, 420 testes locais passando. O workflow de teste de boot ainda termina como falha; a causa provável é o tempo limite do BIOS/UEFI no QEMU lento, não confirmada. Lições: 1. Nome de pacote escrito de memória precisa ser conferido (verify-packages.sh). 2. O teste de boot em CI achou a causa raiz; sem ele eu estaria chutando. 3. Testes que passam não provam que o desktop aparece; só um boot real prova. 4. Commit e push só depois de testes verdes."
+"text": "sucesso, ISO de 2,26 GB, 420 testes locais passando. O workflow de teste de boot ainda termina como falha; a causa provável é o tempo limite do BIOS/UEFI no QEMU lento, não confirmada. Lições: 1. Nome de pacote escrito de memória precisa ser conferido (verify-packages.sh). 2. O teste de boot em CI achou a causa raiz; sem ele eu estaria chutando. 3. Testes que passam não provam que o desktop aparece; só um boot real prova. 4. Commit e push só depois de testes verdes."
 },
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
@@ -309,6 +254,11 @@
 },
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
+"title": "v0.7, parte 4 (2026-12-27): tour narrado",
+"text": "- Tour com 11 slides (inclui o Night), com capturas renderizadas da loja, do Night, do Owner Console (dados de exemplo), do menu de boot e do splash; o desktop continua sendo mockup e está rotulado. - Vídeo narrado com a voz offline RHVoice Leticia-F123 (sintética). O áudio do ElevenLabs não pôde ser baixado neste ambiente; rendertourvideo.py --voice-dir aceita as gravações. - Observado no render do GRUB em 800x600: o texto da contagem regressiva é cortado à direita. Ainda não corrigido."
+},
+{
+"source": "docs/HISTORICO_DE_VERSOES.md",
 "title": "O que falta",
 "text": "1. Confirmar o desktop Plasma depois do login e guardar a captura de tela como evidência legível. 2. Verificar a aparência real (painel, menu, papel de parede, login) em imagem. 3. Checar a sintaxe do QML do plasmoid e do SDDM no CI (qmllint). 4. Resolver o autoboot do menu BIOS e entender por que o teste de boot termina como falha. 5. Instalador de verdade, que copie a camada Nightmare para o disco. 6. Construir e testar a edição de produção. 7. Barra de tarefas e tema de desktop próprios (hoje continua a icontasks original). 8. Testar em VirtualBox, VMware e hardware real."
 },
@@ -330,7 +280,7 @@
 {
 "source": "docs/MODULES.md",
 "title": "Modules",
-"text": "Status values: PARTIAL means code exists and is tested offline, not on a real image. PLANNED means no code. | Module | Status | Code | CLI | | --- | --- | --- | --- | | shell | PARTIAL | shell/src/nightmareshell | none yet | | security | PARTIAL | security/src/nightmaresecurity | nightmare-ops sec | | development | PARTIAL | development/src/nightmaredev | nightmare-ops dev, nightmare-ops tools | | government, intelligence, forensics, industrial, labs, gnss, soc, gaming, store | PARTIAL | modules/src/nightmaremodules | nightmare-ops <module> | | ai-future | PARTIAL (no model) | ai-future/src/nightmareai | nightmare-ai | The module directories other than the three with their own src hold only a README because their code lives in modules/src/nightmaremodules; each README names the file and CLI. Not yet present: separate RECON, AUDIT, REDLAB and DEFENSE tools, Identity Console, enterprise co"
+"text": "Status values: PARTIAL means code exists and is tested offline, not on a real image. PLANNED means no code. The module directories other than the three with their own src hold only a README because their code lives in modules/src/nightmaremodules; each README names the file and CLI. Not yet present: separate RECON, AUDIT, REDLAB and DEFENSE tools, Identity Console, enterprise console sections."
 },
 {
 "source": "docs/NIGHTMARE_AI.md",
@@ -358,6 +308,21 @@
 "text": "sudo nightmare-owner gui: visão geral somente leitura (contas, Nightmare IDs, papéis, MFA, cadeia de auditoria, eventos recentes). A autorização (papel e MFA, conforme a política) acontece no terminal antes de o servidor subir; o servidor escuta só em 127.0.0.1 com token; qualquer método diferente de GET devolve 405. Alterações continuam no terminal. Não há senha fixa nem portão de senha em JavaScript, porque isso seria segurança aparente."
 },
 {
+"source": "docs/NIGHTMARE_ID.md",
+"title": "O que é o Nightmare ID e como funciona",
+"text": "Cada conta criada no Nightmare OS recebe um Nightmare ID único, no formato NM-XXXX-XXXX-XXXX. Ele é aleatório, não é derivado do nome nem de documentos pessoais, e nunca é reutilizado, mesmo que a conta seja apagada. O ID é criado junto com a conta e, para contas já existentes, por um serviço no boot."
+},
+{
+"source": "docs/NIGHTMARE_ID.md",
+"title": "Como consultar o Nightmare ID",
+"text": "O ID aparece no menu Iniciar, junto do perfil. No terminal, use sudo nightmare-owner users show NOME, ou sudo nightmare-owner users find-id NM-XXXX-XXXX-XXXX para achar a conta de um ID."
+},
+{
+"source": "docs/NIGHTMARE_ID.md",
+"title": "E-mail local",
+"text": "O endereço nome@nightmare.local está apenas planejado. Não existe servidor de e-mail ainda."
+},
+{
 "source": "docs/PERSISTENCE.md",
 "title": "Persistence",
 "text": "A live boot forgets changes at reboot, including a changed password. Persistence is optional, encrypted (LUKS2) and always created by the user with nightmare-persist. It never partitions or formats a disk on its own, refuses to overwrite files, refuses devices that are mounted, hold signatures or a partition table, and needs a typed confirmation. --dry-run shows the plan. Integrating the opened container with the live system (overlay of /home or similar) is not implemented yet."
@@ -375,12 +340,7 @@
 {
 "source": "docs/PHASE1-AUDIT.md",
 "title": "Classification",
-"text": "| Area | Class | Basis | | --- | --- | --- | | scripts/lib/nightmarebuild, scripts/.sh | Functional but incomplete | Tested offline; real mkarchiso/pacman path never run | | core, auth, boot layers | Functional but incomplete | Validated by tests and real GRUB in QEMU; no kernel boot | | identity library and Owner Console | Functional but incomplete | 100+ tests, real PAM module; FIDO2 only with a fake tool | | branding | Functional but incomplete | GRUB and syslinux checked; Plymouth never loaded | | modules package (nightmare-ops) | Functional but incomplete | Offline tests with synthetic input only | | packages tiers | Functional but incomplete | 29 of 63 names unverified against real repositories | | CI workflows | Experimental | Never executed | | shell (graphical) | Missing implementation | Only a text-mode environment exists | | ai-future | Placeholder | Status text only | | secur"
-},
-{
-"source": "docs/PHASE1-AUDIT.md",
-"title": "Classification",
-"text": "ity, development READMEs | Placeholder for the new module list | See below | Nothing is classified Broken or Deprecated: the suite is green (336 passed) and lint is clean."
+"text": "Nothing is classified Broken or Deprecated: the suite is green (336 passed) and lint is clean."
 },
 {
 "source": "docs/PHASE1-AUDIT.md",
@@ -415,12 +375,7 @@
 {
 "source": "docs/PLASMA.md",
 "title": "What is themed",
-"text": "| Item | Source in repository | Installed to | | --- | --- | --- | | Look-and-Feel package | desktop/airootfs/usr/share/plasma/look-and-feel/org.nightmare.desktop | same path | | Panel layout (two floating glass islands, see \"Nightmare Glass\") | contents/layouts/org.kde.plasma.desktop-layout.js | same | | Color scheme | branding/src/plasma.py | /usr/share/color-schemes/Nightmare.colors | | Konsole profile and scheme | branding/src/plasma.py | /usr/share/konsole/ | | Wallpaper | branding/src/plasma.py | /usr/share/wallpapers/Nightmare | | Login screen | desktop/airootfs/usr/share/sddm/themes/nightmare | same | | SDDM selection, no autologin | desktop/airootfs/etc/sddm.conf.d/10-nightmare.conf | same | | New-user defaults | desktop/airootfs/etc/skel/.config/ | same | | Owner Console launcher | desktop/airootfs/usr/share/applications/nightmare-owner.desktop | same | Defaults go in /etc/skel"
-},
-{
-"source": "docs/PLASMA.md",
-"title": "What is themed",
-"text": "because files under /etc/xdg may be owned by packages."
+"text": "Defaults go in /etc/skel because files under /etc/xdg may be owned by packages."
 },
 {
 "source": "docs/PLASMA.md",
@@ -441,16 +396,6 @@
 "source": "docs/PLASMA.md",
 "title": "Mockups (not screenshots)",
 "text": "docs/evidence/glass-desktop-mockup.png and docs/evidence/glass-startmenu-mockup.png are HTML/CSS MOCKUPS rendered by Chromium (Playwright) at 1920x1080 from desktop/tools/glassmockup.html and desktop/tools/renderglassmockup.py. They are not screenshots of a running Plasma desktop. They use the Inter font (Plasma would use the system font) and simple drawn glyphs instead of the real icon theme; the user name and the Nightmare ID in the menu are sample values. Blur in the mockup is CSS backdrop-filter; in Plasma it depends on KWin."
-},
-{
-"source": "docs/PLASMA.md",
-"title": "Pieces",
-"text": "| Piece | Where | Status | | --- | --- | --- | | Floating centered taskbar island (launcher + task manager; pinned Konsole, Dolphin, Nightmare Store, Falkon, Owner Console) | layout script contents/layouts/org.kde.plasma.desktop-layout.js | IMPLEMENTED (not loaded in Plasma) | | Bottom-right island (system tray + clock) | same script, second Panel | IMPLEMENTED (not loaded in Plasma) | | Glass start menu: search, Pinned grid, Recommended, \"All apps\" by group, user area, power menu | plasmoids/org.nightmare.launcher/contents/ui/{main,AppTile,AppRow}.qml | IMPLEMENTED (not loaded in Plasma) | | Plasma style \"NightmareGlass\": panel/widget/dialog/tooltip frames, translucent and opaque variants, mask- blur frames, floating- frames, colors | desktoptheme/NightmareGlass/, generated by desktop/tools/genglasstheme.py | IMPLEMENTED (not loaded in Plasma) | | Default style selected | look-and-feel"
-},
-{
-"source": "docs/PLASMA.md",
-"title": "Pieces",
-"text": "defaults and /etc/skel/.config/plasmarc ([Theme] name=NightmareGlass) | IMPLEMENTED | | Emblem icon nightmare-emblem (simplified original mark, no moon) | usr/share/icons/hicolor/scalable/apps/nightmare-emblem.svg | IMPLEMENTED | | Blur and contrast in KWin | already in skel kwinrc (blurEnabled, contrastEnabled); rounded corners come from the theme frames, no third-party effect | IMPLEMENTED | | Theme-drawn drop shadows | not drawn (no shadow- elements) | PLANNED | | Menu \"recent\" list across sessions | kept in memory for the session only | PARTIAL | | Nightmare ID in the menu | shown only if ~/.config/nightmare/id holds a valid NM-XXXX-XXXX-XXXX; nothing writes that file yet | PARTIAL / PLANNED (writer) | | Moving the taskbar to the top | Plasma edit mode (Screen Edge) or location = \"top\" in the script | IMPLEMENTED (by Plasma) |"
 },
 {
 "source": "docs/PLASMA.md",
@@ -490,17 +435,7 @@
 {
 "source": "docs/PROJECT_STATUS.md",
 "title": "Project status",
-"text": "Updated 2026-12-23 on branch sovereign. Tests: 390 passed offline. Real ISO: never built. Nothing below is rated \"good\" without a test named next to it. | Phase | State | Evidence | | --- | --- | --- | | 1 Repository audit | Done | docs/PHASE1-AUDIT.md | | 2 Foundation | Partly done: roles auditor and user added, permissions and package tiers tested; real build, edition mapping and package verification pending | tests/identity, tests/build | | 3 Desktop | Web preview of the shell (panel, launcher, windows with drag, resize, snap, workspaces, notifications, settings, terminal and files simulated in memory, widgets, ambient wallpaper) plus tested logic package; no compositor, no native apps; architecture proposed in ADR 0004 | tests/sovereign/testdesktoppage.py | | 3 Desktop (Plasma) | Plasma tier plus Nightmare theming layer (look-and-feel, color scheme, Konsole profile, wallpaper, SDDM t"
-},
-{
-"source": "docs/PROJECT_STATUS.md",
-"title": "Project status",
-"text": "heme, skel defaults, Owner Console launcher); checked as text and data in tests/sovereign/testplasmalayer.py; never loaded by Plasma, never booted; package names unverified; ISO size unmeasured; ADR 0005, docs/PLASMA.md | tests/sovereign/testplasmalayer.py | | 4 Security | Scope gate and hardening checks; passive industrial and GNSS analysers; SOC log analysis; lab ruleset | tests/modules, tests/sovereign | | 5 Identity (console UI) | Owner Console preview in HTML: boot, login with dev notice, forced password change, MFA step, 13 sections, typed-phrase plus MFA confirmation; authentication simulated | tests/sovereign/testconsolepage.py (real browser) | | 5 Identity | Owner Console, RBAC with 7 roles, MFA, audit chain exist; Identity Console data layer exists (directory.py: CPF check digits, masking, legal basis, reveal permission, audit, retention, masked export; tests/identity/testdirec"
-},
-{
-"source": "docs/PROJECT_STATUS.md",
-"title": "Project status",
-"text": "tory.py); no CLI or screen yet, and the user records are not connected to real accounts | tests/identity | | 6 NIGHTMARE core | Controlled execution layer, audit, memory; no model, no voice, no planner | tests/sovereign | | 7 Enterprise | Not started (dashboard, updates, backups, sessions views) | none | | 8 Performance | Not started; no measurement exists | none | | 9 Integration | Not started; depends on a bootable image | none | | 10 Release | Not started | none | Known limitations: see docs/AUDIT-REPORT.md and each module README. Next milestone: first real build on GitHub Actions."
+"text": "Updated 2026-12-23 on branch sovereign. Tests: 390 passed offline. Real ISO: never built. Nothing below is rated \"good\" without a test named next to it. Known limitations: see docs/AUDIT-REPORT.md and each module README. Next milestone: first real build on GitHub Actions."
 },
 {
 "source": "docs/ROADMAP.md",
@@ -526,16 +461,6 @@
 "source": "docs/STORE.md",
 "title": "Nightmare Store e Security Arsenal",
 "text": "Estado em 2026-12-26. Classificação: IMPLEMENTED = existe e tem teste automático; PARTIAL = existe, sem teste em boot real; PLANNED = não existe."
-},
-{
-"source": "docs/STORE.md",
-"title": "O que existe",
-"text": "| Recurso | Estado | Observação | | Catálogo BlackArch (4.827 entradas) | IMPLEMENTED | Gerado dos PKGBUILD e das listas do mantenedor (commit registrado no JSON) por scripts/genblackarchcatalog.py | | Catálogo Kali (778 nomes) | PARTIAL | Nomes da página oficial; pacotes e contagem de comandos incompletos; completude dos nomes estimada em cerca de 95% | | Mapeamento Kali para BlackArch/Arch | IMPLEMENTED | Por nome idêntico: 436 em comum. Ferramentas só do Kali ficam marcadas kali-only e não são instaláveis | | Busca, categorias, coleções, filtros | IMPLEMENTED | nightmare-store search/info/categories/collections/stats | | Plano e instalação com confirmação | IMPLEMENTED | plan só descreve; install pede digitar INSTALAR e usa pacman -S --needed; planos acima de 300 pacotes exigem --allow-large; histórico em ~/.local/state/nightmare-store/history.jsonl | | Instalação real num sistema Arc"
-},
-{
-"source": "docs/STORE.md",
-"title": "O que existe",
-"text": "h | PARTIAL | Testada com executor simulado; nunca executada contra o repositório BlackArch (mirrors bloqueados no ambiente de build) | | Interface gráfica da loja | PLANNED | Hoje é linha de comando (atalho \"Security Arsenal\" abre o terminal) |"
 },
 {
 "source": "docs/STORE.md",
@@ -580,12 +505,7 @@
 {
 "source": "docs/TESTING.md",
 "title": "Testing",
-"text": "Run make test-fast (about 15 s) or make test (adds two real-GRUB boots in QEMU, about 30 s more). make lint runs shellcheck and bash -n. | Area | Where | What is real, what is simulated | | --- | --- | --- | | Size gate, config, package tiers, reports, profile assembler and validator | tests/build | Real code on real repository files; pacman is faked | | Build and verify scripts | tests/build/testscripts.py | Real scripts; mkarchiso, pacman, curl, gpg are fakes | | TOTP, audit log, policy, RBAC, accounts, sessions, first access, CLI | tests/identity | Real shadow-utils (useradd --root in a temporary root), real code | | pamgoogleauthenticator compatibility | tests/identity/testpamcompat.py | Real PAM module through pamtester | | Operational modules (tools, store, government, intelligence, forensics, industrial, GNSS, SOC, labs, gaming) | tests/modules | Synthetic pcap/NMEA/log inputs, in"
-},
-{
-"source": "docs/TESTING.md",
-"title": "Testing",
-"text": "jected command runners, nft -c; no real network, pacman or devices | | pam-apply | tests/auth | Real script on fixtures that imitate Arch pambase (fixtures written from memory) | | Real repository assembled for each edition | tests/integration | Real; also runs nft -c, grub-script-check, shellcheck | | Branding | tests/boot/testbranding.py | Palette purity, WCAG contrast, committed output equals generator output | | GRUB in a VM | tests/boot (qemu marker) | Real GRUB, UEFI (OVMF) and BIOS, our grub.cfg and theme, no kernel | Not tested anywhere yet: booting the Linux kernel from the ISO, Plymouth on real graphics, Ventoy, the PAM stack of the 2026 pambase, FIDO2 with hardware, the real package list against the real repositories, the real ISO size."
+"text": "Run make test-fast (about 15 s) or make test (adds two real-GRUB boots in QEMU, about 30 s more). make lint runs shellcheck and bash -n. Not tested anywhere yet: booting the Linux kernel from the ISO, Plymouth on real graphics, Ventoy, the PAM stack of the 2026 pambase, FIDO2 with hardware, the real package list against the real repositories, the real ISO size."
 },
 {
 "source": "docs/adr/0001-airootfs-only-unowned-files.md",

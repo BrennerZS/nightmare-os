@@ -41,7 +41,7 @@ def chunks_of(path: Path) -> list[dict]:
         if m:
             flush()
             title = scrub(m.group(1).strip())
-        elif line.strip() and not line.startswith("|---"):
+        elif line.strip() and not line.lstrip().startswith("|"):
             buf.append(re.sub(r"[`*_]", "", line.strip()))
     flush()
     return out
