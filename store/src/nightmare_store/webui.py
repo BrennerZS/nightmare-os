@@ -16,7 +16,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Callable
 from urllib.parse import parse_qs, urlsplit
 
-from . import github
+from pathlib import Path
+
+from . import fetch as fetchmod
+from . import github, kali
+from .jobs import JobManager, run_process
 from .catalog import Catalog
 from .plan import make_plan
 
@@ -42,10 +46,20 @@ def installed_set(runner: Callable[[], str] | None = None) -> set[str]:
 
 
 def make_server(cat: Catalog, port: int = 0, token: str | None = None, launcher: Callable[[list[str]], bool] | None = None,
-                gh_fetch: Callable[[str], bytes] | None = None, installed: set[str] | None = None) -> tuple[ThreadingHTTPServer, str]:
+                gh_fetch: Callable[[str], bytes] | None = None, installed: set[str] | None = None,
+                run_cmd: Callable | None = None, home: Path | None = None, open_url: Callable | None = None, kali_fetch: Callable | None = None) -> tuple[ThreadingHTTPServer, str]:
     tok = token or secrets.token_urlsafe(24)
     launch = launcher or default_launcher
     have = installed if installed is not None else installed_set()
+    jm = JobManager()
+    run = run_cmd or run_process
+    home_dir = home or Path.home()
+
+    def _kali_fetch(url: str, cap: int) -> bytes:
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            fetchmod.download(url, Path(d) / "f", cap, open_url)
+            return (Path(d) / "f").read_bytes()
 
     def card(e) -> dict:
         d = e.to_dict()
@@ -104,6 +118,19 @@ def make_server(cat: Catalog, port: int = 0, token: str | None = None, launcher:
             if segs == ["api", "collection"]:
                 names = cat.collections().get(one("name"), [])
                 return self._json({"name": one("name"), "count": len(names), "names": names})
+            if segs == ["api", "job"]:
+                j = jm.get(one("id"))
+                try:
+                    since = max(0, int(one("since", "0")))
+                except ValueError:
+                    since = 0
+                return self._json(j.view(since) if j else {"error": "tarefa desconhecida"}, 200 if j else 404)
+            if segs == ["api", "release"]:
+                try:
+                    rel = github.latest_release(one("full_name"), gh_fetch)
+                except github.GithubError as exc:
+                    return self._json({"error": str(exc)}, 502)
+                return self._json({"release": rel})
             if segs == ["api", "github"]:
                 try:
                     items = github.search(one("q"), one("sort", "stars"), 1, gh_fetch)
@@ -134,6 +161,53 @@ def make_server(cat: Catalog, port: int = 0, token: str | None = None, launcher:
                     return self._json({"error": "nada instalavel neste plano (ou plano grande demais para a tela)", "skipped": plan.skipped}, 400)
                 ok = launch(["nightmare-store", "install", *plan.install])
                 return self._json({"opened": ok, "install": plan.install})
+            if segs == ["api", "job", "install"]:
+                plan = make_plan(cat, [str(x) for x in body.get("names", [])][:400])
+                if body.get("confirm") is not True:
+                    return self._json({"error": "confirmacao ausente"}, 400)
+                if not plan.install or plan.large:
+                    return self._json({"error": "nada instalavel neste plano (ou plano grande demais para a tela)", "skipped": plan.skipped}, 400)
+                argv = ["pkexec", "/usr/bin/nightmare-store", "install", "--yes", "--refresh", *plan.install]
+                j = jm.start("Instalando " + ", ".join(plan.install[:5]), lambda emit: run(argv, emit))
+                return self._json({"job": j.id, "install": plan.install})
+            if segs == ["api", "job", "clone"]:
+                name = str(body.get("full_name", ""))
+                if not github.valid_full_name(name):
+                    return self._json({"error": "repositorio invalido"}, 400)
+                dest = home_dir / "Projetos" / "github"
+                argv = github.clone_command(name, str(dest))
+
+                def do_clone(emit):
+                    if Path(argv[-1]).exists():
+                        emit(f"ja existe: {argv[-1]}")
+                        return 0
+                    dest.mkdir(parents=True, exist_ok=True)
+                    code = run(argv, emit, {"GIT_TERMINAL_PROMPT": "0"})
+                    emit("Pronto. Nada foi compilado nem executado." if code == 0 else "Falha no clone.")
+                    return code
+                return self._json({"job": jm.start("Clonando " + name, do_clone).id})
+            if segs == ["api", "job", "release"]:
+                name, asset = str(body.get("full_name", "")), str(body.get("asset", ""))
+                try:
+                    rel = github.latest_release(name, gh_fetch)
+                except github.GithubError as exc:
+                    return self._json({"error": str(exc)}, 502)
+                found = next((a for a in (rel or {}).get("assets", []) if a["name"] == asset), None)
+                if not found:
+                    return self._json({"error": "arquivo nao encontrado na release"}, 400)
+                dest = home_dir / "Downloads" / "Nightmare" / name.replace("/", "__") / github.safe_filename(asset)
+
+                def do_dl(emit):
+                    emit(f"Baixando {asset} ({found['size'] // 1024} KiB) de {rel['tag']}...")
+                    n, sha = fetchmod.download(found["url"], dest, github.MAX_ASSET_BYTES, open_url)
+                    emit(f"Salvo em {dest}\nSHA256 {sha}\nNada foi executado. Confira o hash com o publicado pelo projeto.")
+                    return 0
+                return self._json({"job": jm.start("Baixando " + asset, do_dl).id})
+            if segs == ["api", "job", "kali"]:
+                name = str(body.get("name", ""))
+                if not kali.NAME_RE.match(name):
+                    return self._json({"error": "nome invalido"}, 400)
+                return self._json({"job": jm.start("Kali: " + name, lambda emit: kali.install(name, home_dir, kali_fetch or _kali_fetch, emit)).id})
             if segs == ["api", "clone"]:
                 name = str(body.get("full_name", ""))
                 if not github.valid_full_name(name):

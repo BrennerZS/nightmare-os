@@ -22,6 +22,7 @@ from .audit import AuditLog
 from .issue import render_banner
 from .modules import MODULES
 from .passwords import check_password, generate_temp_password
+from .ids import ID_RE, IdRegistry
 from .paths import Paths
 from .policy import DEFAULT_POLICY, Policy, PolicyError, load_policy
 from .sessions import Sessions
@@ -216,7 +217,8 @@ def cmd_status(ctx: Context, args: argparse.Namespace) -> int:
 
 def _user_row(ctx: Context, u) -> str:
     enrolled = MFA_NAME_RE.match(u.name) and mfa_path(ctx.paths, u.name).is_file()
-    return f"{u.name:<20}{u.uid:<8}{u.role or '-':<10}{'yes' if u.locked else 'no':<8}{'yes' if u.password_changed else 'no':<12}{'yes' if enrolled else 'no'}"
+    nid = IdRegistry(ctx.paths).ensure(u.name)
+    return f"{u.name:<20}{u.uid:<8}{u.role or '-':<10}{'yes' if u.locked else 'no':<8}{'yes' if u.password_changed else 'no':<12}{'yes' if enrolled else 'no':<6}{nid}"
 
 
 def cmd_users_list(ctx: Context, args: argparse.Namespace) -> int:
@@ -226,7 +228,7 @@ def cmd_users_list(ctx: Context, args: argparse.Namespace) -> int:
     users = ctx.accounts.list_users()
     limit = max(1, int(getattr(args, "limit", 20)))
     offset = max(0, int(getattr(args, "offset", 0)))
-    ctx.say(f"{'USER':<20}{'UID':<8}{'ROLE':<10}{'LOCKED':<8}{'PW CHANGED':<12}MFA")
+    ctx.say(f"{'USER':<20}{'UID':<8}{'ROLE':<10}{'LOCKED':<8}{'PW CHANGED':<12}{'MFA':<6}NIGHTMARE ID")
     for u in users[offset : offset + limit]:
         ctx.say(_user_row(ctx, u))
     if offset + limit < len(users):
@@ -241,10 +243,23 @@ def cmd_users_show(ctx: Context, args: argparse.Namespace) -> int:
     if user is None:
         ctx.say(f"no such user: {args.name}")
         return 1
-    ctx.say(f"{'USER':<20}{'UID':<8}{'ROLE':<10}{'LOCKED':<8}{'PW CHANGED':<12}MFA")
+    ctx.say(f"{'USER':<20}{'UID':<8}{'ROLE':<10}{'LOCKED':<8}{'PW CHANGED':<12}{'MFA':<6}NIGHTMARE ID")
     ctx.say(_user_row(ctx, user))
     ctx.say(f"groups: {', '.join(sorted(user.groups)) or '-'}")
+    ctx.say(f"nightmare id: {IdRegistry(ctx.paths).ensure(user.name)}")
+    ctx.say(f"identity address (planned, no mail service yet): {IdRegistry.address(user.name)}")
     return 0
+
+
+def cmd_users_find_id(ctx: Context, args: argparse.Namespace) -> int:
+    if not authorize(ctx, "identity.list"):
+        return 1
+    if not ID_RE.match(args.nid):
+        ctx.say("not a valid Nightmare ID (format NM-XXXX-XXXX-XXXX)")
+        return 1
+    name = IdRegistry(ctx.paths).find(args.nid)
+    ctx.say(name if name else "no active account has this ID")
+    return 0 if name else 1
 
 
 def cmd_users_add(ctx: Context, args: argparse.Namespace) -> int:
@@ -556,6 +571,9 @@ def owner_parser() -> argparse.ArgumentParser:
     us = users.add_parser("show")
     us.add_argument("name")
     us.set_defaults(func=cmd_users_show)
+    fi = users.add_parser("find-id")
+    fi.add_argument("nid")
+    fi.set_defaults(func=cmd_users_find_id)
     a = users.add_parser("add")
     a.add_argument("name")
     a.add_argument("--role", required=True, choices=rbac.ASSIGNABLE)

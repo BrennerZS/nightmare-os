@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import rbac
+from .ids import IdRegistry
 from .paths import Paths
 
 USERNAME_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
@@ -169,6 +170,7 @@ class Accounts:
         self._do(["chpasswd", *self._root(), "--encrypted"], f"{name}:{hash_password(temp_password, runner=self.run)}\n")
         if force_change:
             self._do(["chage", *self._root(), "--lastday", "0", name])
+        IdRegistry(self.paths).ensure(name)
 
     def set_password(self, name: str, password: str, *, force_change: bool = False) -> None:
         self._require(name)
@@ -205,6 +207,7 @@ class Accounts:
         user = self._require(name)
         self._guard_last_owner(user, "delete")
         self._do(["userdel", *self._root(), *(["--remove"] if remove_home else []), name])
+        IdRegistry(self.paths).retire(name)
 
     def promote_pending(self, name: str, role: str = "owner") -> None:
         """Move a first-access account out of nm-pending (used after the temporary password changed)."""

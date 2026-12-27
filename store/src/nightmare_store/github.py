@@ -77,3 +77,35 @@ def clone_command(full_name: str, dest_root: str) -> list[str]:
         raise GithubError("nome de repositorio invalido")
     owner, repo = full_name.split("/")
     return ["git", "clone", "--depth", "1", "--", f"https://github.com/{full_name}", f"{dest_root}/{owner}__{repo}"]
+
+
+# ---- releases -------------------------------------------------------------------------------------------------
+
+MAX_ASSET_BYTES = 1_500_000_000
+
+
+def latest_release(full_name: str, fetch: Callable[[str], bytes] | None = None) -> dict | None:
+    """Latest published release (never drafts) or None when the repository has none."""
+    if not valid_full_name(full_name):
+        raise GithubError("nome de repositorio invalido")
+    url = f"https://api.github.com/repos/{full_name}/releases/latest"
+    try:
+        data = json.loads((fetch or _http_get)(url))
+    except GithubError as exc:
+        if "erro 404" in str(exc):
+            return None
+        raise
+    except ValueError as exc:
+        raise GithubError("resposta invalida do GitHub") from exc
+    prefix = f"https://github.com/{full_name}/releases/download/"
+    assets = []
+    for a in data.get("assets", []):
+        u = str(a.get("browser_download_url", ""))
+        if u.startswith(prefix) and "/" not in u[len(prefix):].split("/", 1)[-1]:
+            assets.append({"name": str(a.get("name", "")), "size": int(a.get("size") or 0), "url": u})
+    return {"tag": str(data.get("tag_name", "")), "name": str(data.get("name") or ""), "assets": assets, "page": str(data.get("html_url", ""))}
+
+
+def safe_filename(name: str) -> str:
+    base = re.sub(r"[^A-Za-z0-9._+-]", "_", name.split("/")[-1])[:120].lstrip(".")
+    return base or "download"

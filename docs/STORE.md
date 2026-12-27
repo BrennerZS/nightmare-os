@@ -41,3 +41,9 @@ Secoes: Ferramentas (busca, categoria, origem BlackArch/Arch/Kali), Colecoes, Gi
 A tela nunca instala sozinha: "Instalar no terminal" abre o Konsole com `nightmare-store install ...`, onde ficam a confirmacao digitada (INSTALAR) e a senha do sudo.
 GitHub: busca na API publica; "Clonar" abre `nightmare-store github clone dono/repo` (confirmacao CLONAR, clone raso em ~/Projetos/github, nada e compilado nem executado).
 Verificado: testes de servidor e um teste em navegador real (busca, plano, abertura do terminal, GitHub com resposta simulada). Nao verificado: uso na ISO, consulta real ao GitHub, instalacao real com pacman.
+
+## v0.7 funcional (2026-12-26)
+
+- Instalar pela tela: confirmacao em janela propria, depois `pkexec nightmare-store install --yes --refresh` (senha de administrador em dialogo do polkit; regra em `desktop/airootfs/etc/polkit-1/rules.d`). `--refresh` inicia o chaveiro se preciso e roda `pacman -Sy` antes (numa ISO live sem bancos sincronizados o install falharia). Registro ao vivo na propria tela. NAO testado com pacman real.
+- GitHub: Clonar roda `git clone --depth 1` sozinho (sem pedir confirmacao digitada; ~/Projetos/github). Releases: lista a ultima release publicada e baixa o arquivo escolhido para ~/Downloads/Nightmare (limite 1,5 GB, so https, so arquivos do proprio repositorio, mostra o SHA256, nunca executa). NAO testado contra o GitHub real.
+- Ferramentas so do Kali (decisao do dono: pode misturar): `nightmare-store kali-install NOME` ou botao na tela. NAO usa apt nem dpkg (isso corromperia o pacman): baixa o .deb do repositorio do Kali, confere o SHA256 do indice, extrai em ~/.local/opt/nightmare-kali/NOME e cria lancadores em ~/.local/bin. EXPERIMENTAL: dependencias nao sao resolvidas, bibliotecas Debian podem nao casar com o Arch, assinatura GPG do indice nao e verificada (so https). Testado com .deb sintetico, nao com o Kali real.

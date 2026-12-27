@@ -71,6 +71,9 @@ def main(argv: list[str] | None = None) -> int:
     n.add_argument("--collection", default="")
     n.add_argument("--yes", action="store_true", help="confirma sem perguntar (use com cuidado)")
     n.add_argument("--allow-large", action="store_true")
+    n.add_argument("--refresh", action="store_true", help="prepara chaveiro e sincroniza bancos (pacman -Sy) antes")
+    k = sub.add_parser("kali-install", help="EXPERIMENTAL: extrai um pacote do Kali em ~/.local/opt (sem apt, sem root)")
+    k.add_argument("name")
     g = sub.add_parser("gui", help="abre a loja grafica (somente 127.0.0.1)")
     g.add_argument("--no-open", action="store_true")
     g.add_argument("--port", type=int, default=0)
@@ -88,6 +91,22 @@ def main(argv: list[str] | None = None) -> int:
         print(f"nao foi possivel ler o catalogo em {a.catalog}: {exc}", file=sys.stderr)
         return 1
 
+    if a.cmd == "kali-install":
+        from pathlib import Path
+
+        from . import kali
+        from .fetch import DownloadError, download
+        import tempfile
+
+        def fetch(url: str, cap: int) -> bytes:
+            with tempfile.TemporaryDirectory() as d:
+                download(url, Path(d) / "f", cap)
+                return (Path(d) / "f").read_bytes()
+        try:
+            return kali.install(a.name, Path.home(), fetch, print)
+        except (kali.KaliError, DownloadError) as exc:
+            print(f"erro: {exc}", file=sys.stderr)
+            return 1
     if a.cmd == "gui":
         from .webui import serve
         return serve(cat, port=a.port, open_browser=not a.no_open)
@@ -152,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
     if not confirmed:
         print("Cancelado. Nada foi alterado.")
         return 0
-    return run_plan(plan, True, a.allow_large)
+    return run_plan(plan, True, a.allow_large, refresh=a.refresh, noconfirm=a.yes)
 
 
 if __name__ == "__main__":

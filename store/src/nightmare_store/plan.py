@@ -31,8 +31,8 @@ class Plan:
     notices: list[str] = field(default_factory=list)
     large: bool = False
 
-    def command(self) -> list[str]:
-        return ["pacman", "-S", "--needed", "--"] + self.install
+    def command(self, noconfirm: bool = False) -> list[str]:
+        return ["pacman", "-S", "--needed", *(["--noconfirm"] if noconfirm else []), "--"] + self.install
 
 
 def make_plan(cat: Catalog, names: Sequence[str]) -> Plan:
@@ -78,8 +78,19 @@ def record(event: dict, path: Path | None = None) -> None:
         fh.write(json.dumps({"t": int(time.time()), **event}, ensure_ascii=False) + "\n")
 
 
+def prepare_steps(refresh: bool, keyring_ready: bool) -> list[list[str]]:
+    """Commands that make a fresh live system able to install: keyring and package databases."""
+    steps: list[list[str]] = []
+    if refresh and not keyring_ready:
+        steps += [["pacman-key", "--init"], ["pacman-key", "--populate", "archlinux", "blackarch"]]
+    if refresh:
+        steps.append(["pacman", "-Sy", "--noconfirm"])
+    return steps
+
+
 def run_plan(plan: Plan, confirmed: bool, allow_large: bool = False, runner: Callable[[list[str]], int] | None = None,
-             hist: Path | None = None) -> int:
+             hist: Path | None = None, refresh: bool = False, noconfirm: bool = False,
+             keyring_ready: bool | None = None) -> int:
     """Runs pacman only when confirmed is True. Returns the pacman exit code, or 2 when refused."""
     if not plan.install:
         return 2
@@ -87,9 +98,15 @@ def run_plan(plan: Plan, confirmed: bool, allow_large: bool = False, runner: Cal
         return 2
     if plan.large and not allow_large:
         return 2
-    cmd = plan.command()
-    if os.geteuid() != 0 and runner is None:
-        cmd = ["sudo"] + cmd
-    code = (runner or (lambda c: subprocess.run(c, check=False).returncode))(cmd)
+    run = runner or (lambda c: subprocess.run(c, check=False).returncode)
+    sudo = ["sudo"] if os.geteuid() != 0 and runner is None else []
+    if keyring_ready is None:
+        keyring_ready = Path("/etc/pacman.d/gnupg/trustdb.gpg").exists()
+    for step in prepare_steps(refresh, keyring_ready):
+        code = run(sudo + step)
+        if code != 0:
+            record({"op": "prepare", "step": step, "exit": code}, hist)
+            return code
+    code = run(sudo + plan.command(noconfirm))
     record({"op": "install", "packages": plan.install, "exit": code}, hist)
     return code

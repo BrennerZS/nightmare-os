@@ -1,0 +1,5 @@
+// Nightmare OS: administrators are the members of the Nightmare admin groups, not "wheel".
+// Graphical privilege prompts (Nightmare Store installs, settings) ask for THEIR password in a polkit dialog.
+polkit.addAdminRule(function(action, subject) {
+    return ["unix-group:nm-owner", "unix-group:nm-admin"];
+});

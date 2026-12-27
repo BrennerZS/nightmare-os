@@ -15,7 +15,7 @@ REAL = ROOT / "store/airootfs/usr/share/nightmare/store"
 def test_store_page_search_plan_and_github(tmp_path):
     calls = []
     cat = Catalog.load(REAL)
-    srv, tok = make_server(cat, launcher=lambda a: calls.append(a) or True, installed=set(),
+    srv, tok = make_server(cat, launcher=lambda a: calls.append(a) or True, installed=set(), run_cmd=lambda argv, emit, env=None: (emit("$ " + " ".join(argv)), 0)[1],
                            gh_fetch=lambda u: json.dumps({"items": [{"full_name": "o/r", "description": "d", "stargazers_count": 9, "license": {"spdx_id": "MIT"}, "pushed_at": "2026-01-01T00:00:00Z"}]}).encode())
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_address[1]}/{tok}/"
@@ -33,10 +33,15 @@ def test_store_page_search_plan_and_github(tmp_path):
             page.click("button[aria-label='Adicionar ao plano aircrack-ng']")
             assert page.inner_text("#plancount") == "1"
             page.click("#planbtn")
-            page.wait_for_selector("text=Instalar no terminal")
-            page.click("text=Instalar no terminal")
+            page.wait_for_selector("aside >> button:text-is('Instalar')")
+            page.click("button:has-text('No terminal')")
             page.wait_for_selector("text=Terminal aberto")
             assert calls == [["nightmare-store", "install", "aircrack-ng"]]
+            page.click("aside >> button:text-is('Instalar')")
+            pw.expect(page.locator("[role=dialog] h2")).to_contain_text("Confirmar instalacao")
+            page.click("button:has-text('Instalar agora')")
+            pw.expect(page.locator("#joblog")).to_contain_text("pkexec")
+            pw.expect(page.locator("#jobst")).to_contain_text("Concluido")
             page.screenshot(path=str(ROOT / "docs/evidence/store-tools.png"))
             page.click("nav >> text=GitHub")
             page.fill("input[type=search]", "wifi")

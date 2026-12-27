@@ -41,6 +41,8 @@ aside h2{margin:0 0 10px;font-size:16px}aside ul{list-style:none;margin:0 0 14px
 aside li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 aside li button{background:none;border:0;color:var(--mute);cursor:pointer;min-width:32px;min-height:32px}
 .note{border-left:3px solid var(--org);padding:6px 10px;margin:10px 0;color:var(--mute);font-size:13px}
+.log{background:#000;color:#d8d8d8;border:1px solid var(--line);padding:10px;height:46vh;overflow:auto;white-space:pre-wrap;font:12px/1.45 ui-monospace,monospace}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}.dlg{background:var(--s1);border:1px solid var(--line);padding:20px;max-width:520px;width:100%;max-height:80vh;overflow:auto}.dlg h2{margin-top:0}
 .msg{color:var(--mute);padding:24px 0}
 .more{margin:18px 0}
 .col{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:var(--s1);border:1px solid var(--line);margin-bottom:8px}
@@ -74,8 +76,18 @@ function updatePlan(){$("#plancount").textContent=plan.size;const b=$("#planbody
  b.append(ul);const out=el("div");b.append(out);
  post("plan",{names:[...plan]}).then(p=>{out.replaceChildren(el("p",{},p.install.length+" pacote(s) serao instalados."));
   for(const[n,w]of p.skipped)out.append(el("div",{class:"note"},n+": "+w));for(const n of p.notices)out.append(el("div",{class:"note"},n));
-  out.append(el("button",{class:"act",disabled:!p.install.length||p.large,onclick:()=>post("install",{names:[...plan]}).then(r=>toast(r.opened?"Terminal aberto: confirme la digitando INSTALAR.":(r.error||"Nao foi possivel abrir o terminal.")))},"Instalar no terminal"),
+  out.append(el("button",{class:"act",disabled:!p.install.length||p.large,onclick:()=>confirmInstall(p.install)},"Instalar"),el("button",{class:"ghost",style:"margin-left:8px",disabled:!p.install.length||p.large,onclick:()=>post("install",{names:[...plan]}).then(r=>toast(r.opened?"Terminal aberto: confirme la digitando INSTALAR.":(r.error||"Nao foi possivel abrir o terminal.")))},"No terminal"),
    el("button",{class:"ghost",style:"margin-left:8px",onclick:()=>{plan.clear();updatePlan();if(view==="tools")paint()}},"Limpar"))})}
+function showJob(id,title){document.body.classList.add("plan-open");const b=$("#planbody");b.replaceChildren(el("h3",{},title),el("pre",{id:"joblog",class:"log",role:"log","aria-live":"polite"}),el("div",{id:"jobst",class:"note"},"Em andamento..."));let since=0;
+ const tick=()=>get("job?id="+id+"&since="+since).then(v=>{const L=$("#joblog");if(!L)return;L.textContent+=v.lines.map(x=>x+"\n").join("");L.scrollTop=L.scrollHeight;since=v.next;
+  if(v.done){$("#jobst").textContent=v.code===0?"Concluido.":"Terminou com erro (codigo "+v.code+"). Leia o registro acima.";b.append(el("button",{class:"ghost",onclick:()=>{updatePlan()}},"Voltar ao plano"));loadInstalled()}else setTimeout(tick,700)}).catch(()=>setTimeout(tick,1500));tick()}
+function startJob(path,body,title){post(path,body).then(r=>r.job?showJob(r.job,title):toast(r.error||"Nao foi possivel iniciar."))}
+function confirmInstall(names){const ov=el("div",{class:"modal",role:"dialog","aria-modal":"true","aria-label":"Confirmar instalacao"});
+ const ok=el("button",{class:"act",onclick:()=>{ov.remove();startJob("job/install",{names,confirm:true},"Instalando "+names.slice(0,3).join(", "))}},"Instalar agora");
+ ov.append(el("div",{class:"dlg"},el("h2",{},"Confirmar instalacao"),el("p",{},"Serao instalados "+names.length+" pacote(s) com o pacman: "+names.slice(0,12).join(", ")+(names.length>12?"...":"")),
+  el("p",{class:"note"},"O sistema pedira a senha de administrador numa janela propria. Os bancos de pacotes serao sincronizados antes (precisa de internet)."),el("div",{class:"row"},ok,el("button",{class:"ghost",onclick:()=>ov.remove()},"Cancelar"))));
+ document.body.append(ov);ok.focus()}
+function loadInstalled(){}
 function toast(t){const m=el("div",{class:"note",role:"status"},t);$("#planbody").prepend(m);setTimeout(()=>m.remove(),6000)}
 $("#planbtn").onclick=()=>{const o=document.body.classList.toggle("plan-open");$("#planbtn").setAttribute("aria-expanded",o);updatePlan()};
 document.querySelectorAll("nav [data-v]").forEach(b=>b.onclick=()=>setView(b.dataset.v));
@@ -85,8 +97,9 @@ function cardFor(e){const tags=el("div",{class:"tags"});for(const s of e.sources
  if(!e.installable)tags.append(el("span",{class:"tag bad"},e.status==="kali-only"?"so no Kali":e.status));
  const inPlan=plan.has(e.name);
  const btn=el("button",{class:"act",disabled:!e.installable||e.installed,"aria-label":(inPlan?"Remover do plano ":"Adicionar ao plano ")+e.name,onclick:()=>{plan.has(e.name)?plan.delete(e.name):plan.add(e.name);updatePlan();paint()}},e.installed?"Instalado":inPlan?"No plano ✓":e.installable?"Adicionar ao plano":"Indisponivel");
+ const kbtn=e.status==="kali-only"?el("button",{class:"ghost",title:"Extrai o pacote do Kali em ~/.local/opt, sem apt e sem root. Experimental.",onclick:()=>startJob("job/kali",{name:e.name},"Kali: "+e.name)},"Instalar do Kali (experimental)"):null;
  return el("article",{class:"card"},el("h3",{},e.name,el("small",{},e.version.split("-")[0].slice(0,16))),el("p",{},e.desc||(e.status==="kali-only"?"Existe no Kali (APT). Sem pacote equivalente no Arch/BlackArch.":"")),
-  el("div",{class:"tags"},...e.categories.slice(0,2).map(c=>el("span",{class:"tag"},c))),tags,el("div",{class:"row"},btn,e.url?el("a",{class:"lnk",href:e.url,target:"_blank",rel:"noopener noreferrer"},"site"):null))}
+  el("div",{class:"tags"},...e.categories.slice(0,2).map(c=>el("span",{class:"tag"},c))),tags,el("div",{class:"row"},kbtn||btn,e.url?el("a",{class:"lnk",href:e.url,target:"_blank",rel:"noopener noreferrer"},"site"):null))}
 let items=[],total=0;
 function paint(){const g=$("#grid");if(!g)return;g.replaceChildren(...items.map(cardFor));$("#count").textContent=total+" resultado(s)";
  const mb=$("#more");mb.hidden=items.length>=total}
@@ -111,8 +124,12 @@ function github(){const m=$("#main");m.replaceChildren();const q=el("input",{typ
   get("github?q="+encodeURIComponent(q.value)).then(d=>{if(d.error){st.textContent=d.error;return}st.textContent=d.items.length+" repositorio(s) publicos. "+d.notice;
    for(const r of d.items)out.append(el("article",{class:"card"},el("h3",{},r.full_name,el("small",{},"★ "+r.stars)),el("p",{},r.description||"Sem descricao."),
     el("div",{class:"tags"},r.language?el("span",{class:"tag"},r.language):null,r.license?el("span",{class:"tag"},r.license):el("span",{class:"tag bad"},"sem licenca"),r.archived?el("span",{class:"tag bad"},"arquivado"):null,el("span",{class:"tag"},"atualizado "+r.updated)),
-    el("div",{class:"row"},el("button",{class:"act",onclick:()=>post("clone",{full_name:r.full_name}).then(x=>st.textContent=x.opened?"Terminal aberto: confirme digitando CLONAR.":(x.error||"Nao foi possivel abrir o terminal."))},"Clonar (so baixa)"),el("a",{class:"lnk",href:r.url,target:"_blank",rel:"noopener noreferrer"},"ver no GitHub"))))})};
- m.append(el("header",{class:"top"},el("h1",{},"GitHub"),q),el("p",{class:"lead"},"Busca em repositorios publicos. Clonar apenas baixa os arquivos para ~/Projetos/github; nada e compilado nem executado."),st,out)}
+    el("div",{class:"row"},el("button",{class:"act",onclick:()=>startJob("job/clone",{full_name:r.full_name},"Clonando "+r.full_name)},"Clonar"),el("button",{class:"ghost",onclick:ev=>{const b=ev.currentTarget;b.disabled=true;get("release?full_name="+r.full_name).then(d=>{b.disabled=false;if(d.error){st.textContent=d.error;return}
+     if(!d.release||!d.release.assets.length){b.textContent="Sem release";b.disabled=true;return}const rl=d.release;
+     const ov=el("div",{class:"modal",role:"dialog","aria-modal":"true","aria-label":"Release"});ov.append(el("div",{class:"dlg"},el("h2",{},r.full_name+" "+rl.tag),el("p",{class:"note"},"Arquivos publicados pelo autor. O download nao executa nada."),
+      ...rl.assets.slice(0,15).map(a=>el("div",{class:"col"},el("span",{},a.name+" ("+Math.round(a.size/1048576*10)/10+" MB)"),el("button",{class:"act",onclick:()=>{ov.remove();startJob("job/release",{full_name:r.full_name,asset:a.name},"Baixando "+a.name)}},"Baixar"))),
+      el("button",{class:"ghost",onclick:()=>ov.remove()},"Fechar")));document.body.append(ov)})}},"Releases"),el("a",{class:"lnk",href:r.url,target:"_blank",rel:"noopener noreferrer"},"ver no GitHub"))))})};
+ m.append(el("header",{class:"top"},el("h1",{},"GitHub"),q),el("p",{class:"lead"},"Busca em repositorios publicos. Clonar baixa os arquivos para ~/Projetos/github e Releases baixa o arquivo publicado para ~/Downloads/Nightmare; nada e compilado nem executado."),st,out)}
 function about(){const m=$("#main");m.replaceChildren(el("header",{class:"top"},el("h1",{},"Sobre o catalogo")));
  const s=meta.status;m.append(el("p",{class:"lead"},"Total: "+meta.total+" nomes. Instalaveis: "+(s.ok||0)+". Python 2 (fim de vida, nao instalados): "+(s["python2-eol"]||0)+". Marcados como quebrados: "+(s.broken||0)+". Somente no Kali (APT, nao misturamos com pacman): "+(s["kali-only"]||0)+"."),
   el("pre",{class:"card",style:"white-space:pre-wrap;overflow:auto"},JSON.stringify(meta.provenance,null,2)))}
