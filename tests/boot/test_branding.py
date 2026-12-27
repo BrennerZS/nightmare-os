@@ -43,6 +43,14 @@ def test_tokens_are_exactly_the_brief_palette(repo: Path):
 
 def same_image(name, a: bytes, b: bytes) -> bool:
     """PNG and JPEG bytes depend on the zlib and Pillow versions. Compare decoded pixels instead."""
+    if name.suffix.lower() == ".svg":  # the emblem SVG embeds a PNG
+        import base64, re
+
+        pat = rb"data:image/png;base64,([A-Za-z0-9+/=]+)"
+        ma, mb = re.search(pat, a), re.search(pat, b)
+        if not ma or not mb or re.sub(pat, b"", a) != re.sub(pat, b"", b):
+            return False
+        return same_image(Path("x.png"), base64.b64decode(ma[1]), base64.b64decode(mb[1]))
     if name.suffix.lower() not in (".png", ".jpg", ".jpeg"):
         return False
     from io import BytesIO

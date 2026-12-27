@@ -280,7 +280,12 @@
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
 "title": "v0.8 (2026-12-27): edição geral",
-"text": "- Ajustes para Wi-Fi e apps que não abriam (causas prováveis, sem confirmação em aparelho real): cowspacesize=4G, xdg-utils, firmware Marvell e driver Broadcom, NetworkManager, KWallet. - Firefox como segundo navegador e padrão; wallpapers Brasas e Horizonte; login com visual novo. - Login com e-mail local ou Nightmare ID (QML testado com PySide6, sem SDDM/PAM reais). - Ferramentas de segurança sob solicitação via WhatsApp com código assinado. Faltam o número e a chave pública do dono. - Android/Play Store sob demanda via Waydroid. Não testado. - CI: dependência numpy adicionada."
+"text": "- Ajustes para Wi-Fi e apps que não abriam (causas prováveis, sem confirmação em aparelho real): cowspacesize=4G, xdg-utils, firmware Marvell e Broadcom, NetworkManager, KWallet. - Firefox como segundo navegador e padrão; wallpapers Brasas e Horizonte; login com visual novo. - Login com e-mail local ou Nightmare ID (QML testado com PySide6, sem SDDM/PAM reais). - Ferramentas de segurança sob solicitação via WhatsApp com código assinado. Faltam o número e a chave pública do dono. - Android/Play Store sob demanda via Waydroid. Não testado. - CI: dependência numpy adicionada. - Erro: a primeira build da v0.8 falhou porque o pacote broadcom-wl não existe nos repositórios configurados. Removido; chips Broadcom usam os drivers do kernel com o linux-firmware, e placas que só funcionam com o driver proprietário ficam sem Wi-Fi. - Erro: a CI falhava porque o gerador da base de conhecimento lia a"
+},
+{
+"source": "docs/HISTORICO_DE_VERSOES.md",
+"title": "v0.8 (2026-12-27): edição geral",
+"text": "pasta oculta .pytestcache e o teste do branding comparava o PNG embutido no SVG byte a byte. Corrigidos."
 },
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
@@ -586,11 +591,6 @@
 "source": "docs/adr/0005-plasma-theming-layer.md",
 "title": "Consequences",
 "text": "- License obligations: the packages keep their own licenses. Our theme files are GPL-3.0-or-later (proposal L-1, still to confirm). - Size: the tier adds an unmeasured amount. Expect more than one gigabyte compressed. The 5 GB gate in the build still fails the build when exceeded. - Not verified here: package names, the defaults syntax of the Look-and-Feel package, the layout script API usage, the SDDM Main.qml, KPackage metadata. No Qt or Plasma exists in the authoring environment. The first real build and boot must check each item. - The web preview in shell/web/desktop.html remains a design prototype and is not shipped. - The Owner Console in the desktop is the terminal tool nightmare-owner. The graphical Owner Console exists only as the HTML preview."
-},
-{
-"source": ".pytest_cache/README.md",
-"title": "pytest cache directory #",
-"text": "This directory contains data from the pytest's cache plugin, which provides the --lf and --ff options, as well as the cache fixture. Do not commit this to version control. See [the docs](https://docs.pytest.org/en/stable/how-to/cache.html) for more information."
 },
 {
 "source": "ai-future/README.md",

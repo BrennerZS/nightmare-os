@@ -16,7 +16,8 @@ MAX = 900
 
 def sources() -> list[Path]:
     files = sorted((ROOT / "docs").glob("*.md")) + sorted((ROOT / "docs/adr").glob("*.md"))
-    files += sorted(ROOT.glob("*/README.md"))
+    # hidden folders (.pytest_cache) exist only on some machines
+    files += sorted(p for p in ROOT.glob("*/README.md") if not p.parent.name.startswith("."))
     return [f for f in files if not any(s in f.as_posix() for s in SKIP)]
 
 

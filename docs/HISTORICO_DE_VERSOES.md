@@ -161,12 +161,14 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 
 ### v0.8 (2026-12-27): edição geral
 
-- Ajustes para Wi-Fi e apps que não abriam (causas prováveis, sem confirmação em aparelho real): cow_spacesize=4G, xdg-utils, firmware Marvell e driver Broadcom, NetworkManager, KWallet.
+- Ajustes para Wi-Fi e apps que não abriam (causas prováveis, sem confirmação em aparelho real): cow_spacesize=4G, xdg-utils, firmware Marvell e Broadcom, NetworkManager, KWallet.
 - Firefox como segundo navegador e padrão; wallpapers Brasas e Horizonte; login com visual novo.
 - Login com e-mail local ou Nightmare ID (QML testado com PySide6, sem SDDM/PAM reais).
 - Ferramentas de segurança sob solicitação via WhatsApp com código assinado. Faltam o número e a chave pública do dono.
 - Android/Play Store sob demanda via Waydroid. Não testado.
 - CI: dependência numpy adicionada.
+- Erro: a primeira build da v0.8 falhou porque o pacote `broadcom-wl` não existe nos repositórios configurados. Removido; chips Broadcom usam os drivers do kernel com o `linux-firmware`, e placas que só funcionam com o driver proprietário ficam sem Wi-Fi.
+- Erro: a CI falhava porque o gerador da base de conhecimento lia a pasta oculta `.pytest_cache` e o teste do branding comparava o PNG embutido no SVG byte a byte. Corrigidos.
 
 ## O que falta
 

@@ -1176,18 +1176,6 @@
       "in_default_iso": true,
       "dual_use": false,
       "note": "Marvell Wi-Fi firmware (optional part of linux-firmware)."
-    },
-    {
-      "package": "broadcom-wl",
-      "tier": "base",
-      "origin": "arch",
-      "category": "firmware",
-      "docs": "https://archlinux.org/packages/?name=broadcom-wl",
-      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
-      "membership": "unverified",
-      "in_default_iso": true,
-      "dual_use": false,
-      "note": "Driver for Broadcom Wi-Fi chips."
     }
   ]
 }
