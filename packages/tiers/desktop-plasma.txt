@@ -44,3 +44,8 @@ falkon                   # web browser (Qt WebEngine is already in the image)
 gwenview
 kate
 okular
+firefox                  # Second web browser (default).
+firefox-i18n-pt-br       # Portuguese language pack.
+xdg-utils                # xdg-open: used by the Nightmare windows to open the browser.
+plasma5support           # Engine the start menu uses to run programs.
+waydroid                 # Android container; images are downloaded on demand by the user.

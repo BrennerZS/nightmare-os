@@ -36,7 +36,7 @@ PlasmoidItem {
     // Nightmare and Seguranca groups, so the grid is never empty on a minimal image.
     readonly property var pinnedIds: [
         "nightmare-store.desktop", "org.kde.konsole.desktop", "org.kde.dolphin.desktop",
-        "org.kde.falkon.desktop", "nightmare-owner.desktop", "nightmare-ai.desktop",
+        "firefox.desktop", "nightmare-owner.desktop", "nightmare-ai.desktop",
         "nightmare-ops.desktop", "nightmare-settings.desktop", "systemsettings.desktop",
         "org.kde.spectacle.desktop", "org.kde.plasma-systemmonitor.desktop", "org.kde.ark.desktop"
     ]

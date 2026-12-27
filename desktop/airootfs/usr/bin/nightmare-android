@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Android (Waydroid) with Google apps, downloaded on demand by the user. Nothing from Google ships in the ISO.
+set -euo pipefail
+
+say() { printf '%s\n' "$*"; }
+command -v waydroid >/dev/null || { say "Waydroid nao esta instalado."; exit 1; }
+
+case "${1:-setup}" in
+    setup)
+        say "Android com Play Store: baixa cerca de 1 GB dos servidores do projeto Waydroid."
+        say "Precisa de sessao Wayland, internet e de preferencia do sistema instalado (no modo ao vivo tudo fica na RAM)."
+        say "Em maquina virtual sem aceleracao de video costuma nao funcionar."
+        read -r -p "Continuar? [s/N] " answer
+        [[ $answer == [sS] ]] || { say "Cancelado."; exit 0; }
+        sudo waydroid init -s GAPPS
+        sudo systemctl enable --now waydroid-container.service
+        say "Pronto. Abra o Waydroid pelo menu. Para a Play Store aceitar o aparelho: nightmare-android certify"
+        ;;
+    certify)
+        say "Com o Android aberto, este e o seu Android ID:"
+        sudo waydroid shell -- sh -c 'ANDROID_RUNTIME_ROOT=/apex/com.android.runtime ANDROID_DATA=/data ANDROID_TZDATA_ROOT=/apex/com.android.tzdata ANDROID_I18N_ROOT=/apex/com.android.i18n sqlite3 /data/data/com.google.android.gsf/databases/gservices.db "select value from main where name = \"android_id\";"'
+        say "Registre em https://www.google.com/android/uncertified e reinicie o Waydroid depois de alguns minutos."
+        ;;
+    *)
+        say "uso: nightmare-android [setup|certify]"
+        exit 2
+        ;;
+esac

@@ -77,12 +77,32 @@ def main(argv: list[str] | None = None) -> int:
     g = sub.add_parser("gui", help="abre a loja grafica (somente 127.0.0.1)")
     g.add_argument("--no-open", action="store_true")
     g.add_argument("--port", type=int, default=0)
+    sub.add_parser("access", help="situacao do acesso as ferramentas de seguranca e como pedir")
+    u = sub.add_parser("unlock", help="ativa o codigo recebido do dono (use sudo)")
+    u.add_argument("code")
     gh = sub.add_parser("github", help="busca e clona repositorios publicos do GitHub")
     gh.add_argument("action", choices=["search", "clone"])
     gh.add_argument("arg", help="texto da busca ou dono/repositorio")
     gh.add_argument("--yes", action="store_true")
     a = ap.parse_args(argv)
 
+    if a.cmd in ("access", "unlock"):
+        from . import access
+        if a.cmd == "unlock":
+            try:
+                print(f"liberado para {access.unlock(a.code)}")
+                return 0
+            except (ValueError, OSError) as exc:
+                print(f"nao liberado: {exc}", file=sys.stderr)
+                return 1
+        nid = access.my_id()
+        if not access.locked(["blackarch"]):
+            print("ferramentas de seguranca: liberadas")
+            return 0
+        print(f"ferramentas de seguranca: sob solicitacao\nseu Nightmare ID: {nid or '(nao encontrado)'}")
+        print(access.whatsapp_url(access.config(), nid) or "numero de WhatsApp ainda nao configurado nesta imagem")
+        print("Com o codigo em maos: sudo nightmare-store unlock CODIGO")
+        return 0
     if a.cmd == "github":
         return _github(a)
     try:
@@ -94,7 +114,10 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "kali-install":
         from pathlib import Path
 
-        from . import kali
+        from . import access, kali
+        if access.locked(["kali"]):
+            print(f"erro: {access.REASON}", file=sys.stderr)
+            return 1
         from .fetch import DownloadError, download
         import tempfile
 

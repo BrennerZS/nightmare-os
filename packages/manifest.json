@@ -1104,6 +1104,90 @@
       "in_default_iso": true,
       "dual_use": false,
       "note": "Document viewer."
+    },
+    {
+      "package": "firefox",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "browser",
+      "docs": "https://archlinux.org/packages/?name=firefox",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Second web browser (default)."
+    },
+    {
+      "package": "firefox-i18n-pt-br",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "browser",
+      "docs": "https://archlinux.org/packages/?name=firefox-i18n-pt-br",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Portuguese language pack."
+    },
+    {
+      "package": "xdg-utils",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?name=xdg-utils",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "xdg-open: used by the Nightmare windows to open the browser."
+    },
+    {
+      "package": "plasma5support",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?name=plasma5support",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Engine the start menu uses to run programs."
+    },
+    {
+      "package": "waydroid",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "android",
+      "docs": "https://archlinux.org/packages/?name=waydroid",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Android container; images are downloaded on demand by the user."
+    },
+    {
+      "package": "linux-firmware-marvell",
+      "tier": "base",
+      "origin": "arch",
+      "category": "firmware",
+      "docs": "https://archlinux.org/packages/?name=linux-firmware-marvell",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Marvell Wi-Fi firmware (optional part of linux-firmware)."
+    },
+    {
+      "package": "broadcom-wl",
+      "tier": "base",
+      "origin": "arch",
+      "category": "firmware",
+      "docs": "https://archlinux.org/packages/?name=broadcom-wl",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Driver for Broadcom Wi-Fi chips."
     }
   ]
 }

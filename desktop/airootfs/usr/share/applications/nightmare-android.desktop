@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Android e Play Store
+Comment=Prepara o Android (Waydroid) com apps do Google; baixa sob demanda
+Exec=konsole --profile Nightmare -e bash -lc "nightmare-android setup; exec bash"
+Icon=phone
+Terminal=false
+Categories=System;X-Nightmare;

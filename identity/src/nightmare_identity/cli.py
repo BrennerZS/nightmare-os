@@ -280,7 +280,7 @@ def cmd_ids_ensure(ctx: Context, args: argparse.Namespace) -> int:
     """Boot-time helper (nightmare-ids.service): gives every human account its Nightmare ID. Creates nothing else."""
     reg = IdRegistry(ctx.paths)
     for u in ctx.accounts.list_users():
-        reg.ensure(u.name)
+        ctx.accounts.tag_login_id(u.name, reg.ensure(u.name))
     return 0
 
 

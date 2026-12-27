@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from pathlib import Path
 
-from . import fetch as fetchmod
+from . import access, fetch as fetchmod
 from . import github, kali
 from .jobs import JobManager, run_process
 from .catalog import Catalog
@@ -113,7 +113,10 @@ def make_server(cat: Catalog, port: int = 0, token: str | None = None, launcher:
                 by: dict[str, int] = {}
                 for e in cat.entries:
                     by[e.status] = by.get(e.status, 0) + 1
-                return self._json({"total": len(cat.entries), "status": by, "categories": cat.categories(),
+                gated = access.locked(["blackarch"])
+                nid = access.my_id()
+                return self._json({"access": {"locked": gated, "id": nid, "whatsapp": access.whatsapp_url(access.config(), nid) if gated else ""},
+                                   "total": len(cat.entries), "status": by, "categories": cat.categories(),
                                    "collections": {k: len(v) for k, v in cat.collections().items()}, "provenance": cat.meta})
             if segs == ["api", "collection"]:
                 names = cat.collections().get(one("name"), [])
@@ -207,6 +210,8 @@ def make_server(cat: Catalog, port: int = 0, token: str | None = None, launcher:
                 name = str(body.get("name", ""))
                 if not kali.NAME_RE.match(name):
                     return self._json({"error": "nome invalido"}, 400)
+                if access.locked(["kali"]):
+                    return self._json({"error": access.REASON}, 403)
                 return self._json({"job": jm.start("Kali: " + name, lambda emit: kali.install(name, home_dir, kali_fetch or _kali_fetch, emit)).id})
             if segs == ["api", "clone"]:
                 name = str(body.get("full_name", ""))

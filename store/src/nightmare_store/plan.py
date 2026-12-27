@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Sequence
 
+from . import access
 from .catalog import Catalog
 
 NAME_RE = re.compile(r"^[A-Za-z0-9@._+-]{1,128}$")
@@ -54,6 +55,8 @@ def make_plan(cat: Catalog, names: Sequence[str]) -> Plan:
             hint = cat.similar(raw)
             extra = f"; alternativas: {', '.join(hint)}" if hint else ""
             plan.skipped.append((raw, REASONS[e.status] + extra))
+        elif access.locked(e.sources):
+            plan.skipped.append((raw, access.REASON))
         else:
             plan.install.append(raw)
             offensive = offensive or e.offensive

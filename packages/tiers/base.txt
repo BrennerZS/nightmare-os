@@ -94,3 +94,5 @@ blackarch-mirrorlist
 
 # --- virtual machine guest ---
 qemu-guest-agent
+linux-firmware-marvell   # Marvell Wi-Fi firmware (optional part of linux-firmware).
+broadcom-wl              # Driver for Broadcom Wi-Fi chips.

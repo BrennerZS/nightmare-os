@@ -170,7 +170,24 @@ class Accounts:
         self._do(["chpasswd", *self._root(), "--encrypted"], f"{name}:{hash_password(temp_password, runner=self.run)}\n")
         if force_change:
             self._do(["chage", *self._root(), "--lastday", "0", name])
-        IdRegistry(self.paths).ensure(name)
+        self.tag_login_id(name, IdRegistry(self.paths).ensure(name))
+
+    def tag_login_id(self, name: str, nid: str) -> bool:
+        """Puts the Nightmare ID in the full-name field, which the login screen reads to accept the ID as user name.
+        Returns False when it is already there. The field grants nothing: the password is still the account's."""
+        current = ""
+        if self.paths.passwd.is_file():
+            for line in self.paths.passwd.read_text(encoding="utf-8", errors="replace").splitlines():
+                parts = line.split(":")
+                if len(parts) == 7 and parts[0] == name:
+                    current = parts[4]
+        full, sep, rest = current.partition(",")
+        words = [w for w in full.split() if not w.startswith("NM-")]
+        new = " ".join(words or [name]) + " " + nid + sep + rest
+        if new == current:
+            return False
+        self._do(["usermod", *self._root(), "--comment", new, name])
+        return True
 
     def set_password(self, name: str, password: str, *, force_change: bool = False) -> None:
         self._require(name)

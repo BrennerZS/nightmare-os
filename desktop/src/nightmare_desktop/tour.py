@@ -34,7 +34,7 @@ def open_page(page: Path = PAGE, which=shutil.which, run=subprocess.Popen) -> bo
     if not page.is_file():
         return False
     url = page.as_uri()
-    for browser in ("falkon", "xdg-open"):
+    for browser in ("firefox", "falkon", "xdg-open"):
         exe = which(browser)
         if exe:
             run([exe, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)  # noqa: S603

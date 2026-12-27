@@ -159,6 +159,15 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 - Vídeo narrado com a voz offline RHVoice Leticia-F123 (sintética). O áudio do ElevenLabs não pôde ser baixado neste ambiente; `render_tour_video.py --voice-dir` aceita as gravações.
 - Observado no render do GRUB em 800x600: o texto da contagem regressiva é cortado à direita. Ainda não corrigido.
 
+### v0.8 (2026-12-27): edição geral
+
+- Ajustes para Wi-Fi e apps que não abriam (causas prováveis, sem confirmação em aparelho real): cow_spacesize=4G, xdg-utils, firmware Marvell e driver Broadcom, NetworkManager, KWallet.
+- Firefox como segundo navegador e padrão; wallpapers Brasas e Horizonte; login com visual novo.
+- Login com e-mail local ou Nightmare ID (QML testado com PySide6, sem SDDM/PAM reais).
+- Ferramentas de segurança sob solicitação via WhatsApp com código assinado. Faltam o número e a chave pública do dono.
+- Android/Play Store sob demanda via Waydroid. Não testado.
+- CI: dependência numpy adicionada.
+
 ## O que falta
 
 1. Confirmar o desktop Plasma depois do login e guardar a captura de tela como evidência legível.

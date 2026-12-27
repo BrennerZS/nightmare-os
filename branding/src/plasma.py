@@ -11,7 +11,7 @@ from pathlib import Path
 
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import ImageChops, Image, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -125,6 +125,72 @@ def jpeg(w: int, h: int, blur: int = 0, quality: int = 88, **kw) -> bytes:
     return buf.getvalue()
 
 
+def _vertical(w: int, h: int, stops: list) -> Image.Image:
+    strip = Image.new("RGB", (1, h))
+    for y in range(h):
+        t = y / max(1, h - 1)
+        for (a, ca), (b, cb) in zip(stops, stops[1:]):
+            if a <= t <= b:
+                k = (t - a) / (b - a or 1)
+                strip.putpixel((0, y), tuple(int(ca[i] + (cb[i] - ca[i]) * k) for i in range(3)))
+                break
+    return strip.resize((w, h))
+
+
+def ember(w: int, h: int) -> Image.Image:
+    """Dark sky with sparks rising from a red-orange floor. Deterministic (fixed seed)."""
+    import random
+
+    rnd = random.Random(7)
+    img = _vertical(w, h, [(0.0, (5, 5, 5)), (0.62, (18, 7, 8)), (0.88, (92, 16, 24)), (1.0, (190, 70, 18))])
+    sharp = Image.new("RGB", (w, h))
+    d = ImageDraw.Draw(sharp)
+    s = h / 1080
+    for _ in range(520):
+        t = rnd.random() ** 2.2  # most sparks stay low
+        x, y = rnd.random() * w, h - t * h * 0.92
+        r = (rnd.random() ** 3 * 3.4 + 0.5) * s
+        heat = 1.0 - t * 0.6
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(int(255 * heat), int(125 * heat * rnd.uniform(0.3, 1.0)), int(31 * heat)))
+    glow = sharp.filter(ImageFilter.GaussianBlur(7 * s))
+    return ImageChops.add(ImageChops.add(img, glow), sharp)
+
+
+def horizon(w: int, h: int) -> Image.Image:
+    """A perspective floor grid under a thin red sunrise."""
+    img = _vertical(w, h, [(0.0, (5, 5, 5)), (0.56, (30, 8, 12)), (0.6, (8, 8, 8)), (1.0, (5, 5, 5))])
+    lines = Image.new("RGB", (w, h))
+    d = ImageDraw.Draw(lines)
+    s, hz, cx = h / 1080, int(h * 0.6), w / 2
+    r = h * 0.2
+    d.ellipse([cx - r, hz - r, cx + r, hz + r], fill=(227, 38, 54))
+    for i in range(9):
+        y = hz - r * 0.62 + i * r * 0.085
+        d.rectangle([cx - r, y, cx + r, y + (1 + i) * 1.1 * s], fill=(0, 0, 0))
+    d.rectangle([0, hz, w, h], fill=(0, 0, 0))
+    for i in range(-18, 19):
+        d.line([(cx + i * w * 0.012, hz), (cx + i * w * 0.14, h)], fill=(120, 20, 32), width=max(1, int(2 * s)))
+    step = 0.012
+    while step < 1:
+        y = hz + step * (h - hz)
+        d.line([(0, y), (w, y)], fill=(int(70 + 90 * step), 18, 28), width=max(1, int(2 * s)))
+        step *= 1.42
+    d.line([(0, hz), (w, hz)], fill=(255, 120, 31), width=max(1, int(3 * s)))
+    return ImageChops.add(ImageChops.add(img, lines.filter(ImageFilter.GaussianBlur(9 * s))), lines)
+
+
+def extra_wallpapers() -> dict[str, bytes]:
+    out = {}
+    for ident, name, paint in (("NightmareEmber", "Nightmare Brasas", ember), ("NightmareHorizon", "Nightmare Horizonte", horizon)):
+        base = f"usr/share/wallpapers/{ident}"
+        out[f"{base}/metadata.json"] = WALL_META.replace('"Id": "Nightmare"', f'"Id": "{ident}"').replace('"Name": "Nightmare",', f'"Name": "{name}",').encode()
+        for w, h in ((1920, 1080), (3840, 2160)):
+            buf = BytesIO()
+            paint(w, h).save(buf, "JPEG", quality=88, optimize=True)
+            out[f"{base}/contents/images/{w}x{h}.jpg"] = buf.getvalue()
+    return out
+
+
 def png_bytes(img: Image.Image) -> bytes:
     buf = BytesIO()
     img.save(buf, "PNG", optimize=True)
@@ -136,6 +202,7 @@ WALL_META = json.dumps({"KPlugin": {"Id": "Nightmare", "Name": "Nightmare", "Aut
 
 def files() -> dict[str, bytes]:
     return {
+        **extra_wallpapers(),
         "usr/share/color-schemes/Nightmare.colors": color_scheme().encode(),
         "usr/share/konsole/Nightmare.colorscheme": konsole_scheme().encode(),
         "usr/share/konsole/Nightmare.profile": konsole_profile().encode(),

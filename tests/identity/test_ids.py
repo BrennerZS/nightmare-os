@@ -1,4 +1,5 @@
 import re
+import subprocess
 
 from nightmare_identity import ids
 from nightmare_identity.accounts import Accounts
@@ -54,3 +55,19 @@ def test_ids_ensure_covers_every_account_and_the_unit_is_enabled(fake_root, run_
     root = Path(__file__).resolve().parents[2] / "identity/airootfs/etc/systemd/system"
     assert (root / "multi-user.target.wants/nightmare-ids.service").is_symlink()
     assert "ids ensure" in (root / "nightmare-ids.service").read_text()
+
+
+def test_login_id_is_written_to_the_full_name_once(fake_root):
+    calls = []
+
+    def runner(cmd, stdin=None):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    system = Paths(fake_root)
+    acc = Accounts(system, runner)
+    system.passwd.write_text("ana:x:1000:1000:Ana Souza,room 1:/home/ana:/usr/bin/bash\n")
+    assert acc.tag_login_id("ana", "NM-1111-2222-3333") is True
+    assert calls[-1][-3:] == ["--comment", "Ana Souza NM-1111-2222-3333,room 1", "ana"]
+    system.passwd.write_text("ana:x:1000:1000:Ana Souza NM-1111-2222-3333:/home/ana:/usr/bin/bash\n")
+    assert acc.tag_login_id("ana", "NM-1111-2222-3333") is False

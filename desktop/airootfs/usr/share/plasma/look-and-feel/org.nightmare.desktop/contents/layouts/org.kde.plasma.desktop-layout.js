@@ -31,6 +31,7 @@ tasks.writeConfig("launchers", [
     "applications:org.kde.konsole.desktop",
     "applications:org.kde.dolphin.desktop",
     "applications:nightmare-store.desktop",
+    "applications:firefox.desktop",
     "applications:org.kde.falkon.desktop",
     "applications:nightmare-owner.desktop"
 ].join(","));

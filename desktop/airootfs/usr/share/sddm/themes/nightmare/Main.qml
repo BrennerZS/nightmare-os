@@ -61,6 +61,27 @@ Rectangle {
         Timer { interval: 10000; running: true; repeat: true; onTriggered: clock.text = Qt.formatTime(new Date(), "hh:mm") }
     }
 
+    // Login by user name, local e-mail (name@nightmare.local) or Nightmare ID. The ID is in the account's full name.
+    Repeater {
+        id: accounts
+        model: userModel
+        delegate: Item { visible: false; property string login: model.name; property string full: model.realName || "" }
+    }
+    function resolveLogin(typed) {
+        var t = typed.trim()
+        var mail = "@nightmare.local"
+        if (t.toLowerCase().slice(-mail.length) === mail) return t.slice(0, -mail.length)
+        var id = t.toUpperCase()
+        if (/^NM-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(id)) {
+            for (var i = 0; i < accounts.count; i++) {
+                var a = accounts.itemAt(i)
+                if (a && a.full.split(" ").indexOf(id) !== -1) return a.login
+            }
+        }
+        return t
+    }
+    function authenticate() { root.failure = ""; sddm.login(resolveLogin(user.text), password.text, session.currentIndex) }
+
     Connections {
         target: sddm
         function onLoginFailed() { root.failure = "Acesso negado: usuário ou senha incorretos."; password.text = ""; password.focus = true }
@@ -73,8 +94,8 @@ Rectangle {
         anchors.horizontalCenterOffset: root.cardOffset
         width: Math.min(452, root.width - 16)
         height: form.implicitHeight + 48
-        color: "#101010"; opacity: 0.94; border.color: "#101010"
-        Rectangle { width: parent.width; height: 1; color: "#A6A6A6"; anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: 12 } anchors.margins: 0 }
+        color: "#cc101010"; radius: 18; border.color: "#33ffffff"
+        opacity: 0; NumberAnimation on opacity { from: 0; to: 1; duration: 600; easing.type: Easing.OutCubic }
     }
 
     Column {
@@ -98,17 +119,19 @@ Rectangle {
             Text { id: noticeText; anchors.fill: parent; anchors.margins: 12; text: config.notice; color: "#F5F5F5"; wrapMode: Text.WordWrap; font.pixelSize: 13 }
         }
 
-        TextField { id: user; width: parent.width; placeholderText: "Usuário"; text: userModel.lastUser; color: "#F5F5F5"; background: Rectangle { color: "#050505"; border.color: user.activeFocus ? "#E32636" : "#A6A6A6" }
+        TextField { id: user; width: parent.width; placeholderText: "Usuário, e-mail ou Nightmare ID"; placeholderTextColor: "#A6A6A6"; text: userModel.lastUser; color: "#F5F5F5"; background: Rectangle { radius: 10; color: "#050505"; border.color: user.activeFocus ? "#E32636" : "#A6A6A6" }
             KeyNavigation.tab: password; Keys.onReturnPressed: password.focus = true }
-        TextField { id: password; width: parent.width; placeholderText: "Senha"; echoMode: TextInput.Password; color: "#F5F5F5"; background: Rectangle { color: "#050505"; border.color: password.activeFocus ? "#E32636" : "#A6A6A6" }
-            KeyNavigation.tab: session; Keys.onReturnPressed: sddm.login(user.text, password.text, session.currentIndex) }
-        ComboBox { id: session; width: parent.width; model: sessionModel; textRole: "name"; currentIndex: sessionModel.lastIndex; KeyNavigation.tab: go }
+        TextField { id: password; width: parent.width; placeholderText: "Senha"; placeholderTextColor: "#A6A6A6"; echoMode: TextInput.Password; color: "#F5F5F5"; background: Rectangle { radius: 10; color: "#050505"; border.color: password.activeFocus ? "#E32636" : "#A6A6A6" }
+            KeyNavigation.tab: session; Keys.onReturnPressed: root.authenticate() }
+        ComboBox { id: session; height: 40
+            contentItem: Text { leftPadding: 12; text: session.displayText; color: "#F5F5F5"; verticalAlignment: Text.AlignVCenter; font.pixelSize: 13 }
+            background: Rectangle { radius: 10; color: "#050505"; border.color: session.activeFocus ? "#E32636" : "#A6A6A6" } width: parent.width; model: sessionModel; textRole: "name"; currentIndex: sessionModel.lastIndex; KeyNavigation.tab: go }
 
         Text { text: root.failure; color: "#E32636"; font.pixelSize: 13; visible: root.failure !== "" }
 
-        Button { id: go; width: parent.width; text: "Autenticar"; onClicked: sddm.login(user.text, password.text, session.currentIndex)
+        Button { id: go; width: parent.width; text: "Autenticar"; onClicked: root.authenticate()
             contentItem: Text { text: go.text; color: "#F5F5F5"; horizontalAlignment: Text.AlignHCenter; font.bold: true; font.letterSpacing: 1 }
-            background: Rectangle { color: go.hovered || go.activeFocus ? "#E32636" : "#9F1423" } }
+            background: Rectangle { radius: 10; color: go.hovered || go.activeFocus ? "#E32636" : "#9F1423" } }
     }
 
     Component.onCompleted: { if (user.text === "") user.focus = true; else password.focus = true }

@@ -37,9 +37,9 @@
       "bullets": [
         "Catálogo do BlackArch e do Kali",
         "Plano de instalação antes de instalar",
-        "Pede a sua confirmação e a senha de administrador"
+        "Ferramentas de segurança: acesso sob pedido pelo WhatsApp"
       ],
-      "text": "Agora, a Loja. Ela reúne o catálogo do BlackArch e do Kali, com busca, categorias e coleções. O senhor adiciona o que quiser ao plano, confere a lista, e só então confirma. A instalação usa o gerenciador de pacotes do sistema e pede a senha de administrador numa janela própria. Nada é instalado sozinho, e o registro aparece ao vivo, na própria tela.",
+      "text": "Agora, a Loja. Ela reúne o catálogo do BlackArch e do Kali, com busca, categorias e coleções. O senhor adiciona o que quiser ao plano, confere a lista, e só então confirma. A instalação usa o gerenciador de pacotes do sistema e pede a senha de administrador numa janela própria. Nada é instalado sozinho, e o registro aparece ao vivo, na própria tela. Nesta edição de uso geral, as ferramentas de segurança são liberadas sob pedido: a Loja mostra o seu Nightmare ID e o contato pelo WhatsApp.",
       "note": "Captura da loja renderizada em teste"
     },
     {

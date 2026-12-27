@@ -133,6 +133,6 @@ function github(){const m=$("#main");m.replaceChildren();const q=el("input",{typ
 function about(){const m=$("#main");m.replaceChildren(el("header",{class:"top"},el("h1",{},"Sobre o catalogo")));
  const s=meta.status;m.append(el("p",{class:"lead"},"Total: "+meta.total+" nomes. Instalaveis: "+(s.ok||0)+". Python 2 (fim de vida, nao instalados): "+(s["python2-eol"]||0)+". Marcados como quebrados: "+(s.broken||0)+". Somente no Kali (APT, nao misturamos com pacman): "+(s["kali-only"]||0)+"."),
   el("pre",{class:"card",style:"white-space:pre-wrap;overflow:auto"},JSON.stringify(meta.provenance,null,2)))}
-get("meta").then(d=>{meta=d;setView("tools")}).catch(()=>{$("#main").textContent="Nao foi possivel ler o catalogo."});
+get("meta").then(d=>{meta=d;setView("tools");const a=d.access||{};if(a.locked){const b=el("div",{class:"note",role:"status",style:"position:fixed;left:16px;right:16px;bottom:12px;z-index:50;background:#170a0c;border:1px solid #E32636;padding:12px 16px"},"Ferramentas de seguranca: acesso sob solicitacao. Seu Nightmare ID: "+(a.id||"nao encontrado")+". ");b.append(a.whatsapp?el("a",{href:a.whatsapp,target:"_blank",rel:"noopener noreferrer"},"Pedir pelo WhatsApp"):el("span",{},"Numero de WhatsApp ainda nao configurado. "),el("span",{}," Depois: sudo nightmare-store unlock CODIGO"));document.body.append(b)}}).catch(()=>{$("#main").textContent="Nao foi possivel ler o catalogo."});
 updatePlan();
 </script></body></html>
