@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Nightmare AI
-Comment=Controlled tool execution with audit and human confirmation (terminal). No model installed.
-Exec=konsole --profile Nightmare -e bash -lc "nightmare-ai --help; exec bash"
+Name=Night — Assistente
+Comment=Assistente offline do Nightmare OS: responde com trechos da documentação e cita as fontes. Não executa comandos.
+Exec=nightmare-ai gui
 Icon=applications-science
 Terminal=false
 Categories=System;X-Nightmare;

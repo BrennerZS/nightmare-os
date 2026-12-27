@@ -374,3 +374,48 @@ def test_users_list_is_paged_and_show_gives_details(system, run_cli):
     assert rc == 0 and "operator" in out and "nm-operator" in out
     rc, out, _ = run_cli("users", "show", "ghost-user", env=ALICE)
     assert rc == 1 and "no such user" in out
+
+
+def test_gui_is_read_only_token_guarded_and_needs_authorization(system, run_cli, monkeypatch):
+    import threading
+    import urllib.error
+    import urllib.request
+
+    from nightmare_identity import consolegui
+
+    seen = {}
+    real = consolegui.make_server
+
+    def fake(ctx, port=0, token=None):
+        srv, tok = real(ctx, 0, "tok")
+        seen["srv"] = srv
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+        class Stop:
+            server_address = srv.server_address
+
+            def serve_forever(self):
+                seen["data"] = urllib.request.urlopen(f"http://127.0.0.1:{srv.server_address[1]}/tok/api/overview").read()
+                seen["page"] = urllib.request.urlopen(f"http://127.0.0.1:{srv.server_address[1]}/tok/").read()
+                try:
+                    urllib.request.urlopen(f"http://127.0.0.1:{srv.server_address[1]}/bad/api/overview")
+                except urllib.error.HTTPError as e:
+                    seen["bad"] = e.code
+                try:
+                    urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{srv.server_address[1]}/tok/api/overview", b"{}", method="POST"))
+                except urllib.error.HTTPError as e:
+                    seen["post"] = e.code
+                raise KeyboardInterrupt
+        return Stop(), tok
+
+    monkeypatch.setattr(consolegui, "make_server", fake)
+    rc, out, _ = run_cli("gui", "--no-open", env=BOB)
+    assert rc == 1 and "denied" in out and "data" not in seen  # an operator never reaches the page
+    rc, out, _ = run_cli("gui", "--no-open", env=ALICE)
+    seen["srv"].shutdown()
+    assert rc == 0, out
+    data = json.loads(seen["data"])
+    assert {u["name"] for u in data["users"]} == {"alice", "bob"} and all(u["id"].startswith("NM-") for u in data["users"])
+    assert data["audit"]["ok"] is True
+    assert b"somente leitura" in seen["page"] and seen["bad"] == 404 and seen["post"] == 405
+    assert b"Shadows" not in seen["page"] and b"<input" not in seen["page"]

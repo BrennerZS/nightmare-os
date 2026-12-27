@@ -7,7 +7,7 @@ Status: PARTIAL. Written, checked as text, not booted.
 | Item | Source in repository | Installed to |
 | --- | --- | --- |
 | Look-and-Feel package | `desktop/airootfs/usr/share/plasma/look-and-feel/org.nightmare.desktop` | same path |
-| Panel layout (kickoff, pager, task manager, tray, clock) | `contents/layouts/org.kde.plasma.desktop-layout.js` | same |
+| Panel layout (two floating glass islands, see "Nightmare Glass") | `contents/layouts/org.kde.plasma.desktop-layout.js` | same |
 | Color scheme | `branding/src/plasma.py` | `/usr/share/color-schemes/Nightmare.colors` |
 | Konsole profile and scheme | `branding/src/plasma.py` | `/usr/share/konsole/` |
 | Wallpaper | `branding/src/plasma.py` | `/usr/share/wallpapers/Nightmare` |
@@ -20,7 +20,53 @@ Defaults go in `/etc/skel` because files under `/etc/xdg` may be owned by packag
 
 ## Visual layer (0.6.0)
 
-The tier also carries Spectacle, Ark and System Monitor. Kate, Gwenview, Okular, KDE Plasma addons, Kvantum and vulkan-swrast were removed on 2026-12-26 so that the ISO stays below 2 GiB and can be published as a single release file (the owner's request); they are ordinary Arch packages and can be installed on demand. The desktop follows the **Command Seal** design: an institutional, government-grade look. The wallpaper is a graphite gradient with a faint engineering grid, a concentric seal with radial ticks and a five-point star, and a thin dark-red service band, in three resolutions (1920x1080, 2560x1440, 3840x2160). The login screen is a strict access card ("IDENTIFICAÇÃO DE OPERADOR") over a blurred version of the seal, with a red rule and no playful colors. The panel is fixed (not floating) and KWin keeps blur and contrast while playful effects (magic lamp, sliding popups, squash) are disabled. UI accents are red, gray and white only: the palette's orange hues are reserved for terminal colors and the dev-edition notice, not for interface chrome. All of it uses palette hues only. Generated art is simple and flat, not photographic. Not yet seen on a real screen: only the 1920x1080 wallpaper was inspected as an image.
+The tier also carries Spectacle, Ark and System Monitor. Kate, Gwenview, Okular, KDE Plasma addons, Kvantum and vulkan-swrast were removed on 2026-12-26 so that the ISO stays below 2 GiB and can be published as a single release file (the owner's request); they are ordinary Arch packages and can be installed on demand. The desktop follows the **Command Seal** design: an institutional, government-grade look. The wallpaper is a graphite gradient with a faint engineering grid, a concentric seal with radial ticks and a five-point star, and a thin dark-red service band, in three resolutions (1920x1080, 2560x1440, 3840x2160). The login screen is a strict access card ("IDENTIFICAÇÃO DE OPERADOR") over a blurred version of the seal, with a red rule and no playful colors. This was superseded by Nightmare Glass below (the panel is now a floating island). KWin keeps blur and contrast while playful effects (magic lamp, sliding popups, squash) are disabled. UI accents are red, gray and white only: the palette's orange hues are reserved for terminal colors and the dev-edition notice, not for interface chrome. All of it uses palette hues only. Generated art is simple and flat, not photographic. Not yet seen on a real screen: only the 1920x1080 wallpaper was inspected as an image.
+
+## Nightmare Glass (visual identity, 0.7.0)
+
+Status words: IMPLEMENTED = files exist and are checked as text/XML/JSON by `tests/sovereign/test_glass_theme.py`;
+PARTIAL = works in part; PLANNED = not built. **VERIFIED would mean loaded in a real Plasma session: nothing in this
+section is VERIFIED.** QML, layout script and theme SVGs have never been loaded by Plasma, and `qmllint` is not installed here.
+
+### Mockups (not screenshots)
+
+`docs/evidence/glass-desktop-mockup.png` and `docs/evidence/glass-startmenu-mockup.png` are **HTML/CSS MOCKUPS**
+rendered by Chromium (Playwright) at 1920x1080 from `desktop/tools/glass_mockup.html` and
+`desktop/tools/render_glass_mockup.py`. They are **not screenshots of a running Plasma desktop**. They use the
+Inter font (Plasma would use the system font) and simple drawn glyphs instead of the real icon theme; the user name
+and the Nightmare ID in the menu are sample values. Blur in the mockup is CSS `backdrop-filter`; in Plasma it depends on KWin.
+
+### Pieces
+
+| Piece | Where | Status |
+| --- | --- | --- |
+| Floating centered taskbar island (launcher + task manager; pinned Konsole, Dolphin, Nightmare Store, Falkon, Owner Console) | layout script `contents/layouts/org.kde.plasma.desktop-layout.js` | IMPLEMENTED (not loaded in Plasma) |
+| Bottom-right island (system tray + clock) | same script, second `Panel` | IMPLEMENTED (not loaded in Plasma) |
+| Glass start menu: search, Pinned grid, Recommended, "All apps" by group, user area, power menu | `plasmoids/org.nightmare.launcher/contents/ui/{main,AppTile,AppRow}.qml` | IMPLEMENTED (not loaded in Plasma) |
+| Plasma style "NightmareGlass": panel/widget/dialog/tooltip frames, translucent and opaque variants, `mask-*` blur frames, `floating-*` frames, `colors` | `desktoptheme/NightmareGlass/`, generated by `desktop/tools/gen_glass_theme.py` | IMPLEMENTED (not loaded in Plasma) |
+| Default style selected | look-and-feel `defaults` and `/etc/skel/.config/plasmarc` (`[Theme] name=NightmareGlass`) | IMPLEMENTED |
+| Emblem icon `nightmare-emblem` (simplified original mark, no moon) | `usr/share/icons/hicolor/scalable/apps/nightmare-emblem.svg` | IMPLEMENTED |
+| Blur and contrast in KWin | already in skel `kwinrc` (`blurEnabled`, `contrastEnabled`); rounded corners come from the theme frames, no third-party effect | IMPLEMENTED |
+| Theme-drawn drop shadows | not drawn (no `shadow-*` elements) | PLANNED |
+| Menu "recent" list across sessions | kept in memory for the session only | PARTIAL |
+| Nightmare ID in the menu | shown only if `~/.config/nightmare/id` holds a valid `NM-XXXX-XXXX-XXXX`; nothing writes that file yet | PARTIAL / PLANNED (writer) |
+| Moving the taskbar to the top | Plasma edit mode (Screen Edge) or `location = "top"` in the script | IMPLEMENTED (by Plasma) |
+
+### Honest notes
+
+- Layout properties (`floating`, `alignment`, `lengthMode` = fill/fit/custom, `opacity`, `hiding`) were checked against
+  plasma-workspace `shell/scripting/panel.cpp` / `panel.h` (read online), not run. `panel.height` may or may not include
+  the floating gap in real Plasma; adjust after the first real boot.
+- SVG element ids (`center`, `top`... `bottomright`, `hint-*-margin`, `mask-*`, `floating-*`, `floating-hint-*-margin`) follow the
+  KDE theme documentation. Whether Plasma 6 also looks up `floating-mask-*` is not confirmed; they are present in case it does.
+- **Menu placement:** a plasmoid popup is anchored by Plasma to its own button. The launcher is the first item of the centered
+  island, so the menu opens above the island next to the launcher button (about half an island width left of the screen
+  center), not at the exact middle of the screen. The mockup shows it that way. A truly centered menu would need the launcher
+  in the middle of the island or a custom dialog window; PLANNED, not built.
+- Security rule kept: the menu builds no shell text from user input. The only dynamic part is a desktop-entry id that passed
+  `/^[A-Za-z0-9._+-]+\.desktop$/`; session actions are allow-listed. Extra fixed command: `nightmare-apps whoami` (login name and, if valid, the Nightmare ID).
+- The look-and-feel doc page read online mentions a `manifest.json`; this repository keeps `metadata.json` as before. Unverified which one Plasma 6.x expects for global themes.
+- Regenerate: `python3 desktop/tools/gen_glass_theme.py` and `python3 desktop/tools/render_glass_mockup.py`. A test fails if the committed theme differs from the generator output.
 
 ## Dev edition login notice
 

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Nightmare Glass mockup</title>
+<style>
+  :root {
+    --black: #050505; --surface: #101010; --white: #F5F5F5; --gray: #A6A6A6; --red: #E32636; --red-dark: #9F1423;
+    --glass: rgba(16,16,16,.62); --hair: rgba(245,245,245,.20); --hover: rgba(245,245,245,.10); --card: rgba(245,245,245,.05);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--black); font-family: "Inter", "DejaVu Sans", sans-serif; color: var(--white); }
+  .wall { position: absolute; inset: 0; background: url("__WALLPAPER__") center / cover; }
+  .glass { background: var(--glass); backdrop-filter: blur(28px) saturate(1.25); -webkit-backdrop-filter: blur(28px) saturate(1.25);
+           border: 1px solid var(--hair); box-shadow: 0 18px 48px rgba(0,0,0,.55), inset 0 1px 0 rgba(245,245,245,.10); }
+
+  /* a Konsole window behind everything, so the blur has something to blur */
+  .win { position: absolute; left: 150px; top: 120px; width: 900px; height: 560px; border-radius: 14px; overflow: hidden; }
+  .win .bar { height: 38px; display: flex; align-items: center; padding: 0 14px; gap: 8px; font-size: 13px; color: var(--gray); border-bottom: 1px solid var(--hair); }
+  .win .bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--gray); opacity: .5; }
+  .win .bar i.r { background: var(--red); opacity: 1; }
+  .win pre { font: 14px/1.55 "JetBrains Mono", "DejaVu Sans Mono", monospace; padding: 18px 20px; color: var(--white); }
+  .win .p { color: var(--red); } .win .m { color: var(--gray); }
+
+  /* taskbar island */
+  .dock { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); height: 54px; padding: 0 12px; border-radius: 27px; display: flex; align-items: center; gap: 6px; }
+  .tray { position: absolute; bottom: 14px; right: 18px; height: 54px; padding: 0 18px 0 14px; border-radius: 27px; display: flex; align-items: center; gap: 14px; }
+  .ico { position: relative; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .ico svg { width: 24px; height: 24px; fill: none; stroke: var(--white); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .ico.start svg { width: 30px; height: 30px; stroke: none; }
+  .dock .ico:hover, .dock .ico.on { background: var(--hover); }
+  .dock .ico.run::after { content: ""; position: absolute; bottom: 1px; width: 14px; height: 3px; border-radius: 2px; background: var(--gray); }
+  .dock .ico.act::after { content: ""; position: absolute; bottom: 1px; width: 22px; height: 3px; border-radius: 2px; background: var(--red); }
+  .sep { width: 1px; height: 24px; background: var(--hair); margin: 0 4px; }
+  .tray svg { width: 20px; height: 20px; fill: none; stroke: var(--white); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .clock { text-align: right; line-height: 1.2; }
+  .clock b { display: block; font-size: 15px; font-weight: 600; letter-spacing: .2px; }
+  .clock span { font-size: 12px; color: var(--gray); }
+
+  /* start menu */
+  .menu { position: absolute; width: 612px; height: 684px; left: 454px; bottom: 82px; border-radius: 20px; padding: 27px; display: flex; flex-direction: column; gap: 18px; }
+  .search { height: 43px; border-radius: 22px; background: rgba(245,245,245,.08); border: 2px solid var(--red); display: flex; align-items: center; gap: 12px; padding: 0 20px; color: var(--gray); font-size: 14px; flex: none; }
+  .search svg { width: 18px; height: 18px; fill: none; stroke: var(--white); stroke-width: 1.8; stroke-linecap: round; }
+  .search .caret { width: 1px; height: 18px; background: var(--white); margin-left: -8px; }
+  .head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700; margin-bottom: -6px; }
+  .pill { font-size: 12px; font-weight: 500; padding: 7px 12px; border-radius: 8px; background: var(--card); border: 1px solid var(--hair); }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); }
+  .app { height: 83px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 12px; font-size: 12px; }
+  .app.sel { background: var(--hover); outline: 2px solid var(--red); outline-offset: -2px; }
+  .tile { position: relative; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(160deg, rgba(245,245,245,.13), rgba(245,245,245,.04)); border: 1px solid var(--hair); }
+  .tile svg { width: 22px; height: 22px; fill: none; stroke: var(--white); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .tile.nm::after { content: ""; position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); border: 2px solid #171717; }
+  .rec { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6px; }
+  .row { height: 50px; display: flex; align-items: center; gap: 14px; padding: 0 14px; border-radius: 10px; min-width: 0; }
+  .row .tile { width: 32px; height: 32px; border-radius: 10px; flex: none; } .row .tile svg { width: 18px; height: 18px; }
+  .row div { min-width: 0; } .row b { display: block; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row span { display: block; font-size: 11px; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .foot { margin-top: auto; border-top: 1px solid var(--hair); padding-top: 14px; display: flex; align-items: center; gap: 14px; }
+  .av { width: 43px; height: 43px; border-radius: 50%; background: var(--card); border: 1px solid var(--hair); display: grid; place-items: center; }
+  .av svg { width: 28px; height: 28px; }
+  .who b { display: block; font-size: 13px; } .who span { font: 11px "JetBrains Mono", "DejaVu Sans Mono", monospace; color: var(--gray); }
+  .pw { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+  .pw svg { width: 20px; height: 20px; fill: none; stroke: var(--white); stroke-width: 1.8; stroke-linecap: round; }
+
+  .label { position: absolute; left: 18px; top: 16px; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; letter-spacing: .3px; background: var(--black); color: var(--white); border: 1px solid var(--red); z-index: 9; }
+  .label em { font-style: normal; color: var(--red); }
+  body:not(.menu-open) .menu { display: none; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="emblem" viewBox="0 0 64 64">
+    <defs><linearGradient id="halo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E32636"/><stop offset=".55" stop-color="#A6A6A6"/><stop offset="1" stop-color="#F5F5F5"/></linearGradient></defs>
+    <ellipse cx="32" cy="21" rx="25" ry="6.5" fill="none" stroke="url(#halo)" stroke-width="2"/>
+    <path d="M32 2 L45 33 L32 27 L19 33 Z" fill="#F5F5F5"/><path d="M32 2 L32 27 L19 33 Z" fill="#A6A6A6"/>
+    <path d="M17 34 L32 28 L47 34 L41 47 L32 62 L23 47 Z" fill="#050505" stroke="#A6A6A6" stroke-width="1.6"/>
+    <path d="M10 38 L20 44 L28 58 L18 50 Z M54 38 L44 44 L36 58 L46 50 Z" fill="#9F1423"/>
+    <path d="M22.5 38 L29.5 40.5 L28 43 Z M41.5 38 L34.5 40.5 L36 43 Z" fill="#E32636"/>
+  </symbol>
+  <symbol id="g-store" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 016 0"/></symbol>
+  <symbol id="g-term" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6"/><path d="M12 18h8"/></symbol>
+  <symbol id="g-folder" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3z"/></symbol>
+  <symbol id="g-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+  <symbol id="g-owner" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="g-ai" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
+  <symbol id="g-ops" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+  <symbol id="g-set" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4"/></symbol>
+  <symbol id="g-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="g-shot" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+  <symbol id="g-mon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="g-ark" viewBox="0 0 24 24"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></symbol>
+  <symbol id="g-safe" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1114 5.3"/><path d="M4 6v6h6"/></symbol>
+</defs></svg>
+
+<div class="wall"></div>
+<div class="label">MOCKUP HTML/CSS <em>·</em> não é captura do Plasma real <em>·</em> __WHAT__</div>
+
+<div class="win glass">
+  <div class="bar"><i class="r"></i><i></i><i></i><span style="margin-left:10px">Konsole — nightmare-owner status</span></div>
+<pre><span class="p">operador@nightmare</span> <span class="m">~ $</span> nightmare-owner status
+<span class="m">conta</span>      operador
+<span class="m">papel</span>      owner
+<span class="m">MFA</span>        ativo
+<span class="m">auditoria</span>  cadeia íntegra
+<span class="p">operador@nightmare</span> <span class="m">~ $</span> nightmare-store search nmap
+<span class="m">exemplo ilustrativo, sem dados reais</span>
+<span class="p">operador@nightmare</span> <span class="m">~ $</span> </pre>
+</div>
+
+<div class="menu glass" role="dialog" aria-label="Menu Nightmare (mockup)">
+  <div class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg><span style="color:var(--gray)">Pesquisar aplicativos</span></div>
+  <div class="head"><span>Fixados</span><span class="pill">Todos os aplicativos &nbsp;›</span></div>
+  <div class="grid">
+    __PINNED__
+  </div>
+  <div class="head" style="margin-bottom:-10px"><span>Recomendados</span></div>
+  <div class="rec">
+    __REC__
+  </div>
+  <div class="foot">
+    <div class="av"><svg><use href="#emblem"/></svg></div>
+    <div class="who"><b>operador</b><span>NM-7K2Q-9XD4-M0TB</span></div>
+    <div class="pw"><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1011.4 0"/></svg></div>
+  </div>
+</div>
+
+<div class="dock glass">
+  <div class="ico start __STARTON__"><svg><use href="#emblem"/></svg></div>
+  <div class="sep"></div>
+  <div class="ico act"><svg><use href="#g-term"/></svg></div>
+  <div class="ico run"><svg><use href="#g-folder"/></svg></div>
+  <div class="ico"><svg><use href="#g-store"/></svg></div>
+  <div class="ico"><svg><use href="#g-web"/></svg></div>
+  <div class="ico"><svg><use href="#g-owner"/></svg></div>
+</div>
+
+<div class="tray glass">
+  <svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0120 0M5 13a10 10 0 0114 0M8.5 16.5a5 5 0 017 0"/><circle cx="12" cy="20" r=".8"/></svg>
+  <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4.5 4.5 0 010 6"/></svg>
+  <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+  <div class="clock"><b>21:49</b><span>26/12/2026</span></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Nightmare Tour
+Name[pt_BR]=Tour do Nightmare OS
+Comment=Passeio guiado com o Night, o assistente do Nightmare OS
+Exec=nightmare-tour
+Icon=nightmare-emblem
+Terminal=false
+Categories=System;X-Nightmare;
+Keywords=tour;ajuda;boas-vindas;night;

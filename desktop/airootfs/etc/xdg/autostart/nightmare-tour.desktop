@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nightmare Tour (first login)
+Exec=nightmare-tour --first-run
+Icon=nightmare-emblem
+Terminal=false
+X-KDE-autostart-after=panel
+X-KDE-autostart-phase=2
+NoDisplay=true

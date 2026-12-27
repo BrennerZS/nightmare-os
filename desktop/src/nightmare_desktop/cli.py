@@ -17,9 +17,13 @@ def main(argv: list[str]) -> int:
     la.add_argument("app_id")
     se = sub.add_parser("session", help="run a fixed session action")
     se.add_argument("action", choices=sorted(session.ACTIONS))
+    sub.add_parser("whoami", help="print the login name and, if present, the Nightmare ID as JSON")
     args = p.parse_args(argv)
     if args.cmd == "list":
         print(apps.to_json(apps.search(apps.load_apps(), args.query)))
+        return 0
+    if args.cmd == "whoami":
+        print(apps.whoami_json())
         return 0
     if args.cmd == "launch":
         return apps.launch(args.app_id)

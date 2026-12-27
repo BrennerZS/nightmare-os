@@ -140,6 +140,19 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 - DECISAO: nao criamos menu de ferramentas ofensivas com execucao sem senha e sem root, nem senha de root. Ferramentas instalam pela loja; uso com sudo e a senha da conta.
 - Teste instavel observado uma vez: `test_files_create_rename_delete_and_editor` falhou na suite completa e passou isolado (2 de 2); causa nao investigada.
 
+### v0.7, parte 2 (2026-12-27)
+
+- IMPLEMENTADO e testado: Nightmare ID por conta (NM-XXXX-XXXX-XXXX, aleatorio, nunca reutilizado), exibido em `users list/show`, busca por `users find-id`, criado na criacao da conta e no boot (`nightmare-ids.service`). O e-mail `nome@nightmare.local` e so uma identidade planejada: NAO existe servico de e-mail.
+- IMPLEMENTADO e testado (nao verificado no Plasma real): redesenho "Nightmare Glass" (barra flutuante de vidro centralizada, menu estilo Windows 11, ilha de bandeja, tema de desktop). Capturas em `docs/evidence/glass-*.png` sao MOCKUPS em HTML, nao o desktop real.
+- IMPLEMENTADO e testado: Tour do Nightmare OS dentro da ISO, narrado em texto pelo Night (abre no primeiro login e pelo menu). Voz: o roteiro foi enviado ao ElevenLabs, mas nao consegui baixar os audios para a ISO nem para o video (PLANEJADO). O video `Tour Nightmare OS.mp4` e mudo, com legendas.
+- Loja: instalacao pela tela com pkexec, clone automatico, releases e pacotes do Kali isolados (ver docs/STORE.md). Nada disso foi testado com pacman, GitHub ou Kali reais.
+
+### v0.7, parte 3 (2026-12-27): Night e Owner Console visual
+
+- Night, assistente offline: busca BM25 sobre a documentação e notas ensinadas, com fontes e confiança; janela de conversa e terminal. IMPLEMENTED (testes automatizados). Não é um modelo treinado; gancho opcional para Ollama local, testado só com simulação.
+- Owner Console visual: `sudo nightmare-owner gui`, somente leitura, autorização real (papel e MFA) no terminal. IMPLEMENTED (teste automatizado). Senha fixa pedida pelo dono NÃO foi implementada: um portão de senha em página web seria falso.
+- Verificação: suíte completa 508 passed; lint ok. Nada disto foi testado em boot real.
+
 ## O que falta
 
 1. Confirmar o desktop Plasma depois do login e guardar a captura de tela como evidência legível.

@@ -1,0 +1,12 @@
+[Unit]
+Description=Nightmare OS: give every account its Nightmare ID
+Before=display-manager.service getty@tty1.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/nightmare-owner ids ensure
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Id": "NightmareGlass",
+        "Name": "Nightmare Glass",
+        "Description": "NIGHTMARE OS Plasma style: dark translucent glass, hairline borders, rounded panels (blur behind via KWin)",
+        "Category": "Plasma Theme",
+        "Authors": [
+            {
+                "Name": "Nightmare OS Project"
+            }
+        ],
+        "License": "GPL-3.0-or-later",
+        "Version": "0.1.0-dev",
+        "EnabledByDefault": true
+    },
+    "KPackageStructure": "Plasma/Theme",
+    "X-Plasma-API": "5.0"
+}

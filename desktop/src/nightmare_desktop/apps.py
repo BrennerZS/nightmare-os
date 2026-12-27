@@ -186,3 +186,40 @@ def launch(app_id: str, dirs: list[Path] | None = None, popen=subprocess.Popen) 
 
 def to_json(apps: list[App]) -> str:
     return json.dumps({"groups": GROUP_NAMES, "apps": [asdict(a) for a in apps]}, ensure_ascii=False)
+
+
+NM_ID_RE = re.compile(r"^NM-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$")
+
+
+ID_REGISTRY = Path("/var/lib/nightmare/account-ids.json")
+
+
+def whoami(home: Path | None = None, user: str | None = None, registry: Path | None = None) -> dict[str, str]:
+    """Login name and Nightmare ID for the menu's user area. The ID is read from ~/.config/nightmare/id and shown
+    only if it has the NM-XXXX-XXXX-XXXX shape; nothing writes that file yet, so it is usually empty."""
+    import getpass
+
+    try:
+        name = user if user is not None else getpass.getuser()
+    except (KeyError, OSError):
+        name = ""
+    nm_id = ""
+    try:  # the identity layer keeps one Nightmare ID per account in a world-readable registry
+        rec = json.loads((registry or ID_REGISTRY).read_text(encoding="utf-8")).get("accounts", {}).get(name, {})
+        if NM_ID_RE.match(str(rec.get("id", ""))):
+            nm_id = rec["id"]
+    except (OSError, ValueError, AttributeError):
+        pass
+    try:
+        if nm_id:
+            raise OSError
+        text = ((home or Path.home()) / ".config/nightmare/id").read_text(encoding="utf-8").strip()
+        if NM_ID_RE.match(text):
+            nm_id = text
+    except (OSError, RuntimeError, UnicodeDecodeError):
+        pass
+    return {"user": name, "nightmare_id": nm_id}
+
+
+def whoami_json() -> str:
+    return json.dumps(whoami(), ensure_ascii=False)

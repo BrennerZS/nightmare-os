@@ -221,6 +221,31 @@ def _user_row(ctx: Context, u) -> str:
     return f"{u.name:<20}{u.uid:<8}{u.role or '-':<10}{'yes' if u.locked else 'no':<8}{'yes' if u.password_changed else 'no':<12}{'yes' if enrolled else 'no':<6}{nid}"
 
 
+def cmd_gui(ctx: Context, args: argparse.Namespace) -> int:
+    """Read-only visual overview. Authorization (role + MFA) happens here, in the terminal, before the server starts."""
+    for perm in ("identity.list", "audit.read"):
+        if not authorize(ctx, perm):
+            return 1
+    from .consolegui import make_server
+
+    srv, tok = make_server(ctx, port=args.port)
+    url = f"http://127.0.0.1:{srv.server_address[1]}/{tok}/"
+    ctx.audit.append(ctx.actor, "console.gui", None, "ok", {})
+    ctx.say(f"Owner Console (somente leitura) em {url}\nCtrl+C encerra. Acessível apenas neste computador.")
+    if not args.no_open:
+        opener = shutil.which("xdg-open")
+        user = ctx.env.get("SUDO_USER")
+        if opener and user and ctx.euid == 0:
+            subprocess.Popen(["runuser", "-u", user, "--", opener, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)  # noqa: S603,S607
+        elif opener:
+            subprocess.Popen([opener, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)  # noqa: S603
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
 def cmd_users_list(ctx: Context, args: argparse.Namespace) -> int:
     """Paged on purpose: a long directory must not flood the terminal. Details come from `users show`."""
     if not authorize(ctx, "identity.list"):
@@ -248,6 +273,14 @@ def cmd_users_show(ctx: Context, args: argparse.Namespace) -> int:
     ctx.say(f"groups: {', '.join(sorted(user.groups)) or '-'}")
     ctx.say(f"nightmare id: {IdRegistry(ctx.paths).ensure(user.name)}")
     ctx.say(f"identity address (planned, no mail service yet): {IdRegistry.address(user.name)}")
+    return 0
+
+
+def cmd_ids_ensure(ctx: Context, args: argparse.Namespace) -> int:
+    """Boot-time helper (nightmare-ids.service): gives every human account its Nightmare ID. Creates nothing else."""
+    reg = IdRegistry(ctx.paths)
+    for u in ctx.accounts.list_users():
+        reg.ensure(u.name)
     return 0
 
 
@@ -563,6 +596,10 @@ def owner_parser() -> argparse.ArgumentParser:
     p.add_argument("--root", default="/", help=argparse.SUPPRESS)
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status").set_defaults(func=cmd_status)
+    g = sub.add_parser("gui", help="visual overview (read-only, 127.0.0.1)")
+    g.add_argument("--no-open", action="store_true")
+    g.add_argument("--port", type=int, default=0)
+    g.set_defaults(func=cmd_gui)
     users = sub.add_parser("users").add_subparsers(dest="sub", required=True)
     ul = users.add_parser("list")
     ul.add_argument("--limit", type=int, default=20)
@@ -571,6 +608,7 @@ def owner_parser() -> argparse.ArgumentParser:
     us = users.add_parser("show")
     us.add_argument("name")
     us.set_defaults(func=cmd_users_show)
+    sub.add_parser("ids", help="ensure Nightmare IDs exist (used at boot)").add_subparsers(dest="ids_cmd", required=True).add_parser("ensure").set_defaults(func=cmd_ids_ensure)
     fi = users.add_parser("find-id")
     fi.add_argument("nid")
     fi.set_defaults(func=cmd_users_find_id)

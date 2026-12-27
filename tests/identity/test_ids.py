@@ -42,3 +42,15 @@ def test_cli_shows_and_finds_the_id(fake_root, run_cli):
     assert rc == 0 and "planned, no mail service yet" in out
     rc, out, _ = run_cli("users", "find-id", nid, env={"SUDO_UID": "1000"})
     assert rc == 0 and out.strip() == "alice"
+
+
+def test_ids_ensure_covers_every_account_and_the_unit_is_enabled(fake_root, run_cli):
+    from pathlib import Path
+    acc = Accounts(Paths(fake_root))
+    acc.create_user("alice", "owner", PW)
+    (fake_root / "var/lib/nightmare/account-ids.json").unlink()
+    rc, _, _ = run_cli("ids", "ensure", env={"SUDO_UID": "1000"})
+    assert rc == 0 and ids.IdRegistry(Paths(fake_root)).get("alice")
+    root = Path(__file__).resolve().parents[2] / "identity/airootfs/etc/systemd/system"
+    assert (root / "multi-user.target.wants/nightmare-ids.service").is_symlink()
+    assert "ids ensure" in (root / "nightmare-ids.service").read_text()

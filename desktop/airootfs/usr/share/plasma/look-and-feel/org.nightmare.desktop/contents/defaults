@@ -12,4 +12,4 @@ library=org.kde.breeze
 theme=Breeze
 
 [plasmarc][Theme]
-name=breeze-dark
+name=NightmareGlass
