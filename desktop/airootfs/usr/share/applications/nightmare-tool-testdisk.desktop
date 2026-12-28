@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TestDisk
+Comment=Recuperacao: particoes e arquivos perdidos
+TryExec=testdisk
+Exec=konsole --hold -e testdisk /help
+Icon=security-medium
+Terminal=false
+Categories=Security;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hashcat
+Comment=Senhas: auditoria das suas senhas. Use so no que e seu ou com autorizacao
+TryExec=hashcat
+Exec=konsole --hold -e hashcat --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

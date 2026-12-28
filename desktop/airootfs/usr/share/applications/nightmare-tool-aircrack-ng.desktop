@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Aircrack-ng
+Comment=Wi-Fi: auditoria da sua propria rede. Use so no que e seu ou com autorizacao
+TryExec=aircrack-ng
+Exec=konsole --hold -e aircrack-ng --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

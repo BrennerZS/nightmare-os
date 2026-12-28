@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ExifTool
+Comment=Forense: metadados de arquivos
+TryExec=exiftool
+Exec=konsole --hold -e exiftool --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

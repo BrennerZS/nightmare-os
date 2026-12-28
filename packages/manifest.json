@@ -252,34 +252,34 @@
     },
     {
       "package": "wireshark-qt",
-      "tier": "security-heavy",
+      "tier": "security-core",
       "origin": "arch",
       "category": "traffic-analysis",
       "docs": "https://archlinux.org/packages/?name=wireshark-qt",
       "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
       "membership": "indirect",
-      "in_default_iso": false
+      "in_default_iso": true
     },
     {
       "package": "hashcat",
-      "tier": "security-heavy",
+      "tier": "security-core",
       "origin": "arch",
       "category": "password-audit",
       "docs": "https://archlinux.org/packages/?name=hashcat",
       "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
       "membership": "indirect",
-      "in_default_iso": false,
+      "in_default_iso": true,
       "dual_use": true
     },
     {
       "package": "ghidra",
-      "tier": "security-heavy",
+      "tier": "security-core",
       "origin": "arch",
       "category": "reverse-engineering",
       "docs": "https://archlinux.org/packages/?name=ghidra",
       "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
       "membership": "indirect",
-      "in_default_iso": false
+      "in_default_iso": true
     },
     {
       "package": "cutter",
@@ -294,13 +294,13 @@
     },
     {
       "package": "zaproxy",
-      "tier": "security-heavy",
+      "tier": "security-core",
       "origin": "arch",
       "category": "web-assessment",
       "docs": "https://archlinux.org/packages/?name=zaproxy",
       "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
       "membership": "indirect",
-      "in_default_iso": false,
+      "in_default_iso": true,
       "dual_use": true
     },
     {
@@ -1188,6 +1188,114 @@
       "in_default_iso": true,
       "dual_use": false,
       "note": "Marvell Wi-Fi firmware (optional part of linux-firmware)."
+    },
+    {
+      "package": "kcalc",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?q=kcalc",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Calculator."
+    },
+    {
+      "package": "mpv",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?q=mpv",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Video and music player."
+    },
+    {
+      "package": "fastfetch",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?q=fastfetch",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "System summary in the terminal."
+    },
+    {
+      "package": "htop",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?q=htop",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Process monitor."
+    },
+    {
+      "package": "unzip",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?q=unzip",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Zip archives."
+    },
+    {
+      "package": "perl-image-exiftool",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "forensics",
+      "docs": "https://archlinux.org/packages/?q=perl-image-exiftool",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true,
+      "dual_use": true,
+      "note": "File metadata (forensics)."
+    },
+    {
+      "package": "macchanger",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "network-discovery",
+      "docs": "https://archlinux.org/packages/?q=macchanger",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true,
+      "dual_use": true,
+      "note": "Change the MAC of your own interface."
+    },
+    {
+      "package": "steghide",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "forensics",
+      "docs": "https://archlinux.org/packages/?q=steghide",
+      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": true,
+      "note": "Hidden data in files (forensics)."
+    },
+    {
+      "package": "ettercap",
+      "tier": "security-core",
+      "origin": "arch",
+      "category": "network-discovery",
+      "docs": "https://archlinux.org/packages/?q=ettercap",
+      "evidence": "dependency of blackarch-officials in BlackArch/blackarch at commit f29fceb (2026-12-18); that meta package describes itself as official security tools from the Arch Linux repository",
+      "membership": "indirect",
+      "in_default_iso": true,
+      "dual_use": true,
+      "note": "Network analysis in an own lab."
     }
   ]
 }

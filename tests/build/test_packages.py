@@ -99,7 +99,7 @@ def test_default_tiers_compose_and_exclude_heavy(repo):
     )
     heavy = set(pk.parse_package_file(repo / "packages" / "tiers" / "security-heavy.txt"))
     assert not heavy & set(comp.packages)
-    for name in ("ghidra", "burpsuite", "zaproxy", "hashcat", "nuclei"):
+    for name in ("burpsuite", "autopsy", "nuclei"):  # ghidra, zaproxy and hashcat ship by owner decision (2026-12-28)
         assert name not in comp.packages
 
 

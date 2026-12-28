@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Steghide
+Comment=Forense: dados escondidos em arquivos
+TryExec=steghide
+Exec=konsole --hold -e steghide --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

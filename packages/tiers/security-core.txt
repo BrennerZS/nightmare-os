@@ -23,3 +23,12 @@ mtr
 traceroute
 whois
 iperf3
+# Asked for by the owner inside the image (2026-12-28).
+wireshark-qt
+hashcat
+ghidra
+zaproxy
+perl-image-exiftool      # File metadata (forensics).
+macchanger               # Change the MAC of your own interface.
+steghide                 # Hidden data in files (forensics).
+ettercap                 # Network analysis in an own lab.
