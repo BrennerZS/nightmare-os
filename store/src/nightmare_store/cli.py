@@ -74,12 +74,11 @@ def main(argv: list[str] | None = None) -> int:
     n.add_argument("--refresh", action="store_true", help="prepara chaveiro e sincroniza bancos (pacman -Sy) antes")
     k = sub.add_parser("kali-install", help="EXPERIMENTAL: extrai um pacote do Kali em ~/.local/opt (sem apt, sem root)")
     k.add_argument("name")
-    g = sub.add_parser("gui", help="abre a loja grafica (somente 127.0.0.1)")
-    g.add_argument("--no-open", action="store_true")
-    g.add_argument("--port", type=int, default=0)
+    sub.add_parser("gui", help="abre a loja em janela propria")
+    sub.add_parser("arsenal", help="abre o Arsenal (ferramentas de seguranca, com senha)")
     sub.add_parser("access", help="situacao do acesso as ferramentas de seguranca e como pedir")
     u = sub.add_parser("unlock", help="ativa o codigo recebido do dono (use sudo)")
-    u.add_argument("code")
+    u.add_argument("code", help="codigo do dono; - le da entrada padrao")
     gh = sub.add_parser("github", help="busca e clona repositorios publicos do GitHub")
     gh.add_argument("action", choices=["search", "clone"])
     gh.add_argument("arg", help="texto da busca ou dono/repositorio")
@@ -90,7 +89,8 @@ def main(argv: list[str] | None = None) -> int:
         from . import access
         if a.cmd == "unlock":
             try:
-                print(f"liberado para {access.unlock(a.code)}")
+                code = sys.stdin.readline().rstrip("\n") if a.code == "-" else a.code
+                print(f"liberado para {access.unlock(code)}")
                 return 0
             except (ValueError, OSError) as exc:
                 print(f"nao liberado: {exc}", file=sys.stderr)
@@ -132,7 +132,10 @@ def main(argv: list[str] | None = None) -> int:
             return 1
     if a.cmd == "gui":
         from .webui import serve
-        return serve(cat, port=a.port, open_browser=not a.no_open)
+        return serve(cat)
+    if a.cmd == "arsenal":
+        from .webui import serve
+        return serve(cat, arsenal=True)
     if a.cmd == "search":
         rows = cat.search(a.query, a.category, a.status, a.source, a.limit)
         if a.json:

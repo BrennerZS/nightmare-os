@@ -1,0 +1,3 @@
+[Basic Settings]
+# File indexing off: less disk, CPU and memory use on a live system.
+Indexing-Enabled=false

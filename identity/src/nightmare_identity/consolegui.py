@@ -1,4 +1,4 @@
-"""Owner Console, visual overview. READ-ONLY on purpose.
+"""Owner Console, visual overview. Read-only, except creating the first owner account of a machine.
 
 The page shows accounts, Nightmare IDs, roles, MFA and the audit chain. It has no button that changes anything:
 changes stay in the terminal (`sudo nightmare-owner ...`), where MFA and the typed confirmation happen.
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import secrets
+import subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -38,7 +39,19 @@ def overview(ctx) -> dict:
             "mfa_required_for": sorted(ctx.policy.mfa.required_for)}
 
 
-def make_server(ctx, port: int = 0, token: str | None = None) -> tuple[ThreadingHTTPServer, str]:
+def pkexec_owner(args: list[str], stdin: str = "") -> dict:
+    """Runs one ``nightmare-owner`` command as root (the system asks for the administrator password) and reads its JSON."""
+    try:
+        proc = subprocess.run(["pkexec", "/usr/bin/nightmare-owner", *args], input=stdin, capture_output=True, text=True, timeout=180, check=False)  # noqa: S603,S607
+        return json.loads(proc.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return {"error": "Não foi possível obter autorização de administrador."}
+
+
+def make_server(ctx=None, port: int = 0, token: str | None = None, admin=None) -> tuple[ThreadingHTTPServer, str]:
+    """With ``ctx`` the data is read directly (already authorized). With ``admin`` (app mode) each request goes
+    through ``admin(args, stdin)``, and the only write is creating the first owner account of this machine."""
+    read = (lambda: overview(ctx)) if admin is None else (lambda: admin(["overview"], ""))
     tok = token or secrets.token_urlsafe(24)
 
     class H(BaseHTTPRequestHandler):
@@ -63,14 +76,26 @@ def make_server(ctx, port: int = 0, token: str | None = None) -> tuple[Threading
                 return self._send(404, b"not found", "text/plain")
             rest = segs[1:]
             if not rest:
-                return self._send(200, PAGE.encode(), "text/html; charset=utf-8")
+                page = PAGE if admin is None else PAGE.replace("<!--claim-->", CLAIM_FORM)  # the form only exists in app mode
+                return self._send(200, page.encode(), "text/html; charset=utf-8")
             if rest == ["api", "overview"]:
-                return self._send(200, json.dumps(overview(ctx), ensure_ascii=False).encode(), "application/json")
+                return self._send(200, json.dumps(read(), ensure_ascii=False).encode(), "application/json")
             return self._send(404, b"not found", "text/plain")
 
-        do_POST = do_PUT = do_DELETE = do_PATCH = lambda self: self._send(405, b"read-only", "text/plain")  # noqa: E731
+        def do_POST(self):  # noqa: N802
+            segs = urlsplit(self.path).path.strip("/").split("/")
+            if admin is None:
+                return self._send(405, b"read-only", "text/plain")
+            if self.headers.get("X-Nightmare") != "1" or len(segs) != 3 or segs[1:] != ["api", "claim"] or not secrets.compare_digest(segs[0], tok):
+                return self._send(404, b"not found", "text/plain")
+            n = int(self.headers.get("Content-Length") or 0)
+            body = self.rfile.read(min(max(n, 0), 2000)).decode("utf-8", "replace")
+            return self._send(200, json.dumps(admin(["claim"], body), ensure_ascii=False).encode(), "application/json")
+
+        do_PUT = do_DELETE = do_PATCH = lambda self: self._send(405, b"read-only", "text/plain")  # noqa: E731
 
     return ThreadingHTTPServer(("127.0.0.1", port), H), tok
 
 
 PAGE = (Path(__file__).with_name("console.html").read_text(encoding="utf-8") if Path(__file__).with_name("console.html").exists() else "")
+CLAIM_FORM = (Path(__file__).with_name("claim.html").read_text(encoding="utf-8") if Path(__file__).with_name("claim.html").exists() else "")

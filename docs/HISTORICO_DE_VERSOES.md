@@ -171,6 +171,14 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 - Erro: a primeira build da v0.8 falhou porque o pacote `broadcom-wl` não existe nos repositórios configurados. Removido; chips Broadcom usam os drivers do kernel com o `linux-firmware`, e placas que só funcionam com o driver proprietário ficam sem Wi-Fi.
 - Erro: a CI falhava porque o gerador da base de conhecimento lia a pasta oculta `.pytest_cache` e o teste do branding comparava o PNG embutido no SVG byte a byte. Corrigidos.
 
+### v0.9 (2026-12-28): apps nativos e boot mais rápido
+
+- Painel do Dono, Loja, Arsenal, Configurações e Night abrem em janela própria com menu (PySide6), sem servidor localhost. Janelas do Painel e do Arsenal testadas fora de uma máquina real.
+- Arsenal: catálogo BlackArch e Kali protegido por senha (só o hash vai na imagem). As ferramentas não vêm instaladas: não cabem na ISO e são instaladas sob demanda.
+- Conta de dono: criada no próprio aparelho, pela janela do Painel; a imagem não leva conta nem senha de dono. Login também por e-mail.
+- Boot: menu de 15/20 s para 3 s, sistema compactado com zstd (abre mais rápido, ISO maior), indexação de arquivos desligada. Tempo de boot ainda a medir.
+- Catálogo: entradas inválidas removidas.
+
 ## O que falta
 
 1. Confirmar o desktop Plasma depois do login e guardar a captura de tela como evidência legível.

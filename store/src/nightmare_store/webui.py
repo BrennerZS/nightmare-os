@@ -1,4 +1,4 @@
-"""Graphical store (local web view). Loopback only, one random token per start.
+"""Graphical store. Shown in its own window (``nightmare_app``); the HTTP server form is only used by tests.
 
 The page never installs anything by itself. Buttons open a terminal that runs `nightmare-store install ...`
 or `nightmare-store github clone ...`, where the typed confirmation and the sudo password happen.
@@ -12,6 +12,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Callable
 from urllib.parse import parse_qs, urlsplit
@@ -37,6 +38,15 @@ def default_launcher(argv: list[str]) -> bool:
     return True
 
 
+def default_admin_unlock(password: str) -> bool:
+    """Saves the release on this machine (asks for the administrator password once). The secret goes by stdin."""
+    try:
+        return subprocess.run(["pkexec", "/usr/bin/nightmare-store", "unlock", "-"], input=password + "\n", text=True,  # noqa: S603,S607
+                              capture_output=True, timeout=180, check=False).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def installed_set(runner: Callable[[], str] | None = None) -> set[str]:
     try:
         out = runner() if runner else subprocess.run(["pacman", "-Qq"], capture_output=True, text=True, timeout=20, check=False).stdout
@@ -47,13 +57,16 @@ def installed_set(runner: Callable[[], str] | None = None) -> set[str]:
 
 def make_server(cat: Catalog, port: int = 0, token: str | None = None, launcher: Callable[[list[str]], bool] | None = None,
                 gh_fetch: Callable[[str], bytes] | None = None, installed: set[str] | None = None,
-                run_cmd: Callable | None = None, home: Path | None = None, open_url: Callable | None = None, kali_fetch: Callable | None = None) -> tuple[ThreadingHTTPServer, str]:
+                run_cmd: Callable | None = None, home: Path | None = None, open_url: Callable | None = None, kali_fetch: Callable | None = None,
+                arsenal: bool = False, admin_unlock: Callable[[str], bool] | None = None) -> tuple[ThreadingHTTPServer, str]:
     tok = token or secrets.token_urlsafe(24)
     launch = launcher or default_launcher
     have = installed if installed is not None else installed_set()
     jm = JobManager()
     run = run_cmd or run_process
     home_dir = home or Path.home()
+    opened = {"ok": not arsenal, "failures": 0}  # the Arsenal asks for its password at every start
+    save_grant = admin_unlock or default_admin_unlock
 
     def _kali_fetch(url: str, cap: int) -> bytes:
         import tempfile
@@ -99,7 +112,9 @@ def make_server(cat: Catalog, port: int = 0, token: str | None = None, launcher:
             segs, q = r
             one = lambda k, d="": (q.get(k) or [d])[0]  # noqa: E731
             if not segs:
-                return self._send(200, PAGE.encode(), "text/html; charset=utf-8")
+                return self._send(200, (PAGE if opened["ok"] else LOCK_PAGE).encode(), "text/html; charset=utf-8")
+            if not opened["ok"]:
+                return self._json({"error": "arsenal bloqueado"}, 403)
             if segs == ["api", "search"]:
                 try:
                     off = max(0, int(one("offset", "0")))
@@ -155,6 +170,17 @@ def make_server(cat: Catalog, port: int = 0, token: str | None = None, launcher:
             except ValueError:
                 return self._json({"error": "json invalido"}, 400)
             segs = r[0]
+            if segs == ["api", "arsenal"]:
+                password = str(body.get("password", ""))[:200]
+                time.sleep(min(opened["failures"], 5))  # slows down guessing
+                if not access.password_ok(password):
+                    opened["failures"] += 1
+                    return self._json({"error": "senha incorreta"}, 403)
+                opened["ok"], opened["failures"] = True, 0
+                granted = not access.locked(["blackarch"]) or save_grant(password)
+                return self._json({"ok": True, "installs": granted})
+            if not opened["ok"]:
+                return self._json({"error": "arsenal bloqueado"}, 403)
             if segs == ["api", "plan"]:
                 plan = make_plan(cat, [str(x) for x in body.get("names", [])][:400])
                 return self._json({"install": plan.install, "skipped": plan.skipped, "notices": plan.notices, "large": plan.large})
@@ -224,21 +250,20 @@ def make_server(cat: Catalog, port: int = 0, token: str | None = None, launcher:
     return ThreadingHTTPServer(("127.0.0.1", port), Handler), tok
 
 
-def serve(cat: Catalog, port: int = 0, open_browser: bool = True) -> int:
-    srv, tok = make_server(cat, port=port)
-    url = f"http://127.0.0.1:{srv.server_address[1]}/{tok}/"
-    print(f"Loja Nightmare em {url}\nCtrl+C encerra. Acessivel apenas neste computador.")
-    if open_browser:
-        opener = shutil.which("xdg-open")
-        if opener:
-            subprocess.Popen([opener, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)  # noqa: S603
-    try:
-        srv.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    return 0
+MENU = [("Ferramentas", "nav [data-v=tools]"), ("Coleções", "nav [data-v=collections]"), ("GitHub", "nav [data-v=github]"),
+        ("Sobre o catálogo", "nav [data-v=about]"), ("Plano de instalação", "#planbtn")]
 
 
+def serve(cat: Catalog, arsenal: bool = False) -> int:
+    """Opens the store (or the password-protected Arsenal) as a desktop window."""
+    from nightmare_app.window import open_app
+
+    srv, tok = make_server(cat, arsenal=arsenal)
+    title = "Nightmare Arsenal" if arsenal else "Loja Nightmare"
+    return open_app(srv, tok, title, MENU, "security-high" if arsenal else "system-software-install")
+
+
+LOCK_PAGE = (Path(__file__).with_name("lock.html").read_text(encoding="utf-8") if Path(__file__).with_name("lock.html").exists() else "")
 PAGE = (open(os.path.join(os.path.dirname(__file__), "page.html"), encoding="utf-8").read()
         if os.path.exists(os.path.join(os.path.dirname(__file__), "page.html")) else "")
 if not PAGE:  # pragma: no cover

@@ -42,11 +42,15 @@ jobs:
           [[ -n "$tag" ]] || tag="$(gh release list --limit 20 --json tagName -q '.[].tagName' | grep '^iso-' | head -1)"
           echo "release: $tag"
           mkdir -p iso && cd iso
-          gh release download "$tag" --pattern '*.part-*' --pattern '*.sha256' --pattern 'parts.sha256'
-          sha256sum -c parts.sha256
-          cat ./*.iso.part-* > nightmare.iso
+          gh release download "$tag" --pattern '*.iso' --pattern '*.part-*' --pattern '*.sha256'
+          if ls ./*.part-* >/dev/null 2>&1; then
+            sha256sum -c parts.sha256
+            cat ./*.iso.part-* > nightmare.iso
+          else
+            mv ./*.iso nightmare.iso
+          fi
           ls -l nightmare.iso
-          iso_name="$(ls ./*.iso.sha256 | head -1)"
+          iso_name="$(ls ./*.iso.sha256 | grep -v parts | head -1)"
           (echo "$(cut -d' ' -f1 "$iso_name")  nightmare.iso" | sha256sum -c -)
 
       - name: Inspect the ISO boot files
@@ -90,7 +94,7 @@ jobs:
             pid=$!
             max="${VM_SECS:-$secs}"; elapsed=0; done_at=0
             while (( elapsed < max )); do
-              sleep 15; elapsed=$(( elapsed + 15 ))
+              sleep 1; elapsed=$(( elapsed + 1 ))  # one second steps: this is the boot time measurement
               case $elapsed in 15|60|120|300|600) shot "$name" "$elapsed";; esac
               if (( done_at == 0 )) && sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' "logs/$name-serial.log" 2>/dev/null | grep -aqE "Reached target.*(Graphical Interface|Multi-User)|login:"; then
                 done_at=$elapsed; max=$(( elapsed + 240 )); echo "$name: reached a login target at ${elapsed}s"

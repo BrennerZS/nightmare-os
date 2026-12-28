@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
 
 from . import settings, webui
@@ -16,9 +15,7 @@ def main(argv: list[str]) -> int:
     sub.add_parser("pages", help="lista as paginas")
     sh = sub.add_parser("show", help="mostra o estado real de uma pagina")
     sh.add_argument("page", choices=settings.PAGES)
-    sv = sub.add_parser("serve", help="abre a Central no navegador (somente 127.0.0.1)")
-    sv.add_argument("--no-open", action="store_true")
-    sv.add_argument("--port", type=int, default=0)
+    sub.add_parser("gui", help="abre a Central em janela propria")
     ap = sub.add_parser("set", help="altera fuso horario, hostname ou teclado do console")
     ap.add_argument("kind", choices=["timezone", "hostname", "keymap"])
     ap.add_argument("value")
@@ -30,17 +27,12 @@ def main(argv: list[str]) -> int:
     if a.cmd == "show":
         print(json.dumps(settings.read_page(a.page), ensure_ascii=False, indent=2))
         return 0
-    if a.cmd == "serve":
-        srv, tok = webui.make_server(port=a.port)
-        url = f"http://127.0.0.1:{srv.server_address[1]}/{tok}/"
-        print(f"Central de Configuracoes em {url}\nCtrl+C encerra. Acessivel apenas neste computador.")
-        if not a.no_open:
-            subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)  # noqa: S603,S607
-        try:
-            srv.serve_forever()
-        except KeyboardInterrupt:
-            pass
-        return 0
+    if a.cmd == "gui":
+        from nightmare_app.window import open_app
+
+        srv, tok = webui.make_server()
+        menu = [(webui.TITLES[name], f"nav a[data-p={name}]") for name in settings.PAGES]
+        return open_app(srv, tok, "Configurações do Nightmare", menu, "preferences-system")
     confirmed = a.yes
     if not confirmed:
         try:

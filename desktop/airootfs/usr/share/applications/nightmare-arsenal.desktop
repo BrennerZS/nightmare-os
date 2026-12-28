@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nightmare Arsenal
+Comment=Ferramentas BlackArch e Kali, com senha de acesso. Instala sob demanda
+Exec=nightmare-store arsenal
+Icon=security-high
+Terminal=false
+Categories=System;Security;X-Nightmare;
+Keywords=kali;blackarch;hacking;seguranca;tools;

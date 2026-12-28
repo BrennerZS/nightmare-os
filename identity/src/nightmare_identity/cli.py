@@ -28,6 +28,7 @@ from .policy import DEFAULT_POLICY, Policy, PolicyError, load_policy
 from .sessions import Sessions
 from .totp import GoogleAuthFile, b32encode, otpauth_uri
 
+EMAIL_RE = re.compile(r"^[a-z0-9._+-]{1,64}@[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})+$")
 MFA_NAME_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,31}$")
 
 
@@ -243,6 +244,62 @@ def cmd_gui(ctx: Context, args: argparse.Namespace) -> int:
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
+    return 0
+
+
+def cmd_app(ctx: Context, args: argparse.Namespace) -> int:
+    """The Owner Console as a desktop window. Runs as the logged-in user; data and changes go through pkexec."""
+    from nightmare_app.window import open_app
+
+    from .consolegui import make_server, pkexec_owner
+
+    srv, tok = make_server(admin=pkexec_owner)
+    return open_app(srv, tok, "Painel do Dono", [("Contas", "#goto-users"), ("Auditoria", "#goto-audit")], "preferences-system-privacy")
+
+
+def cmd_overview(ctx: Context, args: argparse.Namespace) -> int:
+    buf, ctx.out = ctx.out, sys.stderr  # refusals go to stderr, stdout carries only JSON
+    allowed = all(authorize(ctx, perm) for perm in ("identity.list", "audit.read"))
+    ctx.out = buf
+    if not allowed:
+        ctx.say(json.dumps({"error": "Sua conta não tem permissão para ver o painel."}, ensure_ascii=False))
+        return 1
+    from .consolegui import overview
+
+    data = overview(ctx)
+    data["has_owner"] = bool(ctx.accounts.owners())
+    ctx.say(json.dumps(data, ensure_ascii=False))
+    return 0
+
+
+def cmd_claim(ctx: Context, args: argparse.Namespace) -> int:
+    """Creates the first owner account of this machine. The password arrives on stdin, typed by the person;
+    the image ships no owner account and no owner password."""
+    def fail(message: str) -> int:
+        ctx.say(json.dumps({"error": message}, ensure_ascii=False))
+        return 1
+
+    if ctx.euid != 0 or ctx.actor_role is None or not ctx.actor_role.sudo:
+        return fail("Somente um administrador deste computador pode criar a conta de dono.")
+    if ctx.accounts.owners():
+        return fail("Este computador já tem uma conta de dono.")
+    try:
+        data = json.loads(args.stdin.read(2000))
+        name, email, password = str(data["name"]).strip(), str(data["email"]).strip().lower(), str(data["password"])
+    except (ValueError, KeyError, TypeError):
+        return fail("Dados incompletos.")
+    if not EMAIL_RE.match(email):
+        return fail("E-mail inválido.")
+    problems = check_password(password, ctx.policy.password, name)
+    if problems:
+        return fail(" ".join(i18n.t(f"pw.{p}", ctx.lang, n=ctx.policy.password.min_length) for p in problems))
+    try:
+        ctx.accounts.create_user(name, "owner", password, force_change=False)
+        ctx.accounts.add_login_email(name, email)
+    except AccountError as exc:
+        return fail(str(exc))
+    ctx.audit.append(ctx.actor, "owner.claim", name, detail={"role": "owner"})
+    ctx.say(json.dumps({"ok": True, "name": name}))
     return 0
 
 
@@ -600,6 +657,9 @@ def owner_parser() -> argparse.ArgumentParser:
     g.add_argument("--no-open", action="store_true")
     g.add_argument("--port", type=int, default=0)
     g.set_defaults(func=cmd_gui)
+    sub.add_parser("app", help="abre o Painel do Dono em janela propria").set_defaults(func=cmd_app)
+    sub.add_parser("overview", help="dados do painel em JSON (usado pelo app)").set_defaults(func=cmd_overview)
+    sub.add_parser("claim", help="cria a primeira conta de dono (JSON pela entrada padrao)").set_defaults(func=cmd_claim, stdin=sys.stdin)
     users = sub.add_parser("users").add_subparsers(dest="sub", required=True)
     ul = users.add_parser("list")
     ul.add_argument("--limit", type=int, default=20)

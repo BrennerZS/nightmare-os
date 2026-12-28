@@ -1,0 +1,27 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nightmare Arsenal</title>
+<style>
+:root{--bg:#050505;--s1:#101010;--line:#2a2a2a;--fg:#F5F5F5;--mute:#A6A6A6;--red:#E32636;--red2:#9F1423;--org:#FF781F}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(700px 420px at 50% 0,#2a0a0e 0,transparent 70%),var(--bg);color:var(--fg);font:15px/1.5 system-ui,"Segoe UI",sans-serif;padding:16px}
+form{width:min(380px,100%);background:var(--s1);border:1px solid var(--line);border-top:3px solid var(--red);padding:28px}
+h1{margin:0 0 4px;font-size:20px;letter-spacing:.18em}p{margin:0 0 18px;color:var(--mute)}
+label{display:block;margin-bottom:6px;font-size:13px}
+input{width:100%;min-height:46px;background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:10px 12px;font:inherit}
+button{margin-top:14px;width:100%;min-height:46px;background:var(--red);color:#fff;border:0;font:inherit;font-weight:700;cursor:pointer}
+button:hover{background:var(--red2)}button[disabled]{opacity:.6;cursor:wait}
+:focus-visible{outline:2px solid var(--org);outline-offset:2px}
+#msg{min-height:22px;margin:12px 0 0;color:var(--org)}
+</style></head><body>
+<form id="f">
+<h1>ARSENAL</h1><p>Ferramentas de segurança, liberadas sob solicitação. Use só em equipamento seu ou com autorização por escrito.</p>
+<label for="p">Senha de acesso</label><input id="p" type="password" autocomplete="off" required autofocus>
+<button id="b">Entrar</button><div id="msg" role="status"></div>
+</form>
+<script>
+const B="/"+location.pathname.split("/")[1]+"/api/",f=document.getElementById("f"),p=document.getElementById("p"),b=document.getElementById("b"),m=document.getElementById("msg");
+f.addEventListener("submit",e=>{e.preventDefault();b.disabled=true;m.textContent="Verificando…";
+ fetch(B+"arsenal",{method:"POST",headers:{"X-Nightmare":"1","Content-Type":"application/json"},body:JSON.stringify({password:p.value})}).then(r=>r.json()).then(r=>{
+  if(r.ok){if(!r.installs)alert("Arsenal aberto, mas a instalação não foi liberada: a senha de administrador não foi confirmada.");location.reload();return}
+  m.textContent=r.error==="senha incorreta"?"Senha incorreta.":r.error||"Não foi possível entrar.";b.disabled=false;p.select()}).catch(()=>{m.textContent="Não foi possível entrar.";b.disabled=false})});
+</script></body></html>

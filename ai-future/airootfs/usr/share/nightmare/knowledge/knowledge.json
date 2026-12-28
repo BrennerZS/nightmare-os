@@ -1,6 +1,6 @@
 {
 "version": 1,
-"count": 141,
+"count": 142,
 "chunks": [
 {
 "source": "docs/ARCHITECTURE.md",
@@ -286,6 +286,11 @@
 "source": "docs/HISTORICO_DE_VERSOES.md",
 "title": "v0.8 (2026-12-27): edição geral",
 "text": "funcionam com o driver proprietário ficam sem Wi-Fi. - Erro: a CI falhava porque o gerador da base de conhecimento lia a pasta oculta .pytestcache e o teste do branding comparava o PNG embutido no SVG byte a byte. Corrigidos."
+},
+{
+"source": "docs/HISTORICO_DE_VERSOES.md",
+"title": "v0.9 (2026-12-28): apps nativos e boot mais rápido",
+"text": "- Painel do Dono, Loja, Arsenal, Configurações e Night abrem em janela própria com menu (PySide6), sem servidor localhost. Janelas do Painel e do Arsenal testadas fora de uma máquina real. - Arsenal: catálogo BlackArch e Kali protegido por senha (só o hash vai na imagem). As ferramentas não vêm instaladas: não cabem na ISO e são instaladas sob demanda. - Conta de dono: criada no próprio aparelho, pela janela do Painel; a imagem não leva conta nem senha de dono. Login também por e-mail. - Boot: menu de 15/20 s para 3 s, sistema compactado com zstd (abre mais rápido, ISO maior), indexação de arquivos desligada. Tempo de boot ainda a medir. - Catálogo: entradas inválidas removidas."
 },
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",

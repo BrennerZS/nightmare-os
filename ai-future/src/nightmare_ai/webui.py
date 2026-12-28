@@ -5,8 +5,6 @@ from __future__ import annotations
 import json
 import os
 import secrets
-import shutil
-import subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -92,17 +90,12 @@ def make_server(state: Path, port: int = 0, token: str | None = None, base: list
     return ThreadingHTTPServer(("127.0.0.1", port), H), tok
 
 
-def serve(state: Path, port: int = 0, open_browser: bool = True) -> int:
-    srv, tok = make_server(state, port, llm=kn.llm_from_env())
-    url = f"http://127.0.0.1:{srv.server_address[1]}/{tok}/"
-    print(f"Night em {url}\nCtrl+C encerra. Acessível apenas neste computador.")
-    if open_browser and shutil.which("xdg-open"):
-        subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)  # noqa: S603
-    try:
-        srv.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    return 0
+def serve(state: Path) -> int:
+    """Opens Night in its own window."""
+    from nightmare_app.window import open_app
+
+    srv, tok = make_server(state, llm=kn.llm_from_env())
+    return open_app(srv, tok, "Night — Assistente", icon="applications-science")
 
 
 PAGE = (Path(__file__).with_name("page.html").read_text(encoding="utf-8") if Path(__file__).with_name("page.html").exists() else "")

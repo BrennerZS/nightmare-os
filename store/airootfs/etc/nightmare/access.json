@@ -1,4 +1,9 @@
 {
   "security_tools": "on-request",
-  "whatsapp": ""
+  "whatsapp": "",
+  "arsenal": {
+    "salt": "b6718672b8476b5ba537a098a7f6fda2",
+    "iterations": 600000,
+    "hash": "8c5365f76e45149506e765a7803928765540204d68fca0238e85269c268e07ab"
+  }
 }

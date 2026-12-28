@@ -698,6 +698,18 @@
       "note": "Desktop component, not a security tool. Size not measured."
     },
     {
+      "package": "pyside6",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop",
+      "docs": "https://archlinux.org/packages/?name=pyside6",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Desktop component, not a security tool. Size not measured."
+    },
+    {
       "package": "dolphin",
       "tier": "desktop-plasma",
       "origin": "arch",

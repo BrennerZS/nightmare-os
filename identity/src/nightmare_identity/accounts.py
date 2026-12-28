@@ -189,6 +189,17 @@ class Accounts:
         self._do(["usermod", *self._root(), "--comment", new, name])
         return True
 
+    def add_login_email(self, name: str, email: str) -> None:
+        """Keeps the e-mail in the full-name field so the login screen accepts it as user name."""
+        current = ""
+        if self.paths.passwd.is_file():
+            for line in self.paths.passwd.read_text(encoding="utf-8", errors="replace").splitlines():
+                parts = line.split(":")
+                if len(parts) == 7 and parts[0] == name:
+                    current = parts[4]
+        if email not in current.split():
+            self._do(["usermod", *self._root(), "--comment", f"{current} {email}".strip(), name])
+
     def set_password(self, name: str, password: str, *, force_change: bool = False) -> None:
         self._require(name)
         self._do(["chpasswd", *self._root(), "--encrypted"], f"{name}:{hash_password(password, runner=self.run)}\n")

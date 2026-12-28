@@ -7,6 +7,7 @@ Nothing is invented here. A Kali tool without a BlackArch or Arch package of the
 from __future__ import annotations
 
 import json
+import re
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -41,6 +42,9 @@ class Entry:
         return d
 
 
+NAME_OK = re.compile(r"^[A-Za-z0-9][A-Za-z0-9+._@:-]*$")
+
+
 def _fold(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(c) != "Mn")
 
@@ -57,6 +61,8 @@ class Catalog:
         ba = json.loads((d / "blackarch.json").read_text(encoding="utf-8"))
         entries: dict[str, Entry] = {}
         for t in ba["tools"]:
+            if not NAME_OK.match(t["name"]):
+                continue  # leftovers of the upstream parser such as "$_pkgname" or "("
             origin = t.get("origin", "blackarch")
             entries[t["name"]] = Entry(
                 name=t["name"], sources=[origin], status=t.get("status", "ok"), installable=t.get("status", "ok") == "ok",

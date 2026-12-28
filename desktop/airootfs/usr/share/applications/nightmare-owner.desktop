@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Owner Console
+Name=Painel do Dono
 GenericName=Nightmare Owner Console
-Comment=Visão geral de contas, Nightmare IDs, MFA e auditoria (somente leitura). Alterações pelo terminal, com MFA.
-Exec=konsole --profile Nightmare -e bash -lc "sudo nightmare-owner gui; echo; echo \"Alterações: sudo nightmare-owner --help\"; exec bash"
+Comment=Contas, Nightmare IDs, MFA e auditoria; cria a conta de dono deste computador
+Exec=nightmare-owner app
 Icon=preferences-system-privacy
 Terminal=false
 Categories=System;Security;X-Nightmare;

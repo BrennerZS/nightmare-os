@@ -71,7 +71,7 @@ def test_profiledef_parses_in_bash_and_has_expected_values(fake_repo, tmp_path, 
     s, a, m = parsed["scalars"], parsed["arrays"], parsed["perms"]
     assert s["iso_name"] == "nightmare-os" and s["install_dir"] == "nightmare" and s["arch"] == "x86_64"
     assert a["bootmodes"] == ["bios.syslinux", "uefi.grub"]
-    assert a["airootfs_image_tool_options"][:2] == ["-comp", "xz"]
+    assert a["airootfs_image_tool_options"][:2] == ["-comp", "zstd"]
     assert m["/etc/shadow"] == "0:0:400" and m["/usr/local/bin/hello"] == "0:0:755" and m["/root"] == "0:0:750"
     assert "nightmare.edition=dev" in s["kernel_params_x86_64"]
 

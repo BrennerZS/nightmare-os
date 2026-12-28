@@ -10,6 +10,8 @@ from __future__ import annotations
 import base64
 import datetime as dt
 import getpass
+import hashlib
+import hmac
 import json
 import re
 import subprocess
@@ -76,11 +78,30 @@ def verify(code: str, pubkey: Path | None = None, today: dt.date | None = None) 
     return nid
 
 
+def password_hash(cfg: dict | None = None) -> str:
+    entry = (cfg if cfg is not None else config()).get("arsenal")
+    return str(entry.get("hash", "")) if isinstance(entry, dict) else ""
+
+
+def password_ok(password: str) -> bool:
+    """The Arsenal password, stored only as a salted PBKDF2 hash. Whoever is told the password gets in."""
+    entry = config().get("arsenal")
+    try:
+        salt, rounds = bytes.fromhex(entry["salt"]), int(entry["iterations"])
+        digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, rounds).hex()
+        return hmac.compare_digest(digest, str(entry["hash"]))
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def locked(sources: list[str], user: str | None = None) -> bool:
     if config().get("security_tools") != "on-request" or "arch-official" in sources:
         return False
     try:
-        nid = verify(GRANT.read_text(encoding="utf-8"))
+        grant = GRANT.read_text(encoding="utf-8").strip()
+        if password_hash() and grant == "arsenal:" + password_hash():
+            return False  # only root writes the grant, after the password was checked
+        nid = verify(grant)
     except (OSError, ValueError):
         return True
     # pkexec runs the install as root; the grant is per machine and was checked against a local ID when saved.
@@ -95,10 +116,15 @@ def local_ids() -> set[str]:
 
 
 def unlock(code: str) -> str:
-    nid = verify(code)
-    if nid not in local_ids():
-        raise ValueError("este codigo foi emitido para outro Nightmare ID")
+    """Accepts the Arsenal password or a signed code; returns who it was released for."""
+    if password_ok(code):
+        grant, who = "arsenal:" + password_hash(), "este computador"
+    else:
+        who = verify(code)
+        if who not in local_ids():
+            raise ValueError("este codigo foi emitido para outro Nightmare ID")
+        grant = code.strip()
     GRANT.parent.mkdir(parents=True, exist_ok=True)
-    GRANT.write_text(code.strip() + "\n", encoding="utf-8")
+    GRANT.write_text(grant + "\n", encoding="utf-8")
     GRANT.chmod(0o644)
-    return nid
+    return who

@@ -71,6 +71,12 @@ Rectangle {
         var t = typed.trim()
         var mail = "@nightmare.local"
         if (t.toLowerCase().slice(-mail.length) === mail) return t.slice(0, -mail.length)
+        if (t.indexOf("@") !== -1) {
+            for (var j = 0; j < accounts.count; j++) {
+                var u = accounts.itemAt(j)
+                if (u && u.full.toLowerCase().split(" ").indexOf(t.toLowerCase()) !== -1) return u.login
+            }
+        }
         var id = t.toUpperCase()
         if (/^NM-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(id)) {
             for (var i = 0; i < accounts.count; i++) {

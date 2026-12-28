@@ -25,7 +25,7 @@ def main(argv=None, roles=None) -> int:
     x = s.add_parser("know", help="pergunta ao Night (busca offline na documentação)"); x.add_argument("text", nargs="+")
     x = s.add_parser("learn", help="ensina uma nota ao Night"); x.add_argument("text")
     x = s.add_parser("notes", help="lista ou apaga notas ensinadas"); x.add_argument("action", choices=["list", "forget"], nargs="?", default="list"); x.add_argument("n", nargs="?", type=int)
-    x = s.add_parser("gui", help="janela de conversa (somente 127.0.0.1)"); x.add_argument("--no-open", action="store_true"); x.add_argument("--port", type=int, default=0)
+    s.add_parser("gui", help="janela de conversa")
     s.add_parser("audit-verify"); m = s.add_parser("memory"); m.add_argument("action", choices=["add", "list", "forget"]); m.add_argument("arg", nargs="?")
     a = p.parse_args(argv)
     if a.cmd in ("know", "learn", "notes", "gui"):
@@ -61,7 +61,7 @@ def _night(a) -> int:
     try:
         if a.cmd == "gui":
             from .webui import serve
-            return serve(a.state, a.port, not a.no_open)
+            return serve(a.state)
         if a.cmd == "learn":
             print(f"anotado ({notes.add(a.text)} nota(s))")
         elif a.cmd == "notes":

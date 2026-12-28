@@ -48,6 +48,7 @@ def make_iso(repo: Path, work: Path) -> Path:
     text = (repo / "boot" / "grub" / "grub.cfg").read_text(encoding="utf-8")
     for key, value in SUBST.items():
         text = text.replace(key, value)
+    text = text.replace("set timeout=3\n", "set timeout=60\n")  # the screenshot needs the menu still on screen
     (stage / "grub.cfg").write_text(text, encoding="utf-8")
     iso = work / "grub-test.iso"
     subprocess.run(["grub-mkrescue", "-o", str(iso), str(work / "stage")], check=True, capture_output=True)

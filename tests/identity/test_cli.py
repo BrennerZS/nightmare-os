@@ -419,3 +419,25 @@ def test_gui_is_read_only_token_guarded_and_needs_authorization(system, run_cli,
     assert data["audit"]["ok"] is True
     assert b"somente leitura" in seen["page"] and seen["bad"] == 404 and seen["post"] == 405
     assert b"Shadows" not in seen["page"] and b"<input" not in seen["page"]
+
+
+def test_claim_creates_the_first_owner_once_with_the_typed_password(system, run_cli, monkeypatch):
+    import io
+    import sys as _sys
+
+    def claim(data, env):
+        monkeypatch.setattr(_sys, "stdin", io.StringIO(json.dumps(data)))
+        return run_cli("claim", env=env)
+
+    good = {"name": "carol", "email": "Carol@Example.org", "password": "Tr0vão-azul-9912!"}
+    rc, out, _ = claim(good, ALICE)  # the fixture already has an owner
+    assert rc == 1 and "já tem uma conta de dono" in out
+    data = {"name": "dona", "email": "Dona@Example.org", "password": "Tr0vão-azul-9912!"}
+    acc = system
+    acc.create_user("dave", "admin", PW)
+    for name in ("alice",):  # leave the machine without an owner
+        acc.run(["usermod", "--root", str(acc.paths.root), "--groups", "nm-user", name], None)
+    rc, out, _ = claim(data, {"SUDO_UID": str(acc.get_user("dave").uid)})
+    assert rc == 0, out
+    assert acc.get_user("dona").role == "owner"
+    assert "dona@example.org" in acc.paths.passwd.read_text()
