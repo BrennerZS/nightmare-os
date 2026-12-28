@@ -8,7 +8,7 @@ Honest status: the profile assembles and validates, the boot menus render in rea
 
 * Build: `docs/BUILD.md`. Tests: `docs/TESTING.md`. Architecture: `docs/ARCHITECTURE.md`.
 * Dev edition first access: user `Secret`, password `Legion` (public; forced change; never use remotely).
-* Size limit: ISO at most 5,000,000,000 bytes; the build fails above it.
+* Size limit: ISO at most 4,000,000,000 bytes; the build fails above it.
 * NIGHTMARE AI: PLANNED / NOT INSTALLED.
 * Palette: #050505 #101010 #F5F5F5 #A6A6A6 #E32636 #9F1423 #FF781F #D95716.
 

@@ -6,7 +6,7 @@
 #   1. assemble the archiso profile from the repository layers
 #   2. verify every package exists in the configured repositories
 #   3. run mkarchiso
-#   4. enforce the 5,000,000,000 byte limit (the build FAILS above it; nothing is removed silently)
+#   4. enforce the 4,000,000,000 byte limit (the build FAILS above it; nothing is removed silently)
 #   5. write the package/size report (Markdown + JSON) and checksums
 #
 # Environment: NM_EDITION (dev|production), NM_PRODUCTION_MODE (wizard|individual), NM_TIERS,

@@ -85,7 +85,7 @@
 {
 "source": "docs/BUILD.md",
 "title": "Size limit",
-"text": "The ISO must be at most 5,000,000,000 bytes. The build fails with exit code 3 (over the limit), 4 or 5 (file problems) above it; the limit may be lowered through NMMAXBYTES but never raised. Nothing is removed silently: heavy tools live in tiers that are installed on demand. After a build, nightmare-os-.md and .json list every package with its size and repository."
+"text": "The ISO must be at most 4,000,000,000 bytes. The build fails with exit code 3 (over the limit), 4 or 5 (file problems) above it; the limit may be lowered through NMMAXBYTES but never raised. Nothing is removed silently: heavy tools live in tiers that are installed on demand. After a build, nightmare-os-.md and .json list every package with its size and repository."
 },
 {
 "source": "docs/BUILD.md",
@@ -185,7 +185,7 @@
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
 "title": "Apresentação",
-"text": "- Limite: ISO de no máximo 5.000.000.000 bytes; o build falha se passar. - Edições previstas: CORE, DEVELOPER, SECURITY, ENTERPRISE. Só a edição dev foi construída. - Repositório: BrennerZS/nightmare-os, branch de trabalho sovereign."
+"text": "- Limite: ISO de no máximo 4.000.000.000 bytes (era 5 GB até 2026-12-27); o build falha se passar. - Edições previstas: CORE, DEVELOPER, SECURITY, ENTERPRISE. Só a edição dev foi construída. - Repositório: BrennerZS/nightmare-os, branch de trabalho sovereign."
 },
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
@@ -280,12 +280,12 @@
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
 "title": "v0.8 (2026-12-27): edição geral",
-"text": "- Ajustes para Wi-Fi e apps que não abriam (causas prováveis, sem confirmação em aparelho real): cowspacesize=4G, xdg-utils, firmware Marvell e Broadcom, NetworkManager, KWallet. - Firefox como segundo navegador e padrão; wallpapers Brasas e Horizonte; login com visual novo. - Login com e-mail local ou Nightmare ID (QML testado com PySide6, sem SDDM/PAM reais). - Ferramentas de segurança sob solicitação via WhatsApp com código assinado. Faltam o número e a chave pública do dono. - Android/Play Store sob demanda via Waydroid. Não testado. - CI: dependência numpy adicionada. - Erro: a primeira build da v0.8 falhou porque o pacote broadcom-wl não existe nos repositórios configurados. Removido; chips Broadcom usam os drivers do kernel com o linux-firmware, e placas que só funcionam com o driver proprietário ficam sem Wi-Fi. - Erro: a CI falhava porque o gerador da base de conhecimento lia a"
+"text": "- Ajustes para Wi-Fi e apps que não abriam (causas prováveis, sem confirmação em aparelho real): cowspacesize=4G, xdg-utils, firmware Marvell e Broadcom, NetworkManager, KWallet. - Firefox como segundo navegador e padrão; wallpapers Brasas e Horizonte; login com visual novo. - Login com e-mail local ou Nightmare ID (QML testado com PySide6, sem SDDM/PAM reais). - Ferramentas de segurança sob solicitação via WhatsApp com código assinado. Faltam o número e a chave pública do dono. - Android/Play Store sob demanda via Waydroid. Não testado. - CI: dependência numpy adicionada. - Teto da ISO reduzido de 5 GB para 4 GB por decisão do dono. A ISO iso-dev-52174162376 (2.139.127.808 bytes) já cumpre. - Erro: a primeira build da v0.8 falhou porque o pacote broadcom-wl não existe nos repositórios configurados. Removido; chips Broadcom usam os drivers do kernel com o linux-firmware, e placas que só"
 },
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
 "title": "v0.8 (2026-12-27): edição geral",
-"text": "pasta oculta .pytestcache e o teste do branding comparava o PNG embutido no SVG byte a byte. Corrigidos."
+"text": "funcionam com o driver proprietário ficam sem Wi-Fi. - Erro: a CI falhava porque o gerador da base de conhecimento lia a pasta oculta .pytestcache e o teste do branding comparava o PNG embutido no SVG byte a byte. Corrigidos."
 },
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
@@ -470,7 +470,7 @@
 {
 "source": "docs/ROADMAP.md",
 "title": "Roadmap",
-"text": "Phase 1 (this repository): foundation: reproducible profile, boot menus, identity, size gate, tests, CI. Exit criterion: a real ISO built, booted in a VM and under 5,000,000,000 bytes, with evidence. Next, in order: first real build and fixes; Plymouth and kernel boot checks; persistence integration; Nightmare Shell (a Wayland compositor based on wlroots with layer-shell, decision recorded in docs/adr); store backed by real repository metadata; security, SOC, forensics and lab modules, one at a time with their own tests; NIGHTMARE AI in phase 2."
+"text": "Phase 1 (this repository): foundation: reproducible profile, boot menus, identity, size gate, tests, CI. Exit criterion: a real ISO built, booted in a VM and under 4,000,000,000 bytes, with evidence. Next, in order: first real build and fixes; Plymouth and kernel boot checks; persistence integration; Nightmare Shell (a Wayland compositor based on wlroots with layer-shell, decision recorded in docs/adr); store backed by real repository metadata; security, SOC, forensics and lab modules, one at a time with their own tests; NIGHTMARE AI in phase 2."
 },
 {
 "source": "docs/SECURITY-MODEL.md",

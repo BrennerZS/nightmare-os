@@ -36,7 +36,7 @@ virtualbox-guest-utils
 open-vm-tools
 spice-vdagent
 
-# extras for a complete desktop (5 GB limit allows them; sizes unmeasured)
+# extras for a complete desktop (4 GB limit allows them; sizes unmeasured)
 spectacle
 ark
 plasma-systemmonitor

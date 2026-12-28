@@ -9,7 +9,7 @@ from nightmare_build.config import DEFAULT_CONFIG, ConfigError, load_config
 
 def test_defaults_match_the_brief():
     cfg = load_config()
-    assert cfg.max_bytes == 5_000_000_000
+    assert cfg.max_bytes == 4_000_000_000
     assert cfg.bootmodes == ("bios.syslinux", "uefi.grub")
     assert cfg.edition == "dev"
     assert cfg.tiers[0] == "base"
@@ -26,7 +26,7 @@ def edit(tmp_path, old: str, new: str):
 
 def test_config_must_keep_project_limit(tmp_path):
     with pytest.raises(ConfigError, match="project limit"):
-        load_config(edit(tmp_path, "max_bytes = 5000000000", "max_bytes = 6000000000"), env={})
+        load_config(edit(tmp_path, "max_bytes = 4000000000", "max_bytes = 5000000000"), env={})
 
 
 def test_env_override_only_lowers(tmp_path):

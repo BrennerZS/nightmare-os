@@ -68,8 +68,8 @@ def test_report_totals_tiers_and_flags(fake_root):
     pkgs = report.load_local_db(fake_root)
     rep = report.build_report(
         pkgs,
-        iso_size=4_000_000_000,
-        limit=5_000_000_000,
+        iso_size=3_000_000_000,
+        limit=4_000_000_000,
         version="0.1.0-dev",
         tier_of={"base": "base", "nmap": "security-core", "burpsuite": "security-heavy", "oldtool": "security-core", "nolicense": "base"},
         repo_of={"nmap": "extra"},
@@ -98,12 +98,12 @@ def test_report_detects_ai_runtime(fake_root):
 
 def test_markdown_is_portuguese_and_states_verdict(fake_root):
     pkgs = report.load_local_db(fake_root)
-    over = report.build_report(pkgs, iso_size=5_000_000_001, limit=5_000_000_000, version="v", now=NOW)
+    over = report.build_report(pkgs, iso_size=4_000_000_001, limit=4_000_000_000, version="v", now=NOW)
     assert "ACIMA do limite" in report.render_markdown(over)
-    under = report.build_report(pkgs, iso_size=1, limit=5_000_000_000, version="v", now=NOW)
+    under = report.build_report(pkgs, iso_size=1, limit=4_000_000_000, version="v", now=NOW)
     md = report.render_markdown(under)
     assert "DENTRO do limite" in md and "Nada é removido automaticamente" in md
-    none = report.build_report(pkgs, iso_size=None, limit=5_000_000_000, version="v", now=NOW)
+    none = report.build_report(pkgs, iso_size=None, limit=4_000_000_000, version="v", now=NOW)
     assert "não informada" in report.render_markdown(none)
 
 

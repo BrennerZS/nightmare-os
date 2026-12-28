@@ -13,7 +13,7 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 - **Identidade:** preto, branco, vermelho e laranja (#050505, #101010, #F5F5F5, #A6A6A6, #E32636, #9F1423, #FF781F, #D95716). Lema: "BUILD FROM ZERO. ENGINEER EVERYTHING."
 - **Desktop:** KDE Plasma dos pacotes do Arch com camada visual própria (tema, cores, papel de parede, login SDDM, launcher próprio). Não é um fork do código do Plasma.
 - **Regras de segurança do projeto:** sem backdoors nem contas ocultas; edição dev traz a conta pública temporária `Secret`/`Legion`, com troca obrigatória antes de qualquer privilégio administrativo e nunca para uso remoto; ferramentas ofensivas só para laboratório próprio ou avaliação autorizada; nunca altera o disco nem o bootloader do Windows automaticamente.
-- **Limite:** ISO de no máximo 5.000.000.000 bytes; o build falha se passar.
+- **Limite:** ISO de no máximo 4.000.000.000 bytes (era 5 GB até 2026-12-27); o build falha se passar.
 - **Edições previstas:** CORE, DEVELOPER, SECURITY, ENTERPRISE. Só a edição dev foi construída.
 - **Repositório:** `BrennerZS/nightmare-os`, branch de trabalho `sovereign`.
 
@@ -167,6 +167,7 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 - Ferramentas de segurança sob solicitação via WhatsApp com código assinado. Faltam o número e a chave pública do dono.
 - Android/Play Store sob demanda via Waydroid. Não testado.
 - CI: dependência numpy adicionada.
+- Teto da ISO reduzido de 5 GB para 4 GB por decisão do dono. A ISO `iso-dev-52174162376` (2.139.127.808 bytes) já cumpre.
 - Erro: a primeira build da v0.8 falhou porque o pacote `broadcom-wl` não existe nos repositórios configurados. Removido; chips Broadcom usam os drivers do kernel com o `linux-firmware`, e placas que só funcionam com o driver proprietário ficam sem Wi-Fi.
 - Erro: a CI falhava porque o gerador da base de conhecimento lia a pasta oculta `.pytest_cache` e o teste do branding comparava o PNG embutido no SVG byte a byte. Corrigidos.
 

@@ -161,8 +161,8 @@ jobs:
 
             echo "ISO size: $size bytes"
 
-            if (( size > 5000000000 )); then
-              echo "::error::ISO exceeds the 5 GB limit."
+            if (( size > 4000000000 )); then
+              echo "::error::ISO exceeds the 4 GB limit."
               exit 1
             fi
 
