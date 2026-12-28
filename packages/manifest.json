@@ -1274,18 +1274,6 @@
       "note": "Change the MAC of your own interface."
     },
     {
-      "package": "steghide",
-      "tier": "security-core",
-      "origin": "arch",
-      "category": "forensics",
-      "docs": "https://archlinux.org/packages/?q=steghide",
-      "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
-      "membership": "unverified",
-      "in_default_iso": true,
-      "dual_use": true,
-      "note": "Hidden data in files (forensics)."
-    },
-    {
       "package": "ettercap",
       "tier": "security-core",
       "origin": "arch",

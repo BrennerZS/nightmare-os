@@ -30,5 +30,4 @@ ghidra
 zaproxy
 perl-image-exiftool      # File metadata (forensics).
 macchanger               # Change the MAC of your own interface.
-steghide                 # Hidden data in files (forensics).
 ettercap                 # Network analysis in an own lab.
