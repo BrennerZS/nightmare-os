@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sleuth Kit
+Comment=Forense: ler imagens de disco. Use so no que e seu ou com autorizacao
+TryExec=fls
+Exec=konsole --hold -e fls -V
+Icon=security-medium
+Terminal=false
+Categories=Security;

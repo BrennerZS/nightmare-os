@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hydra
+Comment=Senhas: teste de login autorizado. Use so no que e seu ou com autorizacao
+TryExec=hydra
+Exec=konsole --hold -e hydra -h
+Icon=security-medium
+Terminal=false
+Categories=Security;

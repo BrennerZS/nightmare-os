@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=MTR
+Comment=Rede: diagnostico de rota. Use so no que e seu ou com autorizacao
+TryExec=mtr
+Exec=konsole --hold -e mtr --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

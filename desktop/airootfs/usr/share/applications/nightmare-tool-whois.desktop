@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Whois
+Comment=Rede: dono de um dominio. Use so no que e seu ou com autorizacao
+TryExec=whois
+Exec=konsole --hold -e whois --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

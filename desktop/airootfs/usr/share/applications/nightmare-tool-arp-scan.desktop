@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=arp-scan
+Comment=Rede: aparelhos na rede local. Use so no que e seu ou com autorizacao
+TryExec=arp-scan
+Exec=konsole --hold -e arp-scan --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Gobuster
+Comment=Web: busca de diretorios. Use so no que e seu ou com autorizacao
+TryExec=gobuster
+Exec=konsole --hold -e gobuster --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

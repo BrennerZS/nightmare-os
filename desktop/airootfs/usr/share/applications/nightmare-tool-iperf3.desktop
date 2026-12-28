@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=iPerf3
+Comment=Rede: medir velocidade. Use so no que e seu ou com autorizacao
+TryExec=iperf3
+Exec=konsole --hold -e iperf3 --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

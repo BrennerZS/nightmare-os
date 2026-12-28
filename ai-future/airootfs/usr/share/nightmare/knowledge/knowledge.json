@@ -1,6 +1,6 @@
 {
 "version": 1,
-"count": 142,
+"count": 143,
 "chunks": [
 {
 "source": "docs/ARCHITECTURE.md",
@@ -291,6 +291,11 @@
 "source": "docs/HISTORICO_DE_VERSOES.md",
 "title": "v0.9 (2026-12-28): apps nativos e boot mais rápido",
 "text": "- Painel do Dono, Loja, Arsenal, Configurações e Night abrem em janela própria com menu (PySide6), sem servidor localhost. Janelas do Painel e do Arsenal testadas fora de uma máquina real. - Arsenal: catálogo BlackArch e Kali protegido por senha (só o hash vai na imagem). As ferramentas não vêm instaladas: não cabem na ISO e são instaladas sob demanda. - Conta de dono: criada no próprio aparelho, pela janela do Painel; a imagem não leva conta nem senha de dono. Login também por e-mail. - Boot: menu de 15/20 s para 3 s, sistema compactado com zstd (abre mais rápido, ISO maior), indexação de arquivos desligada. Tempo de boot ainda a medir. - Catálogo: entradas inválidas removidas."
+},
+{
+"source": "docs/HISTORICO_DE_VERSOES.md",
+"title": "v0.10 (2026-12-28): menu de boot sem cronômetro e ferramentas pré-instaladas",
+"text": "- Menu de boot (UEFI e BIOS) espera a escolha, sem contagem regressiva. - A ISO passa a trazer o pacote security-core (nmap, tshark, sqlmap, john, hydra, aircrack-ng e outras), com atalhos no menu que abrem a ajuda de cada ferramenta, sem administrador. As pesadas e o resto do catálogo continuam sob demanda. - ISO dividida em 2 partes: o release leva scripts para juntar. Gravar só a primeira parte não funciona. - Teste de boot ampliado: aceleração KVM, gráficos seguros, pendrive em UEFI e capturas de tela."
 },
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",

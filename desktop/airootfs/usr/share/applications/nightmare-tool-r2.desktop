@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=radare2
+Comment=Engenharia reversa. Use so no que e seu ou com autorizacao
+TryExec=r2
+Exec=konsole --hold -e r2 -h
+Icon=security-medium
+Terminal=false
+Categories=Security;

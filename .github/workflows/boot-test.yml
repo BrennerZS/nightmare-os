@@ -19,7 +19,7 @@ on:
         default: "600"
 
 permissions:
-  contents: read
+  contents: write  # screenshots are pushed to the boot-evidence branch
 
 jobs:
   boot:
@@ -65,7 +65,9 @@ jobs:
       - name: Boot in QEMU (UEFI, then BIOS)
         shell: bash
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; sleep 2
           mkdir -p logs
           accel=tcg
           [[ -w /dev/kvm ]] && accel=kvm
@@ -84,17 +86,23 @@ jobs:
               echo "=== $1: no screendump at ${2}s ==="
             fi
           }
+          cdrom=(-drive file=iso/nightmare.iso,media=cdrom,readonly=on -boot d)
+          media=("${cdrom[@]}")
           run_vm() {
             name="$1"; shift
             rm -f "/tmp/$name.mon"
             qemu-system-x86_64 -machine q35,accel=$accel -cpu max -smp 4 -m 4096 \
               -display none -vga std -serial "file:logs/$name-serial.log" \
               -monitor "unix:/tmp/$name.mon,server,nowait" \
-              -drive file=iso/nightmare.iso,media=cdrom,readonly=on -boot d "$@" &
+              "${media[@]}" "$@" &
             pid=$!
             max="${VM_SECS:-$secs}"; elapsed=0; done_at=0
             while (( elapsed < max )); do
               sleep 1; elapsed=$(( elapsed + 1 ))  # one second steps: this is the boot time measurement
+              if (( elapsed == 20 || elapsed == 40 )) && [[ $name != direct && $name != safe ]]; then
+                (( elapsed == 20 )) && shot "$name" menu
+                echo "sendkey ret" | socat - "UNIX-CONNECT:/tmp/$name.mon" >/dev/null 2>&1
+              fi
               case $elapsed in 15|60|120|300|600) shot "$name" "$elapsed";; esac
               if (( done_at == 0 )) && sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' "logs/$name-serial.log" 2>/dev/null | grep -aqE "Reached target.*(Graphical Interface|Multi-User)|login:"; then
                 done_at=$elapsed; max=$(( elapsed + 240 )); echo "$name: reached a login target at ${elapsed}s"
@@ -147,11 +155,26 @@ jobs:
           echo "volume label: $label"
           VM_SECS=1200 run_vm direct -kernel iso/vmlinuz -initrd iso/initrd \
                  -append "archisobasedir=nightmare archisolabel=$label console=tty0 console=ttyS0,115200 loglevel=6 plymouth.enable=0 systemd.show_status=1 systemd.journald.forward_to_console=1"
-          VM_SECS=180 run_vm uefi -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+          VM_SECS=600 run_vm safe -kernel iso/vmlinuz -initrd iso/initrd \
+                 -append "archisobasedir=nightmare archisolabel=$label nomodeset console=ttyS0,115200 plymouth.enable=0 systemd.journald.forward_to_console=1"
+          VM_SECS=300 run_vm uefi -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
                       -drive if=pflash,format=raw,file=/tmp/OVMF_VARS.fd
-          VM_SECS=180 run_vm bios
+          VM_SECS=300 run_vm bios
+          # Pendrive boot, as on a real PC: the ISO as a USB stick, not as a CD.
+          media=(-drive file=iso/nightmare.iso,format=raw,if=none,id=stick,readonly=on -device qemu-xhci -device usb-storage,drive=stick,bootindex=0)
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/OVMF_USB.fd
+          VM_SECS=300 run_vm usb -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+                      -drive if=pflash,format=raw,file=/tmp/OVMF_USB.fd
           exit 0
-          exit 0
+
+      - name: Publish screenshots to the boot-evidence branch
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ev && cp logs/*.png /tmp/ev/ && rm -f /tmp/ev/*-ocr.png
+          cd /tmp/ev && git init -q && git checkout -q -b boot-evidence
+          git add -A && git -c user.name=boot-test -c user.email=boot-test@users.noreply.github.com commit -qm "boot test $GITHUB_RUN_ID"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" boot-evidence
 
       - name: Upload logs and screenshots
         if: always()

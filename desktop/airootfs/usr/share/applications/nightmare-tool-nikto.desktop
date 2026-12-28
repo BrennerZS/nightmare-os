@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nikto
+Comment=Web: auditoria de servidor proprio. Use so no que e seu ou com autorizacao
+TryExec=nikto
+Exec=konsole --hold -e nikto -Help
+Icon=security-medium
+Terminal=false
+Categories=Security;

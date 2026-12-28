@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Binwalk
+Comment=Forense: analisar firmware. Use so no que e seu ou com autorizacao
+TryExec=binwalk
+Exec=konsole --hold -e binwalk --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

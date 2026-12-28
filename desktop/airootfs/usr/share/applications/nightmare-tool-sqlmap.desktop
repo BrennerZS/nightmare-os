@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=sqlmap
+Comment=Web: teste de injecao SQL autorizado. Use so no que e seu ou com autorizacao
+TryExec=sqlmap
+Exec=konsole --hold -e sqlmap --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

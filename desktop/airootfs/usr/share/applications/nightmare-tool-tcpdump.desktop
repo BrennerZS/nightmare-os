@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=tcpdump
+Comment=Rede: captura de pacotes. Use so no que e seu ou com autorizacao
+TryExec=tcpdump
+Exec=konsole --hold -e tcpdump --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

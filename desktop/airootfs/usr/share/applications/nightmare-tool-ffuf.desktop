@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ffuf
+Comment=Web: busca de caminhos. Use so no que e seu ou com autorizacao
+TryExec=ffuf
+Exec=konsole --hold -e ffuf -h
+Icon=security-medium
+Terminal=false
+Categories=Security;

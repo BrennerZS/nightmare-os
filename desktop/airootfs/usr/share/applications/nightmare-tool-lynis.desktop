@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lynis
+Comment=Defesa: auditar este sistema. Use so no que e seu ou com autorizacao
+TryExec=lynis
+Exec=konsole --hold -e lynis show help
+Icon=security-medium
+Terminal=false
+Categories=Security;

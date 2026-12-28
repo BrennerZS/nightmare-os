@@ -7,6 +7,7 @@ import locale
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 from dataclasses import asdict, dataclass
@@ -86,6 +87,8 @@ def visible(entry: dict[str, str], desktops: set[str]) -> bool:
         return False
     if entry.get("NoDisplay", "").lower() == "true" or entry.get("Hidden", "").lower() == "true":
         return False
+    if entry.get("TryExec") and not shutil.which(entry["TryExec"]):
+        return False  # the tool behind this entry is not installed in this image
     only = {d for d in entry.get("OnlyShowIn", "").split(";") if d}
     not_in = {d for d in entry.get("NotShowIn", "").split(";") if d}
     if only and not (only & desktops):

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=John the Ripper
+Comment=Senhas: auditoria das suas senhas. Use so no que e seu ou com autorizacao
+TryExec=john
+Exec=konsole --hold -e john --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

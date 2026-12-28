@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TShark
+Comment=Rede: analise de pacotes. Use so no que e seu ou com autorizacao
+TryExec=tshark
+Exec=konsole --hold -e tshark --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

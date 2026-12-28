@@ -192,6 +192,10 @@ jobs:
             # Larger ISO: split into parts. Rejoin with: cat <name>.iso.part-* > <name>.iso
             split -b 1900M -d -a 2 "$iso" "$rel/$(basename "$iso").part-"
             (cd "$rel" && sha256sum ./*.part-* > parts.sha256)
+            name="$(basename "$iso")"
+            printf '@echo off\r\ncd /d "%%~dp0"\r\ncopy /b %s.part-00+%s.part-01 %s\r\ncertutil -hashfile %s SHA256\r\ntype %s.sha256\r\npause\r\n' \
+              "$name" "$name" "$name" "$name" "$name" > "$rel/juntar-windows.bat"
+            printf '#!/bin/sh\ncd "$(dirname "$0")" && cat %s.part-* > %s && sha256sum -c %s.sha256\n' "$name" "$name" "$name" > "$rel/juntar-linux-android.sh"
             notes="ISO split into parts (above the 2 GiB release asset limit). Join with: cat nightmare-os-*.iso.part-* > nightmare-os.iso, then verify with the .sha256 file. Built from commit ${GITHUB_SHA}."
           fi
           tag="iso-${{ inputs.edition }}-${GITHUB_RUN_ID}"

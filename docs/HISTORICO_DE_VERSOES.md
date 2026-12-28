@@ -179,6 +179,13 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 - Boot: menu de 15/20 s para 3 s, sistema compactado com zstd (abre mais rápido, ISO maior), indexação de arquivos desligada. Tempo de boot ainda a medir.
 - Catálogo: entradas inválidas removidas.
 
+### v0.10 (2026-12-28): menu de boot sem cronômetro e ferramentas pré-instaladas
+
+- Menu de boot (UEFI e BIOS) espera a escolha, sem contagem regressiva.
+- A ISO passa a trazer o pacote security-core (nmap, tshark, sqlmap, john, hydra, aircrack-ng e outras), com atalhos no menu que abrem a ajuda de cada ferramenta, sem administrador. As pesadas e o resto do catálogo continuam sob demanda.
+- ISO dividida em 2 partes: o release leva scripts para juntar. Gravar só a primeira parte não funciona.
+- Teste de boot ampliado: aceleração KVM, gráficos seguros, pendrive em UEFI e capturas de tela.
+
 ## O que falta
 
 1. Confirmar o desktop Plasma depois do login e guardar a captura de tela como evidência legível.

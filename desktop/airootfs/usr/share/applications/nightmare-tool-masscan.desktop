@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Masscan
+Comment=Rede: varredura de portas. Use so no que e seu ou com autorizacao
+TryExec=masscan
+Exec=konsole --hold -e masscan --help
+Icon=security-medium
+Terminal=false
+Categories=Security;

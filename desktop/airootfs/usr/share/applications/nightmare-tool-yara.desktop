@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=YARA
+Comment=Defesa: achar padroes de malware. Use so no que e seu ou com autorizacao
+TryExec=yara
+Exec=konsole --hold -e yara --help
+Icon=security-medium
+Terminal=false
+Categories=Security;
