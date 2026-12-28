@@ -99,7 +99,14 @@ jobs:
             max="${VM_SECS:-$secs}"; elapsed=0; done_at=0
             while (( elapsed < max )); do
               sleep 1; elapsed=$(( elapsed + 1 ))  # one second steps: this is the boot time measurement
-              if (( elapsed == 20 || elapsed == 40 )) && [[ $name != direct && $name != safe ]]; then
+              # safe-graphics entries are chosen in the real boot menu, by their hotkey
+              if (( elapsed == 20 )) && [[ $name == safe-* ]]; then
+                shot "$name" menu
+                key=s; [[ $name == safe-bios ]] && key=g
+                echo "sendkey $key" | socat - "UNIX-CONNECT:/tmp/$name.mon" >/dev/null 2>&1
+                [[ $name == safe-bios ]] && { sleep 1; echo "sendkey ret" | socat - "UNIX-CONNECT:/tmp/$name.mon" >/dev/null 2>&1; }
+              fi
+              if (( elapsed == 20 || elapsed == 40 )) && [[ $name != direct && $name != safe-* ]]; then
                 (( elapsed == 20 )) && shot "$name" menu
                 echo "sendkey ret" | socat - "UNIX-CONNECT:/tmp/$name.mon" >/dev/null 2>&1
               fi
@@ -155,11 +162,13 @@ jobs:
           echo "volume label: $label"
           VM_SECS=1200 run_vm direct -kernel iso/vmlinuz -initrd iso/initrd \
                  -append "archisobasedir=nightmare archisolabel=$label console=tty0 console=ttyS0,115200 loglevel=6 plymouth.enable=0 systemd.show_status=1 systemd.journald.forward_to_console=1"
-          VM_SECS=600 run_vm safe -kernel iso/vmlinuz -initrd iso/initrd \
-                 -append "archisobasedir=nightmare archisolabel=$label nomodeset console=ttyS0,115200 plymouth.enable=0 systemd.journald.forward_to_console=1"
           VM_SECS=300 run_vm uefi -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
                       -drive if=pflash,format=raw,file=/tmp/OVMF_VARS.fd
           VM_SECS=300 run_vm bios
+          VM_SECS=240 run_vm safe-bios
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/OVMF_SAFE.fd
+          VM_SECS=240 run_vm safe-uefi -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+                      -drive if=pflash,format=raw,file=/tmp/OVMF_SAFE.fd
           # Pendrive boot, as on a real PC: the ISO as a USB stick, not as a CD.
           media=(-drive file=iso/nightmare.iso,format=raw,if=none,id=stick,readonly=on -device qemu-xhci -device usb-storage,drive=stick,bootindex=0)
           cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/OVMF_USB.fd
