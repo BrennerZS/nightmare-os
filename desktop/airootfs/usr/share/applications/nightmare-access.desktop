@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Ativar acesso
+Comment=Para quem recebeu a senha ou o código de liberação
+Exec=nightmare-store arsenal
+Icon=dialog-password
+Terminal=false
+Categories=System;X-Nightmare;
+Keywords=liberar;senha;codigo;

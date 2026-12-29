@@ -115,12 +115,15 @@ def make_server(cat: Catalog, port: int = 0, token: str | None = None, launcher:
                 return self._send(200, (PAGE if opened["ok"] else LOCK_PAGE).encode(), "text/html; charset=utf-8")
             if not opened["ok"]:
                 return self._json({"error": "arsenal bloqueado"}, 403)
+            # without the release, the store does not list the security repositories at all
+            hidden = not arsenal and access.locked(["blackarch"])
+            shown = (lambda e: not access.locked(e.sources)) if hidden else (lambda e: True)
             if segs == ["api", "search"]:
                 try:
                     off = max(0, int(one("offset", "0")))
                 except ValueError:
                     off = 0
-                rows = cat.search(one("q")[:100], one("category")[:60], "", one("source")[:20], 0)
+                rows = [e for e in cat.search(one("q")[:100], one("category")[:60], "", one("source")[:20], 0) if shown(e)]
                 if one("only") == "installable":
                     rows = [e for e in rows if e.installable]
                 return self._json({"total": len(rows), "items": [card(e) for e in rows[off:off + PAGE_SIZE]]})

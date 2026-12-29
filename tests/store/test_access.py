@@ -74,3 +74,13 @@ def _rest():
         if f.name not in ("name", "sources", "status", "installable") and f.default is dataclasses.MISSING and f.default_factory is dataclasses.MISSING:
             out[f.name] = ""
     return out
+
+
+def test_reveal_menu_adds_each_security_entry_once(tmp_path):
+    hidden, apps = tmp_path / "hidden", tmp_path / "apps"
+    hidden.mkdir()
+    apps.mkdir()
+    (hidden / "nightmare-tool-nmap.desktop").write_text("[Desktop Entry]\n")
+    assert access.reveal_menu(hidden, apps) == 1
+    assert (apps / "nightmare-tool-nmap.desktop").read_text() == "[Desktop Entry]\n"
+    assert access.reveal_menu(hidden, apps) == 0

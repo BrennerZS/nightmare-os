@@ -22,6 +22,8 @@ CONFIG = Path("/etc/nightmare/access.json")
 PUBKEY = Path("/etc/nightmare/access.pub")
 GRANT = Path("/var/lib/nightmare/access-grant")
 IDS = Path("/var/lib/nightmare/account-ids.json")
+MENU_HIDDEN = Path("/usr/share/nightmare/arsenal-menu")  # security entries wait here until released
+MENU_APPS = Path("/usr/share/applications")
 REASON = "liberada sob solicitacao: peca o codigo pelo WhatsApp (veja 'nightmare-store access')"
 
 
@@ -115,6 +117,17 @@ def local_ids() -> set[str]:
         return set()
 
 
+def reveal_menu(hidden: Path | None = None, apps: Path | None = None) -> int:
+    """Puts the security entries in the application menu (root, after the release). Returns how many were added."""
+    added = 0
+    for entry in sorted((hidden or MENU_HIDDEN).glob("*.desktop")):
+        target = (apps or MENU_APPS) / entry.name
+        if not target.exists():
+            target.symlink_to(entry)
+            added += 1
+    return added
+
+
 def unlock(code: str) -> str:
     """Accepts the Arsenal password or a signed code; returns who it was released for."""
     if password_ok(code):
@@ -127,4 +140,5 @@ def unlock(code: str) -> str:
     GRANT.parent.mkdir(parents=True, exist_ok=True)
     GRANT.write_text(grant + "\n", encoding="utf-8")
     GRANT.chmod(0o644)
+    reveal_menu()
     return who

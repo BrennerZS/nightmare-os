@@ -52,7 +52,8 @@ def missing_libs(root, binary):
 
 def main(root):
     problems, checked = [], 0
-    for desktop in sorted((root / "usr/share/applications").rglob("*.desktop")):
+    folders = ("usr/share/applications", "usr/share/nightmare/arsenal-menu")
+    for desktop in sorted(p for folder in folders for p in (root / folder).rglob("*.desktop") if not (p.is_symlink() and folder == folders[0] and "arsenal-menu" in str(p.readlink()))):
         values = entry(desktop)
         if values.get("NoDisplay") == "true" or values.get("Hidden") == "true" or values.get("Type") != "Application":
             continue

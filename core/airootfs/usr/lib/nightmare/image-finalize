@@ -117,6 +117,23 @@ step_services() {
     fi
 }
 
+step_arsenal_menu() {
+    # Security tools appear in the menu only after the release (see nightmare_store/access.py).
+    # This hides menu entries; it is not a security barrier: the programs stay runnable from a terminal.
+    grep -q '"security_tools": *"on-request"' /etc/nightmare/access.json 2>/dev/null || return 0
+    local entry hidden=/usr/share/nightmare/arsenal-menu
+    install -d -m 755 "$hidden"
+    for entry in /usr/share/applications/*.desktop; do
+        [[ -e $entry ]] || continue
+        case ${entry##*/} in
+            nightmare-access.desktop) continue ;;
+            nightmare-arsenal.desktop | nightmare-tool-*.desktop) ;;
+            *) grep -q '^Categories=.*Security' "$entry" || continue ;;
+        esac
+        mv "$entry" "$hidden/"
+    done
+}
+
 step_checks() {
     if grep -rEq -- '--autologin|[[:space:]]-a[[:space:]]' /etc/systemd/system/getty@.service.d 2>/dev/null; then
         die "automatic login is configured"
@@ -153,6 +170,7 @@ main() {
     step_sddm_greeter
     step_plymouth
     step_services
+    step_arsenal_menu
     step_checks
     step_initramfs
     step_cleanup
