@@ -11,6 +11,8 @@ exec docker run --rm --privileged \
     -e NM_EDITION -e NM_PRODUCTION_MODE -e NM_TIERS \
     archlinux:latest bash -euo pipefail -c '
         pacman -Syu --noconfirm archiso python git base-devel libarchive gnupg curl grub
+        # Steam and the 32-bit libraries live in [multilib], which the container image leaves disabled.
+        grep -q "^\[multilib\]" /etc/pacman.conf || printf "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n" >>/etc/pacman.conf
         bash scripts/setup-blackarch-host.sh
         pacman -Syy --noconfirm
         bash scripts/build.sh
