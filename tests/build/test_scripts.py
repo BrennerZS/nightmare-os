@@ -51,7 +51,7 @@ def test_build_pipeline_passes_below_the_limit_and_writes_checksum(tmp_path: Pat
 
 @pytest.mark.skipif(os.geteuid() != 0, reason="build.sh requires root like mkarchiso")
 def test_build_fails_when_the_iso_is_one_byte_over_the_limit(tmp_path: Path):
-    env = make_build_env(tmp_path, 4_000_000_001)
+    env = make_build_env(tmp_path, 5_000_000_001)
     r = run(["bash", str(SCRIPTS / "build.sh")], env)
     assert r.returncode != 0 and "size gate failed" in r.stderr
     assert not list((tmp_path / "o").glob("*.sha256")), "no checksum is published for a rejected ISO"
@@ -59,7 +59,7 @@ def test_build_fails_when_the_iso_is_one_byte_over_the_limit(tmp_path: Path):
 
 @pytest.mark.skipif(os.geteuid() != 0, reason="build.sh requires root like mkarchiso")
 def test_build_accepts_exactly_the_limit(tmp_path: Path):
-    env = make_build_env(tmp_path, 4_000_000_000)
+    env = make_build_env(tmp_path, 5_000_000_000)
     assert run(["bash", str(SCRIPTS / "build.sh")], env).returncode == 0
 
 

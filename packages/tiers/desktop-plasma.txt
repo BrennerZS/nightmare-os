@@ -36,7 +36,7 @@ virtualbox-guest-utils
 open-vm-tools
 spice-vdagent
 
-# extras for a complete desktop (4 GB limit allows them; sizes unmeasured)
+# extras for a complete desktop (5 GB limit allows them; sizes unmeasured)
 spectacle
 ark
 plasma-systemmonitor
@@ -61,3 +61,16 @@ bluez   # Bluetooth stack.
 bluez-utils   # Bluetooth command line tools.
 bluedevil   # Bluetooth settings in Plasma.
 partitionmanager   # Disk and partition manager; changes need administrator approval.
+# games (multilib is enabled in core/pacman.conf)
+steam   # Steam client; the games and the rest of the client download on first run.
+lib32-mesa   # 32-bit OpenGL for games.
+vulkan-radeon   # Vulkan driver (AMD).
+lib32-vulkan-radeon   # 32-bit Vulkan driver (AMD).
+vulkan-intel   # Vulkan driver (Intel).
+lib32-vulkan-intel   # 32-bit Vulkan driver (Intel).
+gamemode   # Performance mode while a game runs.
+lib32-gamemode   # 32-bit GameMode library.
+mangohud   # FPS and usage overlay.
+wine   # Runs Windows programs.
+winetricks   # Helper for Wine components.
+lutris   # Game launcher.

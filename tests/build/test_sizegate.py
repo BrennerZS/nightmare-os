@@ -1,4 +1,4 @@
-"""The 4,000,000,000 byte rule: the build must FAIL above it, pass at or below it."""
+"""The 5,000,000,000 byte rule: the build must FAIL above it, pass at or below it."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import pytest
 from nightmare_build import sizegate
 from nightmare_build.config import PROJECT_MAX_BYTES
 
-LIMIT = 4_000_000_000
+LIMIT = 5_000_000_000
 
 
 def sparse(path, size: int):
@@ -27,7 +27,7 @@ def test_project_limit_is_five_billion_bytes():
     [
         (1, "ok", 0),
         (LIMIT - 1, "ok", 0),
-        (LIMIT, "ok", 0),  # inclusive: exactly 4,000,000,000 bytes is allowed
+        (LIMIT, "ok", 0),  # inclusive: exactly 5,000,000,000 bytes is allowed
         (LIMIT + 1, "too_big", 3),
         (LIMIT * 2, "too_big", 3),
     ],
@@ -79,7 +79,7 @@ def test_estimate_is_never_zero_and_validates_input():
 
 
 def test_format_bytes_contains_exact_number():
-    assert "4000000000 bytes" in sizegate.format_bytes(LIMIT)
+    assert "5000000000 bytes" in sizegate.format_bytes(LIMIT)
     assert sizegate.format_bytes(0).startswith("0.00 B")
 
 

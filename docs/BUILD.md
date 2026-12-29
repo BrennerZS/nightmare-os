@@ -34,7 +34,7 @@ In a live boot without persistence a changed password is lost at reboot. Optiona
 
 ## Size limit
 
-The ISO must be at most **4,000,000,000 bytes**. The build fails with exit code 3 (over the limit), 4 or 5 (file problems) above it; the limit may be lowered through `NM_MAX_BYTES` but never raised. Nothing is removed silently: heavy tools live in tiers that are installed on demand. After a build, `nightmare-os-*.md` and `.json` list every package with its size and repository.
+The ISO must be at most **5,000,000,000 bytes**. The build fails with exit code 3 (over the limit), 4 or 5 (file problems) above it; the limit may be lowered through `NM_MAX_BYTES` but never raised. Nothing is removed silently: heavy tools live in tiers that are installed on demand. After a build, `nightmare-os-*.md` and `.json` list every package with its size and repository.
 
 ## Status of this document
 

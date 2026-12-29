@@ -19,8 +19,8 @@ VALID_BOOTMODES = ("bios.syslinux", "uefi.grub", "uefi.systemd-boot")
 VALID_EDITIONS = ("dev", "production")
 VALID_PRODUCTION_MODES = ("wizard", "individual")
 
-# The 4 GB rule is the owner's (2026-12-27; the first brief said 5 GB). Environment overrides may only tighten it.
-PROJECT_MAX_BYTES = 4_000_000_000
+# The 5 GB rule is the owner's (5 GB again since 2026-12-29, to fit Steam; 4 GB from 2026-12-27). Environment overrides may only tighten it.
+PROJECT_MAX_BYTES = 5_000_000_000
 
 
 class ConfigError(ValueError):
