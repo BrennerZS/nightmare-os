@@ -1103,7 +1103,7 @@
       "membership": "unverified",
       "in_default_iso": true,
       "dual_use": false,
-      "note": "Text editor."
+      "note": "Text editor; the package also ships KWrite, the simple editor."
     },
     {
       "package": "okular",
@@ -1296,18 +1296,6 @@
       "in_default_iso": true,
       "dual_use": false,
       "note": "System settings."
-    },
-    {
-      "package": "kwrite",
-      "tier": "desktop-plasma",
-      "origin": "arch",
-      "category": "desktop-app",
-      "docs": "https://archlinux.org/packages/?name=kwrite",
-      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
-      "membership": "unverified",
-      "in_default_iso": true,
-      "dual_use": false,
-      "note": "Simple text editor."
     },
     {
       "package": "kdeconnect",
