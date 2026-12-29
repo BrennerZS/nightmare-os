@@ -5,6 +5,7 @@ Usage: sudo python3 -I scripts/check_image_apps.py <image root>
 Reports programs that do not exist, shared libraries that do not resolve and
 dangling systemd links. It does not open any window.
 """
+import os
 import shlex
 import subprocess
 import sys
@@ -80,7 +81,7 @@ def main(root):
     for link in sorted((root / "etc/systemd/system").rglob("*")):
         if link.is_symlink() and link.parent.suffix in (".wants", ".requires"):
             target = str(link.readlink())
-            if target != "/dev/null" and resolve(root, target if target.startswith("/") else str((link.parent / target).relative_to(root))) is None:
+            if target != "/dev/null" and resolve(root, target if target.startswith("/") else "/" + os.path.normpath(link.parent.relative_to(root) / target)) is None:
                 problems.append(f"enabled unit without a file: {link.name}")
     print(f"menu entries checked: {checked}")
     for problem in problems:

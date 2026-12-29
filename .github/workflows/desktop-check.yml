@@ -39,13 +39,17 @@ jobs:
           accel=tcg; [ -w /dev/kvm ] && accel=kvm
           xorriso -osirrox on -indev iso/base.iso -extract /boot/grub/grub.cfg iso/grub.orig
           chmod u+w iso/grub.orig
-          variant() {  # name, gfxpayload
-            python3 - "$2" <<'PY'
+          variant() {  # name, gfxpayload, extra kernel options, keep nomodeset (1/0)
+            python3 - "$2" "$3" "$4" <<'PY'
           import sys
+          payload, extra, keep = sys.argv[1:]
           s = open('iso/grub.orig').read()
           i = s.index("'nightmare-safe' {"); j = s.index("initrd", i)
-          block = s[i:j].replace("set gfxpayload=keep", "set gfxpayload=" + sys.argv[1]).replace("nomodeset", "nomodeset console=tty0 console=ttyS0,115200")
-          open('iso/grub.cfg', 'w').write(s[:i] + block + s[j:])
+          block = s[i:j].replace("set gfxpayload=keep", "set gfxpayload=" + payload)
+          block = block.replace("nomodeset", ("nomodeset " if keep == "1" else "") + "console=tty0 console=ttyS0,115200 " + extra)
+          s = s[:i] + block + s[j:]
+          s = s.replace("set default=nightmare\n", "set default=nightmare-safe\n").replace("set timeout=-1", "set timeout=3")
+          open('iso/grub.cfg', 'w').write(s)
           PY
             rm -f "iso/$1.iso"
             xorriso -indev iso/base.iso -outdev "iso/$1.iso" -boot_image any replay -update iso/grub.cfg /boot/grub/grub.cfg
@@ -61,26 +65,19 @@ jobs:
           type_word() { for c in $(echo "$2" | grep -o .); do case $c in [A-Z]) key "$1" "shift-${c,,}";; *) key "$1" "$c";; esac; done; }
           shot() { echo "screendump /tmp/$1.ppm" | socat - "UNIX-CONNECT:/tmp/$1.mon" >/dev/null; sleep 3; pnmtopng "/tmp/$1.ppm" > "logs/$1-$2.png"; }
 
-          start desktop iso/base.iso
-          sleep 20; key desktop ret; sleep 90; shot desktop login
-          # the dev edition's public first-access account
-          type_word desktop Secret; key desktop ret; type_word desktop Legion; key desktop ret
-          sleep 60; shot desktop session
-          key desktop meta_l; sleep 15; shot desktop menu
-          kill $pid; wait $pid
-
-          for v in "safe1024 1024x768x32" "safe1280 1280x800x32" "safeauto auto"; do
-            set -- $v; variant "$1" "$2"; name=$1
-            start "$name" "iso/$name.iso"
-            sleep 20; key "$name" s; sleep 90; shot "$name" screen
+          run_variant() {
+            name=$1; variant "$@"; start "$name" "iso/$name.iso"
+            sleep 25; shot "$name" early; sleep 80; shot "$name" screen
             kill $pid; wait $pid; rm "iso/$name.iso"
-            echo "=== $name"; grep -aiE "simpledrm|efifb|framebuffer|drm|kwin|greeter" "logs/$name-serial.log" | cut -c1-200 | head -30
-          done
+          }
+          run_variant keep keep "" 1
+          run_variant text text "" 1
+          run_variant nonouveau keep "nouveau.modeset=0 modprobe.blacklist=nouveau" 0
           exit 0
       - name: Publish evidence
         if: always()
         run: |
-          mkdir -p /tmp/ev && cp logs/*.png logs/apps.txt /tmp/ev/
+          mkdir -p /tmp/ev && cp logs/*.png logs/apps.txt logs/*serial.log /tmp/ev/
           cd /tmp/ev && git init -q && git checkout -q -b desktop-evidence
           git add -A && git -c user.name=desktop-check -c user.email=desktop-check@users.noreply.github.com commit -qm "desktop check $GITHUB_RUN_ID"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" desktop-evidence

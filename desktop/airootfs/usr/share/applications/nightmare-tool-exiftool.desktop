@@ -2,8 +2,8 @@
 Type=Application
 Name=ExifTool
 Comment=Forense: metadados de arquivos
-TryExec=exiftool
-Exec=konsole --hold -e exiftool --help
+TryExec=/usr/bin/vendor_perl/exiftool
+Exec=konsole --hold -e /usr/bin/vendor_perl/exiftool --help
 Icon=security-medium
 Terminal=false
 Categories=Security;
