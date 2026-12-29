@@ -599,13 +599,13 @@
     },
     {
       "package": "rust",
-      "tier": "development-extended",
+      "tier": "development-core",
       "origin": "arch",
       "category": "development",
       "docs": "https://archlinux.org/packages/?name=rust",
       "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
       "membership": "unverified",
-      "in_default_iso": false
+      "in_default_iso": true
     },
     {
       "package": "go",
@@ -619,13 +619,13 @@
     },
     {
       "package": "jdk-openjdk",
-      "tier": "development-extended",
+      "tier": "development-core",
       "origin": "arch",
       "category": "development",
       "docs": "https://archlinux.org/packages/?name=jdk-openjdk",
       "evidence": "not verified offline: no BlackArch PKGBUILD and not in blackarch-officials; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
       "membership": "unverified",
-      "in_default_iso": false
+      "in_default_iso": true
     },
     {
       "package": "typescript",
@@ -1284,6 +1284,114 @@
       "in_default_iso": true,
       "dual_use": true,
       "note": "Network analysis in an own lab."
+    },
+    {
+      "package": "systemsettings",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop-app",
+      "docs": "https://archlinux.org/packages/?name=systemsettings",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "System settings."
+    },
+    {
+      "package": "kwrite",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop-app",
+      "docs": "https://archlinux.org/packages/?name=kwrite",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Simple text editor."
+    },
+    {
+      "package": "kdeconnect",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop-app",
+      "docs": "https://archlinux.org/packages/?name=kdeconnect",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Phone and desktop integration."
+    },
+    {
+      "package": "bluez",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop-app",
+      "docs": "https://archlinux.org/packages/?name=bluez",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Bluetooth stack."
+    },
+    {
+      "package": "bluez-utils",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop-app",
+      "docs": "https://archlinux.org/packages/?name=bluez-utils",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Bluetooth command line tools."
+    },
+    {
+      "package": "bluedevil",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop-app",
+      "docs": "https://archlinux.org/packages/?name=bluedevil",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Bluetooth settings in Plasma."
+    },
+    {
+      "package": "partitionmanager",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop-app",
+      "docs": "https://archlinux.org/packages/?name=partitionmanager",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Disk and partition manager; changes need administrator approval."
+    },
+    {
+      "package": "php",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=php",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "note": "PHP interpreter.",
+      "dual_use": false
+    },
+    {
+      "package": "podman",
+      "tier": "development-core",
+      "origin": "arch",
+      "category": "development",
+      "docs": "https://archlinux.org/packages/?name=podman",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "note": "Rootless containers.",
+      "dual_use": false
     }
   ]
 }

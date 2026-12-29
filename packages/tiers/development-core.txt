@@ -20,3 +20,7 @@ python-pip
 nodejs
 npm
 sqlite
+rust   # Rust compiler and Cargo.
+jdk-openjdk   # Java development kit.
+php   # PHP interpreter.
+podman   # Rootless containers.

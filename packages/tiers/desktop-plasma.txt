@@ -55,3 +55,10 @@ mpv                      # Video and music player.
 fastfetch                # System summary in the terminal.
 htop                     # Process monitor.
 unzip                    # Zip archives.
+systemsettings   # System settings.
+kwrite   # Simple text editor.
+kdeconnect   # Phone and desktop integration.
+bluez   # Bluetooth stack.
+bluez-utils   # Bluetooth command line tools.
+bluedevil   # Bluetooth settings in Plasma.
+partitionmanager   # Disk and partition manager; changes need administrator approval.

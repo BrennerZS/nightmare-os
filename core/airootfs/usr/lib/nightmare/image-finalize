@@ -102,6 +102,9 @@ step_services() {
     else
         systemctl set-default multi-user.target >/dev/null
     fi
+    if [[ -e /usr/lib/systemd/system/bluetooth.service ]]; then
+        systemctl enable bluetooth.service >/dev/null
+    fi
     # NetworkManager pulls in wait-online, which holds the boot until a network answers. The desktop does not need it.
     systemctl mask NetworkManager-wait-online.service >/dev/null
     local unit
