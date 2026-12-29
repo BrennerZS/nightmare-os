@@ -1,0 +1,86 @@
+name: desktop-check
+
+# Temporary: tries UEFI safe-graphics variants and a real desktop login on a released ISO.
+on:
+  push:
+    branches: [sovereign]
+    paths: [".github/workflows/desktop-check.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: iso-dev-52397827119
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the ISO and tools
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 ovmf xorriso socat netpbm
+          mkdir -p iso logs && gh release download "$TAG" -D iso -p '*.iso.part-*'
+          cat iso/*.part-* > iso/base.iso && rm iso/*.part-*
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Check menu entries and services inside the image
+        run: |
+          xorriso -osirrox on -indev iso/base.iso -extract /nightmare/x86_64/airootfs.sfs iso/root.sfs
+          sudo mkdir -p /mnt/root && sudo mount -o loop,ro -t squashfs iso/root.sfs /mnt/root
+          sudo python3 -I scripts/check_image_apps.py /mnt/root | tee logs/apps.txt || true
+          sudo umount /mnt/root && rm iso/root.sfs
+      - name: Desktop login and safe-graphics variants
+        run: |
+          set +e
+          accel=tcg; [ -w /dev/kvm ] && accel=kvm
+          xorriso -osirrox on -indev iso/base.iso -extract /boot/grub/grub.cfg iso/grub.orig
+          chmod u+w iso/grub.orig
+          variant() {  # name, gfxpayload
+            python3 - "$2" <<'PY'
+          import sys
+          s = open('iso/grub.orig').read()
+          i = s.index("'nightmare-safe' {"); j = s.index("initrd", i)
+          block = s[i:j].replace("set gfxpayload=keep", "set gfxpayload=" + sys.argv[1]).replace("nomodeset", "nomodeset console=tty0 console=ttyS0,115200")
+          open('iso/grub.cfg', 'w').write(s[:i] + block + s[j:])
+          PY
+            rm -f "iso/$1.iso"
+            xorriso -indev iso/base.iso -outdev "iso/$1.iso" -boot_image any replay -update iso/grub.cfg /boot/grub/grub.cfg
+          }
+          start() {  # name, iso
+            cp /usr/share/OVMF/OVMF_VARS_4M.fd "/tmp/$1.fd"
+            qemu-system-x86_64 -machine q35,accel=$accel -cpu max -smp 4 -m 4096 -display none -vga std \
+              -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive "if=pflash,format=raw,file=/tmp/$1.fd" \
+              -drive "file=$2,media=cdrom,readonly=on" -serial "file:logs/$1-serial.log" \
+              -monitor "unix:/tmp/$1.mon,server,nowait" & pid=$!
+          }
+          key() { echo "sendkey $2" | socat - "UNIX-CONNECT:/tmp/$1.mon" >/dev/null; sleep 0.3; }
+          type_word() { for c in $(echo "$2" | grep -o .); do case $c in [A-Z]) key "$1" "shift-${c,,}";; *) key "$1" "$c";; esac; done; }
+          shot() { echo "screendump /tmp/$1.ppm" | socat - "UNIX-CONNECT:/tmp/$1.mon" >/dev/null; sleep 3; pnmtopng "/tmp/$1.ppm" > "logs/$1-$2.png"; }
+
+          start desktop iso/base.iso
+          sleep 20; key desktop ret; sleep 90; shot desktop login
+          # the dev edition's public first-access account
+          type_word desktop Secret; key desktop ret; type_word desktop Legion; key desktop ret
+          sleep 60; shot desktop session
+          key desktop meta_l; sleep 15; shot desktop menu
+          kill $pid; wait $pid
+
+          for v in "safe1024 1024x768x32" "safe1280 1280x800x32" "safeauto auto"; do
+            set -- $v; variant "$1" "$2"; name=$1
+            start "$name" "iso/$name.iso"
+            sleep 20; key "$name" s; sleep 90; shot "$name" screen
+            kill $pid; wait $pid; rm "iso/$name.iso"
+            echo "=== $name"; grep -aiE "simpledrm|efifb|framebuffer|drm|kwin|greeter" "logs/$name-serial.log" | cut -c1-200 | head -30
+          done
+          exit 0
+      - name: Publish evidence
+        if: always()
+        run: |
+          mkdir -p /tmp/ev && cp logs/*.png logs/apps.txt /tmp/ev/
+          cd /tmp/ev && git init -q && git checkout -q -b desktop-evidence
+          git add -A && git -c user.name=desktop-check -c user.email=desktop-check@users.noreply.github.com commit -qm "desktop check $GITHUB_RUN_ID"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" desktop-evidence
