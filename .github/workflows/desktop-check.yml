@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: iso-dev-52397827119
+      TAG: iso-dev-52749791282
     steps:
       - uses: actions/checkout@v4
       - name: Fetch the ISO and tools
@@ -65,14 +65,18 @@ jobs:
           type_word() { for c in $(echo "$2" | grep -o .); do case $c in [A-Z]) key "$1" "shift-${c,,}";; *) key "$1" "$c";; esac; done; }
           shot() { echo "screendump /tmp/$1.ppm" | socat - "UNIX-CONNECT:/tmp/$1.mon" >/dev/null; sleep 3; pnmtopng "/tmp/$1.ppm" > "logs/$1-$2.png"; }
 
-          run_variant() {
-            name=$1; variant "$@"; start "$name" "iso/$name.iso"
-            sleep 25; shot "$name" early; sleep 80; shot "$name" screen
-            kill $pid; wait $pid; rm "iso/$name.iso"
-          }
-          run_variant keep keep "" 1
-          run_variant text text "" 1
-          run_variant nonouveau keep "nouveau.modeset=0 modprobe.blacklist=nouveau" 0
+          # default boot entry, then a real login with the public dev account
+          s=$(sed 's/set timeout=-1/set timeout=3/' iso/grub.orig); printf '%s\n' "$s" > iso/grub.cfg
+          xorriso -indev iso/base.iso -outdev iso/desk.iso -boot_image any replay -update iso/grub.cfg /boot/grub/grub.cfg
+          start desk iso/desk.iso
+          sleep 100; shot desk 1-login
+          sleep 13; shot desk 2-login-next-art
+          type_word desk Secret; key desk ret; type_word desk Legion; key desk ret
+          sleep 90; shot desk 3-desktop
+          key desk meta_l; sleep 6; shot desk 4-menu
+          type_word desk steam; sleep 4; shot desk 5-search-steam
+          key desk esc; key desk esc; sleep 2; key desk meta_l-l; sleep 8; shot desk 6-lock
+          kill $pid; wait $pid
           exit 0
       - name: Publish evidence
         if: always()
