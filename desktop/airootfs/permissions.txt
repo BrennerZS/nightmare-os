@@ -3,3 +3,4 @@
 /usr/bin/nightmare-settings 0:0:755
 /usr/bin/nightmare-tour 0:0:755
 /usr/bin/nightmare-android 0:0:755
+/usr/bin/nightmare-performance 0:0:755

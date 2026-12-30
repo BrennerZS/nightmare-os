@@ -74,3 +74,4 @@ mangohud   # FPS and usage overlay.
 wine   # Runs Windows programs.
 winetricks   # Helper for Wine components.
 lutris   # Game launcher.
+zram-generator   # Compressed swap in RAM.

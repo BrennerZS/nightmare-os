@@ -69,44 +69,90 @@ def konsole_profile() -> str:
     return "[Appearance]\nColorScheme=Nightmare\n\n[General]\nName=Nightmare\nParent=FALLBACK/\n\n[Scrolling]\nHistorySize=10000\n"
 
 
-def _field(w: int, h: int) -> Image.Image:
-    """Graphite field with a barely visible engineering grid."""
+def _noise(w: int, h: int, cells: int, seed: int):
+    """Smooth value noise in 0..1, deterministic for a given seed."""
+    import numpy as np
+
+    small = np.random.RandomState(seed).randint(0, 256, (max(2, cells * h // w + 2), cells), np.uint8)
+    return np.asarray(Image.fromarray(small, "L").resize((w, h), Image.BICUBIC), np.float32) / 255.0
+
+
+def _storm(w: int, h: int, seed: int, cx: float, cy: float) -> Image.Image:
+    """Red storm sky: layered clouds, hot light behind (cx, cy) and light rays leaving that point."""
+    import numpy as np
+
+    n = sum(_noise(w, h, cells, seed + i) * amp for i, (cells, amp) in enumerate(((5, 0.55), (11, 0.27), (26, 0.12), (60, 0.06))))
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    dx, dy = (xx - cx) / h, (yy - cy) / h
+    dist = np.sqrt(dx * dx + dy * dy)
+    ang = np.arctan2(dy, dx)
+    rays = np.clip(np.sin(ang * 11 + seed) * np.sin(ang * 23 + 1.7) * 1.6, 0, 1) * np.clip(1 - dist / 1.15, 0, 1) * np.clip(dist * 2.6 - 0.35, 0, 1)
+    cloud = np.clip((n - 0.42) * 2.4, 0, 1)
+    light = np.exp(-(dist / 0.55) ** 2)
+    heat = np.clip(cloud * (0.30 + 0.50 * light) + light * 0.46 + rays * 0.20, 0, 0.86)
+    stops = np.array([0.0, 0.25, 0.50, 0.74, 0.90, 1.0], np.float32)
+    ramp = np.array([(7, 4, 4), (38, 6, 10), (112, 12, 28), (214, 32, 48), (255, 112, 34), (255, 196, 118)], np.float32)
+    img = np.stack([np.interp(heat, stops, ramp[:, k]) for k in range(3)], axis=-1)
+    return Image.fromarray(np.clip(img + 0.5, 0, 255).astype(np.uint8), "RGB")
+
+
+def _peaks(img: Image.Image, seed: int) -> Image.Image:
+    """Three layers of jagged black mountains with a glowing rim."""
+    import random
+
+    w, h = img.size
     s = h / 1080
-    img = Image.new("RGB", (w, h), rgb("black"))
-    d = ImageDraw.Draw(img)
-    for y in range(h):  # black at the top, lifted steel near the bottom
-        t = y / h
-        k = (t ** 1.8) * 0.28
-        d.line([(0, y), (w, y)], fill=tuple(int(a + (b - a) * k) for a, b in zip(rgb("black"), rgb("gray"))))
-    step = int(36 * s)
-    for x in range(0, w, step):
-        d.line([(x, 0), (x, h)], fill=(18, 18, 18), width=1)
-    for y in range(0, h, step):
-        d.line([(0, y), (w, y)], fill=(18, 18, 18), width=1)
+    for layer, (base, height, fill, rim) in enumerate(((0.80, 0.15, (30, 6, 9), (190, 40, 46)), (0.87, 0.14, (16, 4, 6), (227, 38, 54)), (0.95, 0.12, (6, 4, 4), (255, 120, 31)))):
+        rnd = random.Random(seed * 10 + layer)
+        pts = [(x, h * base - rnd.random() * h * height) for x in (w * i / 8 for i in range(9))]
+        for level in range(1, 6):  # midpoint displacement: rocky ridges instead of a saw blade
+            rough = h * height * 0.55 / (1.9 ** level)
+            finer = [pts[0]]
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                finer += [((x0 + x1) / 2, (y0 + y1) / 2 + rnd.uniform(-rough, rough)), (x1, y1)]
+            pts = finer
+        glow = Image.new("RGB", (w, h))
+        ImageDraw.Draw(glow).line(pts, fill=rim, width=max(2, int(6 * s)))
+        img = ImageChops.screen(img, glow.filter(ImageFilter.GaussianBlur(7 * s)))
+        d = ImageDraw.Draw(img)
+        d.polygon([(0, h), *pts, (w, h)], fill=fill)
+        d.line(pts, fill=rim, width=max(1, int(2 * s)))
     return img
 
 
-def scene(w: int, h: int, seed: int = 7, emblem_at: tuple[float, float] | None = (0.5, 0.47), emblem_scale: float = 0.70, show_emblem: bool = True) -> Image.Image:
-    """Dark graphite field with the NIGHTMARE OS emblem and a red glow behind it, a thin red service
-    band at the bottom, and a vignette. Palette hues only. With show_emblem=False only the glow is drawn
-    (the login screen puts the emblem on top as separate, animated layers)."""
+def _sparks(img: Image.Image, seed: int, count: int = 260) -> Image.Image:
+    import random
+
+    w, h = img.size
     s = h / 1080
-    img = _field(w, h).convert("RGBA")
-    if emblem_at is not None:
+    rnd = random.Random(seed)
+    sharp = Image.new("RGB", (w, h))
+    d = ImageDraw.Draw(sharp)
+    for _ in range(count):
+        x, y = rnd.random() * w, h - rnd.random() ** 1.7 * h * 0.95
+        r = (rnd.random() ** 3 * 2.8 + 0.6) * s
+        length = r * rnd.uniform(1.0, 5.0)
+        col = rnd.choice([(255, 196, 118), (255, 120, 31), (227, 38, 54)])
+        d.line([(x, y), (x + length * 0.5, y - length)], fill=col, width=max(1, int(r)))
+    img = ImageChops.add(img, sharp.filter(ImageFilter.GaussianBlur(5 * s)))
+    return ImageChops.add(img, sharp)
+
+
+def scene(w: int, h: int, seed: int = 7, emblem_at: tuple[float, float] | None = (0.5, 0.45), emblem_scale: float = 0.66, show_emblem: bool = True) -> Image.Image:
+    """Red storm over jagged peaks with the NIGHTMARE OS emblem in front of the light. With
+    show_emblem=False the emblem is left out (the login screen animates it as separate layers)."""
+    ex, ey = emblem_at if emblem_at is not None else (0.5, 0.45)
+    cx, cy = w * ex, h * ey
+    img = _sparks(_peaks(_storm(w, h, seed, cx, cy - h * 0.04), seed), seed)
+    if emblem_at is not None and show_emblem:
         size = int(h * emblem_scale)
-        cx, cy = w * emblem_at[0], h * emblem_at[1]
-        img.alpha_composite(emblem.radial_glow(w, h, cx, cy - size * 0.08, size * 0.75, rgb("red-dark"), 0.34))
-        if show_emblem:
-            sq = emblem.square(size)
-            img.alpha_composite(sq, (int(cx - size / 2), int(cy - size / 2)))
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, h - int(10 * s), w, h - int(8 * s)], fill=rgb("red-dark"))
-    d.rectangle([0, h - int(8 * s), w, h], fill=rgb("black"))
-    img = img.convert("RGB")
+        rgba = img.convert("RGBA")
+        rgba.alpha_composite(emblem.radial_glow(w, h, cx, cy, size * 0.55, rgb("black"), 0.78))
+        rgba.alpha_composite(emblem.square(size), (int(cx - size / 2), int(cy - size / 2)))
+        img = rgba.convert("RGB")
     vig = Image.new("L", (w, h), 0)
-    vd = ImageDraw.Draw(vig)
-    vd.ellipse([-w * 0.15, -h * 0.25, w * 1.15, h * 1.25], fill=255)
-    vig = vig.filter(ImageFilter.GaussianBlur(int(180 * s)))
+    ImageDraw.Draw(vig).ellipse([-w * 0.12, -h * 0.20, w * 1.12, h * 1.35], fill=255)
+    vig = vig.filter(ImageFilter.GaussianBlur(int(170 * h / 1080)))
     return Image.composite(img, Image.new("RGB", (w, h), rgb("black")), vig)
 
 

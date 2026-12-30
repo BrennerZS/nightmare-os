@@ -1524,6 +1524,18 @@
       "in_default_iso": true,
       "dual_use": false,
       "note": "Game launcher."
+    },
+    {
+      "package": "zram-generator",
+      "tier": "desktop-plasma",
+      "origin": "arch",
+      "category": "desktop-app",
+      "docs": "https://archlinux.org/packages/?name=zram-generator",
+      "evidence": "not verified offline: package name written from memory; scripts/verify-packages.sh checks it with pacman -Si inside the Arch build container",
+      "membership": "unverified",
+      "in_default_iso": true,
+      "dual_use": false,
+      "note": "Compressed swap in RAM."
     }
   ]
 }

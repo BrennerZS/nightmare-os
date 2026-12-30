@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Modo Desempenho
+Comment=Liga ou desliga os efeitos da área de trabalho para jogar
+Exec=nightmare-performance
+Icon=speedometer
+Terminal=false
+Categories=Game;System;X-Nightmare;
+Keywords=jogo;fps;performance;animacao;

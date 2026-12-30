@@ -92,15 +92,26 @@ def canvas(w: int, h: int, color: str) -> Image.Image:
 
 
 def make_background(t: dict, w: int, h: int) -> Image.Image:
-    """Decoration only: the emblem on the right, dimmed, with a red glow behind it. Text, rule and menu are
-    theme components placed relative to the screen, so they stay aligned at every resolution."""
-    c = t["colors"]
-    img = canvas(w, h, c["black"])
-    size = int(h * 0.88)
-    ex, ey = int(w * 0.70 - size / 2), int(h * 0.50 - size / 2)
-    img.alpha_composite(emblem.radial_glow(w, h, ex + size / 2, ey + size * 0.42, size * 0.50, rgb(c["red-dark"]), 0.22))
-    draw_mark(img, ex, ey, size, 0.60)
-    return emblem.finish_rgb(img).convert("RGBA")
+    """Decoration only: the desktop's red storm with the emblem on the right, darkened towards the left so
+    the menu stays readable. Text, rule and menu are theme components placed relative to the screen."""
+    import plasma  # same scene as the desktop and the login screen
+
+    img = plasma.scene(w, h, emblem_at=(0.76, 0.46), emblem_scale=0.70)
+    # Flat theme black on the left, where the menu is; the art fades in from 45% of the width.
+    ramp = [max(0, min(255, int((x / w - 0.45) / 0.27 * 255))) for x in range(w)]
+    shade = Image.new("L", (w, 1))
+    shade.putdata(ramp)
+    shade = shade.resize((w, h))
+    out = Image.composite(img, Image.new("RGB", (w, h), rgb(t["colors"]["black"])), shade)
+    # Keep every pixel in the palette's red-to-orange hue family (hue 345..30): blends of sparks and
+    # metal highlights would otherwise drift to yellow or magenta.
+    px = np.array(out, dtype=np.int16)
+    r, g, b = px[..., 0], px[..., 1], px[..., 2]
+    warm = (r >= g) & (g > b)
+    g[warm] = np.minimum(g, b + (r - b) * 9 // 20)[warm]
+    cold = (r >= b) & (b > g)
+    b[cold] = np.minimum(b, g + (r - g) // 5)[cold]
+    return Image.fromarray(px.astype(np.uint8), "RGB").convert("RGBA")
 
 
 def make_mark_png(t: dict, size: int) -> Image.Image:

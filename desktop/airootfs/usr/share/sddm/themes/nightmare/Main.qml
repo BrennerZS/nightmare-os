@@ -14,7 +14,24 @@ Rectangle {
     readonly property real cardOffset: wide ? root.width * 0.22 : 0
 
     Image { anchors.fill: parent; source: "background.jpg"; fillMode: Image.PreserveAspectCrop; asynchronous: true }
-    Rectangle { anchors.fill: parent; color: "#050505"; opacity: 0.30 }
+    Rectangle { anchors.fill: parent; color: "#050505"; opacity: 0.12 }
+
+    // rising embers: a few dozen tiny squares, animated on the scene graph only (no shaders, no particles module)
+    Repeater {
+        model: 36
+        delegate: Rectangle {
+            id: spark
+            readonly property real lane: (index * 0.618034) % 1
+            readonly property int rise: 5200 + (index * 977) % 6800
+            width: 2 + index % 3; height: width; radius: width / 2
+            color: index % 3 === 0 ? "#FF781F" : "#E32636"
+            x: lane * root.width; y: root.height + 10
+            SequentialAnimation on y { loops: Animation.Infinite
+                PauseAnimation { duration: (index * 431) % 5000 }
+                NumberAnimation { from: root.height + 10; to: root.height * 0.12; duration: spark.rise } }
+            opacity: Math.max(0, Math.min(1, (y - root.height * 0.12) / (root.height * 0.5)))
+        }
+    }
 
     // emblem: still base plus two animated layers (halo pulse, eyes flicker). Same square, so they stack exactly.
     Item {
@@ -48,8 +65,8 @@ Rectangle {
     Column {
         anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: 56 }
         spacing: 6
-        Text { text: "NIGHTMARE OS"; color: "#F5F5F5"; font.pixelSize: 30; font.bold: true; font.letterSpacing: 6; font.family: "monospace"; anchors.horizontalCenter: parent.horizontalCenter }
-        Text { text: "PLATAFORMA DE OPERAÇÕES AVANÇADAS"; color: "#A6A6A6"; font.pixelSize: 12; font.letterSpacing: 3; font.family: "monospace"; anchors.horizontalCenter: parent.horizontalCenter }
+        Text { text: "NIGHTMARE OS"; color: "#F5F5F5"; font.pixelSize: 42; font.bold: true; font.letterSpacing: 10; style: Text.Outline; styleColor: "#9F1423"; font.family: "monospace"; anchors.horizontalCenter: parent.horizontalCenter }
+        Text { text: "PLATAFORMA DE OPERAÇÕES AVANÇADAS"; color: "#FF781F"; font.pixelSize: 12; font.letterSpacing: 3; font.family: "monospace"; anchors.horizontalCenter: parent.horizontalCenter }
     }
 
     // official clock, lower-left, formal
@@ -100,7 +117,10 @@ Rectangle {
         anchors.horizontalCenterOffset: root.cardOffset
         width: Math.min(452, root.width - 16)
         height: form.implicitHeight + 48
-        color: "#cc101010"; radius: 18; border.color: "#33ffffff"
+        color: "#e00a0a0c"; radius: 18; border.width: 2; border.color: "#E32636"
+        SequentialAnimation on border.color { loops: Animation.Infinite
+            ColorAnimation { to: "#FF781F"; duration: 2200 }
+            ColorAnimation { to: "#E32636"; duration: 2200 } }
         opacity: 0; NumberAnimation on opacity { from: 0; to: 1; duration: 600; easing.type: Easing.OutCubic }
     }
 
@@ -112,7 +132,11 @@ Rectangle {
         width: Math.min(420, root.width - 32)
         spacing: 12
 
-        Rectangle { width: parent.width; height: 3; color: "#9F1423" }
+        Rectangle { width: parent.width; height: 3
+            gradient: Gradient { orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "#E32636" }
+                GradientStop { position: 0.6; color: "#FF781F" }
+                GradientStop { position: 1.0; color: "#00FF781F" } } }
         Text { text: "IDENTIFICAÇÃO DE OPERADOR"; color: "#F5F5F5"; font.pixelSize: 15; font.bold: true; font.letterSpacing: 2; font.family: "monospace" }
         Text { text: "SISTEMA CONTROLADO · ACESSO REGISTRADO"; color: "#A6A6A6"; font.pixelSize: 10; font.letterSpacing: 2; font.family: "monospace" }
 
@@ -137,7 +161,10 @@ Rectangle {
 
         Button { id: go; width: parent.width; text: "Autenticar"; onClicked: root.authenticate()
             contentItem: Text { text: go.text; color: "#F5F5F5"; horizontalAlignment: Text.AlignHCenter; font.bold: true; font.letterSpacing: 1 }
-            background: Rectangle { radius: 10; color: go.hovered || go.activeFocus ? "#E32636" : "#9F1423" } }
+            background: Rectangle { radius: 10
+                gradient: Gradient { orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: go.hovered || go.activeFocus ? "#E32636" : "#9F1423" }
+                    GradientStop { position: 1.0; color: go.hovered || go.activeFocus ? "#FF781F" : "#E32636" } } } }
     }
 
     Component.onCompleted: { if (user.text === "") user.focus = true; else password.focus = true }

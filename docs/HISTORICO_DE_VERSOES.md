@@ -1,6 +1,6 @@
 # Nightmare OS: apresentação e histórico por versão
 
-Última atualização: 2026-12-26 (marco v0.6, commit da branch `sovereign`).
+Última atualização: 2026-12-30 (v0.11, branch `sovereign`).
 Regra do documento: só consta como "funciona" o que foi comprovado por teste ou log. O resto está marcado como não testado ou não verificado.
 Manutenção: a cada versão nova este arquivo é atualizado (nova seção de versão, resumo e lista "O que falta").
 
@@ -12,8 +12,8 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 
 - **Identidade:** preto, branco, vermelho e laranja (#050505, #101010, #F5F5F5, #A6A6A6, #E32636, #9F1423, #FF781F, #D95716). Lema: "BUILD FROM ZERO. ENGINEER EVERYTHING."
 - **Desktop:** KDE Plasma dos pacotes do Arch com camada visual própria (tema, cores, papel de parede, login SDDM, launcher próprio). Não é um fork do código do Plasma.
-- **Regras de segurança do projeto:** sem backdoors nem contas ocultas; edição dev traz a conta pública temporária `Secret`/`Legion`, com troca obrigatória antes de qualquer privilégio administrativo e nunca para uso remoto; ferramentas ofensivas só para laboratório próprio ou avaliação autorizada; nunca altera o disco nem o bootloader do Windows automaticamente.
-- **Limite:** ISO de no máximo 4.000.000.000 bytes (era 5 GB até 2026-12-27); o build falha se passar.
+- **Regras de segurança do projeto:** sem backdoors nem contas ocultas; edição dev traz a conta pública temporária `Secret`/`Legion`, com troca recomendada mas não obrigatória (decisão do dono) e nunca para uso remoto; ferramentas ofensivas só para laboratório próprio ou avaliação autorizada; nunca altera o disco nem o bootloader do Windows automaticamente.
+- **Limite:** ISO de no máximo 5.000.000.000 bytes (ficou em 4 GB de 2026-12-27 a 2026-12-29); o build falha se passar.
 - **Edições previstas:** CORE, DEVELOPER, SECURITY, ENTERPRISE. Só a edição dev foi construída.
 - **Repositório:** `BrennerZS/nightmare-os`, branch de trabalho `sovereign`.
 
@@ -185,6 +185,16 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 - A ISO passa a trazer o pacote security-core (nmap, tshark, sqlmap, john, hydra, aircrack-ng e outras), com atalhos no menu que abrem a ajuda de cada ferramenta, sem administrador. As pesadas e o resto do catálogo continuam sob demanda.
 - ISO dividida em 2 partes: o release leva scripts para juntar. Gravar só a primeira parte não funciona.
 - Teste de boot ampliado: aceleração KVM, gráficos seguros, pendrive em UEFI e capturas de tela.
+
+### v0.11 (2026-12-30): jogos, apps do dia a dia e visual novo
+
+- Steam, Lutris, Wine, GameMode, MangoHud e drivers Vulkan AMD/Intel. ISO `iso-dev-52508840396`: 4.376.662.016 bytes, em 3 partes. Nenhum jogo foi testado; jogos com anti-cheat podem não rodar e o driver proprietário da NVIDIA não está incluído.
+- Apps e ferramentas de desenvolvimento: KDE Connect, Bluetooth, gerenciador de partições, Rust, PHP, Podman, OpenJDK.
+- Ferramentas de segurança só aparecem no menu depois da liberação ("Ativar acesso"). É organização de menu, não barreira: pelo terminal com sudo elas continuam rodando.
+- Visual novo no menu de boot, no login (brasas e borda animadas) e na área de trabalho. Conferido por imagens geradas fora da ISO.
+- zram e "Modo Desempenho" (desliga animações e desfoque). Ganho de desempenho não medido.
+- "Gráficos seguros" corrigido em BIOS e UEFI; atalho do ExifTool corrigido.
+- Pendente: os três papéis de parede com personagens originais ainda não entraram na ISO.
 
 ## O que falta
 

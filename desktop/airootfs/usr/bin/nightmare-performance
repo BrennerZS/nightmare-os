@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Turns desktop effects off (more headroom for games) or back on. Usage: nightmare-performance [on|off|toggle]
+set -euo pipefail
+
+state=$(kreadconfig6 --file kwinrc --group Nightmare --key Performance --default off)
+want=${1:-toggle}
+[[ $want == toggle ]] && want=$([[ $state == on ]] && echo off || echo on)
+case $want in
+    on) factor=0 blur=false message="Modo Desempenho ligado: animações e desfoque desativados." ;;
+    off) factor=1 blur=true message="Modo Desempenho desligado: efeitos de volta." ;;
+    *) echo "uso: nightmare-performance [on|off|toggle]" >&2; exit 2 ;;
+esac
+kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor "$factor"
+kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled "$blur"
+kwriteconfig6 --file kwinrc --group Nightmare --key Performance "$want"
+qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+notify-send "Nightmare OS" "$message" 2>/dev/null || echo "$message"
