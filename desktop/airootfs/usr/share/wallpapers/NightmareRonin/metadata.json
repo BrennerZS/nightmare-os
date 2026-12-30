@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Id": "NightmareRonin",
+        "Name": "Nightmare Ronin",
+        "Authors": [
+            {
+                "Name": "Nightmare OS Project (imagem gerada por IA no Canva)"
+            }
+        ],
+        "License": "LicenseRef-Canva-AI"
+    },
+    "KPackageStructure": "Wallpaper/Images"
+}

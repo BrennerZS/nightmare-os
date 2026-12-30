@@ -11,9 +11,27 @@ Rectangle {
     property string failure: ""
     // Wide screens: emblem on the left, access card on the right. Narrow screens: card centred, emblem faint behind it.
     readonly property bool wide: root.width >= 1000
-    readonly property real cardOffset: wide ? root.width * 0.22 : 0
+    readonly property real cardOffset: wide ? root.width * 0.29 : 0
+    // Cinematic backdrop: the project's wallpapers, cross-fading with a slow zoom. background.jpg stays underneath.
+    property int scene: 0
+    readonly property var scenes: ["NightmareTrinity", "NightmareWolf", "NightmareRonin"]
+    Timer { interval: 12000; running: true; repeat: true; onTriggered: root.scene = (root.scene + 1) % root.scenes.length }
 
     Image { anchors.fill: parent; source: "background.jpg"; fillMode: Image.PreserveAspectCrop; asynchronous: true }
+    Repeater {
+        model: root.scenes
+        delegate: Image {
+            readonly property bool current: index === root.scene
+            anchors.fill: parent
+            source: "file:///usr/share/wallpapers/" + modelData + "/contents/images/1920x1080.jpg"
+            fillMode: Image.PreserveAspectCrop; asynchronous: true
+            mirror: modelData === "NightmareRonin"  // keeps the figure clear of the access card
+            opacity: current ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 2500; easing.type: Easing.InOutQuad } }
+            scale: current ? 1.09 : 1.0
+            Behavior on scale { NumberAnimation { duration: 14500; easing.type: Easing.OutSine } }
+        }
+    }
     Rectangle { anchors.fill: parent; color: "#050505"; opacity: 0.12 }
 
     // rising embers: a few dozen tiny squares, animated on the scene graph only (no shaders, no particles module)
@@ -36,11 +54,11 @@ Rectangle {
     // emblem: still base plus two animated layers (halo pulse, eyes flicker). Same square, so they stack exactly.
     Item {
         id: emblem
-        height: Math.min(root.height * 0.62, root.width * 0.8)
+        height: 120
         width: height
-        x: root.wide ? root.width * 0.27 - width / 2 : (root.width - width) / 2
-        y: (root.height - height) / 2
-        opacity: root.wide ? 1.0 : 0.22
+        x: 32
+        y: 24
+        visible: root.wide
         Image { id: emblemBase; anchors.fill: parent; source: "emblem.png"; smooth: true; fillMode: Image.PreserveAspectFit
             opacity: 0
             NumberAnimation on opacity { from: 0; to: 1; duration: 2200; easing.type: Easing.InOutQuad } }
@@ -63,10 +81,10 @@ Rectangle {
     // letterhead
     Rectangle { anchors { top: parent.top; left: parent.left; right: parent.right } height: 3; color: "#E32636" }
     Column {
-        anchors { top: parent.top; horizontalCenter: parent.horizontalCenter; topMargin: 56 }
+        anchors { top: parent.top; left: parent.left; leftMargin: root.wide ? 164 : 24; topMargin: 52 }
         spacing: 6
-        Text { text: "NIGHTMARE OS"; color: "#F5F5F5"; font.pixelSize: 42; font.bold: true; font.letterSpacing: 10; style: Text.Outline; styleColor: "#9F1423"; font.family: "monospace"; anchors.horizontalCenter: parent.horizontalCenter }
-        Text { text: "PLATAFORMA DE OPERAÇÕES AVANÇADAS"; color: "#FF781F"; font.pixelSize: 12; font.letterSpacing: 3; font.family: "monospace"; anchors.horizontalCenter: parent.horizontalCenter }
+        Text { text: "NIGHTMARE OS"; color: "#F5F5F5"; font.pixelSize: root.wide ? 42 : 24; font.bold: true; font.letterSpacing: root.wide ? 10 : 4; style: Text.Outline; styleColor: "#9F1423"; font.family: "monospace" }
+        Text { text: "PLATAFORMA DE OPERAÇÕES AVANÇADAS"; color: "#FF781F"; font.pixelSize: 12; font.letterSpacing: 3; font.family: "monospace" }
     }
 
     // official clock, lower-left, formal

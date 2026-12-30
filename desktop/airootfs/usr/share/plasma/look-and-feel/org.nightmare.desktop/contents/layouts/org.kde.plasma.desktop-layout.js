@@ -53,7 +53,12 @@ tray.addWidget("org.kde.plasma.digitalclock");
 var allDesktops = desktops();
 for (var i = 0; i < allDesktops.length; i++) {
     var d = allDesktops[i];
-    d.wallpaperPlugin = "org.kde.image";
-    d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-    d.writeConfig("Image", "file:///usr/share/wallpapers/Nightmare");
+    d.wallpaperPlugin = "org.kde.slideshow";
+    d.currentConfigGroup = ["Wallpaper", "org.kde.slideshow", "General"];
+    d.writeConfig("SlidePaths", [
+        "/usr/share/wallpapers/NightmareRonin",
+        "/usr/share/wallpapers/NightmareTrinity",
+        "/usr/share/wallpapers/NightmareWolf"
+    ].join(","));
+    d.writeConfig("SlideInterval", 300);
 }

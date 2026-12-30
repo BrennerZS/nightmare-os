@@ -83,8 +83,11 @@ def test_layout_has_two_floating_panels(share):
     for needle in ('alignment = "center"', 'alignment = "right"', 'lengthMode = "fit"', "org.nightmare.launcher",
                    "org.kde.plasma.icontasks", "org.kde.plasma.systemtray", "org.kde.plasma.digitalclock",
                    "org.kde.konsole.desktop", "org.kde.dolphin.desktop", "nightmare-store.desktop",
-                   "org.kde.falkon.desktop", "nightmare-owner.desktop", "file:///usr/share/wallpapers/Nightmare"):
+                   "org.kde.falkon.desktop", "nightmare-owner.desktop", 'wallpaperPlugin = "org.kde.slideshow"'):
         assert needle in js, needle
+    for ident in ("NightmareRonin", "NightmareTrinity", "NightmareWolf"):
+        assert f"/usr/share/wallpapers/{ident}" in js
+        assert (share / "wallpapers" / ident / "contents/images/1920x1080.jpg").is_file(), ident
 
 
 def test_look_and_feel_defaults_select_glass_theme(share, repo):

@@ -11,7 +11,9 @@ case $want in
     *) echo "uso: nightmare-performance [on|off|toggle]" >&2; exit 2 ;;
 esac
 kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor "$factor"
-kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled "$blur"
+for effect in blur wobblywindows magiclamp; do
+    kwriteconfig6 --file kwinrc --group Plugins --key "${effect}Enabled" "$blur"
+done
 kwriteconfig6 --file kwinrc --group Nightmare --key Performance "$want"
 qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
 notify-send "Nightmare OS" "$message" 2>/dev/null || echo "$message"

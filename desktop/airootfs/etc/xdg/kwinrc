@@ -1,0 +1,5 @@
+# Desktop effects. nightmare-performance turns the heavy ones off.
+[Plugins]
+blurEnabled=true
+wobblywindowsEnabled=true
+magiclampEnabled=true

@@ -194,7 +194,7 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 - Visual novo no menu de boot, no login (brasas e borda animadas) e na área de trabalho. Conferido por imagens geradas fora da ISO.
 - zram e "Modo Desempenho" (desliga animações e desfoque). Ganho de desempenho não medido.
 - "Gráficos seguros" corrigido em BIOS e UEFI; atalho do ExifTool corrigido.
-- Pendente: os três papéis de parede com personagens originais ainda não entraram na ISO.
+- Três papéis de parede com personagens originais (gerados por IA no Canva) em rotação na área de trabalho, na tela de bloqueio e no login com zoom e transição. Efeitos de janela gelatinosa e lâmpada mágica, desligáveis no Modo Desempenho.
 
 ## O que falta
 

@@ -1,6 +1,6 @@
 {
 "version": 1,
-"count": 144,
+"count": 145,
 "chunks": [
 {
 "source": "docs/ARCHITECTURE.md",
@@ -300,7 +300,12 @@
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
 "title": "v0.11 (2026-12-30): jogos, apps do dia a dia e visual novo",
-"text": "- Steam, Lutris, Wine, GameMode, MangoHud e drivers Vulkan AMD/Intel. ISO iso-dev-52508840396: 4.376.662.016 bytes, em 3 partes. Nenhum jogo foi testado; jogos com anti-cheat podem não rodar e o driver proprietário da NVIDIA não está incluído. - Apps e ferramentas de desenvolvimento: KDE Connect, Bluetooth, gerenciador de partições, Rust, PHP, Podman, OpenJDK. - Ferramentas de segurança só aparecem no menu depois da liberação (\"Ativar acesso\"). É organização de menu, não barreira: pelo terminal com sudo elas continuam rodando. - Visual novo no menu de boot, no login (brasas e borda animadas) e na área de trabalho. Conferido por imagens geradas fora da ISO. - zram e \"Modo Desempenho\" (desliga animações e desfoque). Ganho de desempenho não medido. - \"Gráficos seguros\" corrigido em BIOS e UEFI; atalho do ExifTool corrigido. - Pendente: os três papéis de parede com personagens originais aind"
+"text": "- Steam, Lutris, Wine, GameMode, MangoHud e drivers Vulkan AMD/Intel. ISO iso-dev-52508840396: 4.376.662.016 bytes, em 3 partes. Nenhum jogo foi testado; jogos com anti-cheat podem não rodar e o driver proprietário da NVIDIA não está incluído. - Apps e ferramentas de desenvolvimento: KDE Connect, Bluetooth, gerenciador de partições, Rust, PHP, Podman, OpenJDK. - Ferramentas de segurança só aparecem no menu depois da liberação (\"Ativar acesso\"). É organização de menu, não barreira: pelo terminal com sudo elas continuam rodando. - Visual novo no menu de boot, no login (brasas e borda animadas) e na área de trabalho. Conferido por imagens geradas fora da ISO. - zram e \"Modo Desempenho\" (desliga animações e desfoque). Ganho de desempenho não medido. - \"Gráficos seguros\" corrigido em BIOS e UEFI; atalho do ExifTool corrigido. - Três papéis de parede com personagens originais (gerados por IA n"
+},
+{
+"source": "docs/HISTORICO_DE_VERSOES.md",
+"title": "v0.11 (2026-12-30): jogos, apps do dia a dia e visual novo",
+"text": "o Canva) em rotação na área de trabalho, na tela de bloqueio e no login com zoom e transição. Efeitos de janela gelatinosa e lâmpada mágica, desligáveis no Modo Desempenho."
 },
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
