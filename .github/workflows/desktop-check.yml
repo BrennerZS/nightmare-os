@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 60
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: iso-dev-52878341359
+      TAG: iso-dev-52950116320
     steps:
       - uses: actions/checkout@v4
       - name: Fetch the ISO and tools
@@ -73,7 +73,7 @@ jobs:
           sleep 13; shot desk 2-login-next-art
           type_word desk Secret; key desk ret; type_word desk Legion; key desk ret
           sleep 90; shot desk 3-tour
-          key desk ctrl-q; sleep 8; shot desk 3b-desktop
+          key desk ctrl-q; sleep 3; key desk ret; sleep 8; shot desk 3b-desktop
           key desk meta_l; sleep 8; shot desk 4-menu
           type_word desk steam; sleep 4; shot desk 5-search-steam
           key desk esc; key desk esc; sleep 2; key desk meta_l-l; sleep 8; shot desk 6-lock
