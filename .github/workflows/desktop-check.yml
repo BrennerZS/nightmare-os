@@ -13,10 +13,10 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: iso-dev-52749791282
+      TAG: iso-dev-52878341359
     steps:
       - uses: actions/checkout@v4
       - name: Fetch the ISO and tools
@@ -72,11 +72,29 @@ jobs:
           sleep 100; shot desk 1-login
           sleep 13; shot desk 2-login-next-art
           type_word desk Secret; key desk ret; type_word desk Legion; key desk ret
-          sleep 90; shot desk 3-desktop
-          key desk meta_l; sleep 6; shot desk 4-menu
+          sleep 90; shot desk 3-tour
+          key desk ctrl-q; sleep 8; shot desk 3b-desktop
+          key desk meta_l; sleep 8; shot desk 4-menu
           type_word desk steam; sleep 4; shot desk 5-search-steam
           key desk esc; key desk esc; sleep 2; key desk meta_l-l; sleep 8; shot desk 6-lock
-          kill $pid; wait $pid
+          kill $pid; wait $pid; rm iso/desk.iso
+
+          # persistence: a sparse 120 GiB VIRTUAL disk labelled NIGHTMARE_DATA, two boots
+          truncate -s 120G iso/data.img && mkfs.ext4 -q -F -L NIGHTMARE_DATA iso/data.img
+          s=$(sed 's/set default=nightmare$/set default=nightmare-persist/; s/set timeout=-1/set timeout=3/; s/cow_label=NIGHTMARE_DATA/cow_label=NIGHTMARE_DATA console=tty0 console=ttyS0,115200/' iso/grub.orig)
+          printf '%s\n' "$s" > iso/grub.cfg
+          xorriso -indev iso/base.iso -outdev iso/persist.iso -boot_image any replay -update iso/grub.cfg /boot/grub/grub.cfg
+          for round in write read; do
+            cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/p.fd
+            qemu-system-x86_64 -machine q35,accel=$accel -cpu max -smp 4 -m 4096 -display none -vga std \
+              -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/tmp/p.fd \
+              -drive file=iso/persist.iso,media=cdrom,readonly=on -drive file=iso/data.img,format=raw,if=virtio \
+              -serial unix:/tmp/p.serial,server,nowait -monitor unix:/tmp/p.mon,server,nowait & pid=$!
+            sleep 3
+            timeout 700 python3 tests/vm/serial_persist.py /tmp/p.serial $round 2>&1 | tee "logs/persist-$round-serial.log"
+            echo system_powerdown | socat - UNIX-CONNECT:/tmp/p.mon >/dev/null
+            sleep 45; kill $pid 2>/dev/null; wait $pid
+          done
           exit 0
       - name: Publish evidence
         if: always()
