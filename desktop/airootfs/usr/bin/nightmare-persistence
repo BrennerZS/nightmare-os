@@ -9,7 +9,7 @@ if [[ -z "$fstype" ]]; then
 elif [[ "$fstype" == tmpfs ]]; then
     echo "DESLIGADA: tudo o que voce mudar se perde ao desligar (fica na memoria RAM)."
     echo
-    echo "Para salvar ate 120 GB (ou mais), use um pendrive ou SSD de 128 GB ou maior:"
+    echo "Para ter 120 GB livres, use um pendrive ou SSD de 256 GB (no de 128 GB sobram uns 110 GB):"
     echo " - Ventoy: crie um arquivo de persistencia com o rotulo vtoycow."
     echo " - Rufus/dd: crie no espaco livre uma particao ext4 com o rotulo NIGHTMARE_DATA e,"
     echo "   no menu de boot, escolha 'Live com persistencia'."
