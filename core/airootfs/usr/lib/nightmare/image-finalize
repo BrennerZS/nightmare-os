@@ -126,7 +126,7 @@ step_arsenal_menu() {
     for entry in /usr/share/applications/*.desktop; do
         [[ -e $entry ]] || continue
         case ${entry##*/} in
-            nightmare-access.desktop) continue ;;
+            nightmare-access.desktop | nightmare-store.desktop | nightmare-owner.desktop) continue ;;
             nightmare-arsenal.desktop | nightmare-tool-*.desktop) ;;
             *) grep -q '^Categories=.*Security' "$entry" || continue ;;
         esac

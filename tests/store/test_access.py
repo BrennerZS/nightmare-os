@@ -84,3 +84,9 @@ def test_reveal_menu_adds_each_security_entry_once(tmp_path):
     assert access.reveal_menu(hidden, apps) == 1
     assert (apps / "nightmare-tool-nmap.desktop").read_text() == "[Desktop Entry]\n"
     assert access.reveal_menu(hidden, apps) == 0
+
+
+def test_general_nightmare_apps_are_never_hidden_with_the_arsenal(repo):
+    """The store and the owner panel are pinned to the dock; hiding them left two blank icons."""
+    script = (repo / "core/airootfs/usr/lib/nightmare/image-finalize").read_text(encoding="utf-8")
+    assert "nightmare-access.desktop | nightmare-store.desktop | nightmare-owner.desktop) continue" in script
