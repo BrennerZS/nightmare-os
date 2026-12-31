@@ -4,6 +4,6 @@ Name=Painel do Dono
 GenericName=Nightmare Owner Console
 Comment=Contas, Nightmare IDs, MFA e auditoria; cria a conta de dono deste computador
 Exec=nightmare-owner app
-Icon=preferences-system-privacy
+Icon=nightmare-owner
 Terminal=false
 Categories=System;Security;X-Nightmare;

@@ -15,5 +15,6 @@
         "EnabledByDefault": true
     },
     "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-Provides": ["org.kde.plasma.launchermenu"],
     "X-Plasma-API-Minimum-Version": "6.0"
 }

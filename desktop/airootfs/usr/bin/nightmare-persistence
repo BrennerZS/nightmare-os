@@ -1,0 +1,21 @@
+#!/usr/bin/bash
+# Shows whether this live session is being saved, and how much room it has. Read only.
+set -u
+cow=/run/archiso/cowspace
+fstype=$(findmnt -no FSTYPE "$cow" 2>/dev/null || true)
+printf 'NIGHTMARE OS - persistencia\n\n'
+if [[ -z "$fstype" ]]; then
+    echo "Este sistema nao esta em modo Live."
+elif [[ "$fstype" == tmpfs ]]; then
+    echo "DESLIGADA: tudo o que voce mudar se perde ao desligar (fica na memoria RAM)."
+    echo
+    echo "Para salvar ate 120 GB (ou mais), use um pendrive ou SSD de 128 GB ou maior:"
+    echo " - Ventoy: crie um arquivo de persistencia com o rotulo vtoycow."
+    echo " - Rufus/dd: crie no espaco livre uma particao ext4 com o rotulo NIGHTMARE_DATA e,"
+    echo "   no menu de boot, escolha 'Live com persistencia'."
+    echo "Guia: /usr/share/doc/nightmare/PERSISTENCIA.md"
+else
+    echo "LIGADA: as mudancas sao salvas."
+fi
+echo
+[[ -n "$fstype" ]] && df -h --output=size,used,avail "$cow"

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Persistência
+Comment=Ver se o sistema Live está salvando e quanto espaço resta
+Exec=konsole --hold -e /usr/bin/nightmare-persistence
+Icon=drive-removable-media
+Categories=System;
+Terminal=false

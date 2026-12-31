@@ -15,6 +15,26 @@ Rectangle {
     // Cinematic backdrop: the project's wallpapers, cross-fading with a slow zoom. background.jpg stays underneath.
     property int scene: 0
     readonly property var scenes: ["NightmareTrinity", "NightmareWolf", "NightmareRonin"]
+    // HUD corner brackets around the whole screen
+    Repeater {
+        model: 4
+        delegate: Item {
+            z: 5; width: 46; height: 46
+            x: index % 2 ? root.width - width - 14 : 14
+            y: index > 1 ? root.height - height - 14 : 14
+            Rectangle { width: parent.width; height: 3; color: "#FF781F"; y: index > 1 ? parent.height - 3 : 0 }
+            Rectangle { width: 3; height: parent.height; color: "#FF781F"; x: index % 2 ? parent.width - 3 : 0 }
+        }
+    }
+    Text {
+        z: 5; visible: root.wide
+        anchors { right: parent.right; bottom: parent.bottom; rightMargin: 74; bottomMargin: 34 }
+        text: "▶ PRESSIONE ENTER PARA ENTRAR"; color: "#F5F5F5"
+        font.family: "monospace"; font.bold: true; font.pixelSize: 15; font.letterSpacing: 3
+        SequentialAnimation on opacity { loops: Animation.Infinite
+            NumberAnimation { to: 0.25; duration: 900 }
+            NumberAnimation { to: 1.0; duration: 900 } }
+    }
     Timer { interval: 12000; running: true; repeat: true; onTriggered: root.scene = (root.scene + 1) % root.scenes.length }
 
     Image { anchors.fill: parent; source: "background.jpg"; fillMode: Image.PreserveAspectCrop; asynchronous: true }

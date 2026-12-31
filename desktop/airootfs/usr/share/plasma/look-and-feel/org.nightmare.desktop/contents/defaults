@@ -11,5 +11,9 @@ Theme=breeze-dark
 library=org.kde.breeze
 theme=Breeze
 
+[ksplashrc][KSplash]
+Engine=KSplashQML
+Theme=org.nightmare.desktop
+
 [plasmarc][Theme]
 name=NightmareGlass
