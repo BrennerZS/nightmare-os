@@ -1,0 +1,85 @@
+[22;1H   The highlighted entry will be executed automatically in 1s.                 [6;78H[22;1H   The highlighted entry will be executed automatically in 0s.                 [6;78H[?25h[H[J[1;1H  Booting `Live com persistencia (salva tudo; exige particao NIGHTMARE_DATA)'
+
+P+q6E616D65\[c[18t7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J]3008;start=6eeef33cd35949b09f820738c3277f75;user=root;hostname=nightmare;machineid=5d707ae19d3a450e9ad93f4767aac488;bootid=c82af180349b4fda8c5c635878b65382;pid=1;pidfdid=1;comm=systemd;type=boot\[[0;32m  OK  [0m] Mounted [0;1;39mArbitrary Executable File Formats File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSet Up Additional Binary Formats[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mVirtual Console Setup[0m.
+         Stopping [0;1;39mVirtual Console Setup[0m...
+         Starting [0;1;39mVirtual Console Setup[0m...
+[[0;32m  OK  [0m] Started [0;1;39mListen Kernel Core Dump Socket[0m.
+         Starting [0;1;39mKernel Core Pattern Register[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mVirtual Console Setup[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate System Files and Directories[0m.
+         Starting [0;1;39mRebuild Dynamic Linker Cache[0m...
+         Starting [0;1;39mRender the Nightmare OS login banner[0m...
+         Starting [0;1;39mInitial Setup[0m...
+         Starting [0;1;39mRebui[!p]104\[0m[?7h[1G[0J[18t7[32766;32766H[6n8         Starting [0;1;39mRecord System Boot/Shutdown in UTMP[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mKernel Core Pattern Register[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRecord System Boot/Shutdown in UTMP[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRebuild Journal Catalog[0m.
+[!p]104\[0m[?7h[1G[0J[18t7[32766;32766H[6n8[[0;32m  OK  [0m] Finished [0;1;39mRender the Nightmare OS login banner[0m.
+]3008;start=9ac91a61d8c34437b3076fef4989a542;user=root;hostname=nightmare;machineid=5d707ae19d3a450e9ad93f4767aac488;bootid=c82af180349b4fda8c5c635878b65382;pid=633;pidfdid=8375;comm=(temd-firstboot);servicename=systemd-firstboot.service;invocationid=8dd99addad6b456a9b5c5912caaa20e0;type=service\[[0;32m  OK  [0m] Finished [0;1;39mInitial Setup[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mFirst Boot Complete[0m.
+         Starting [0;1;39mSave Transient machine-id to Disk[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mSave Transient machine-id to Disk[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRebuild Dynamic Linker Cache[0m.
+         Starting [0;1;39mUpdate is Completed[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mUpdate is Completed[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Started [0;1;39mRefresh existing PGP keys of archlinux-keyring regularly[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDaily man-db regeneration[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDaily verification of password and group files[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDaily Cleanup of Temporary Directories[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mAuthorization Manager Agent Helper[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mOpenSSH Server Socket���temd-ssh-generator, AF_UNIX Local)[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mUser Login Management Metrics Varlink Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mUser Login Management Varlink Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mVirtual Machine and C���tainer Registration Service Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mVarlink Monitor Socket[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSocket Units[0m.
+         Starting [0;1;39mD-Bus System Message Bus[0m...
+[[0;32m  OK  [0m] Started [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mBasic System[0m.
+         Starting [0;1;39mNetfilter Tables[0m...
+         Starting [0;1;39mNightmare OS: give every account its Nightmare ID[0m...
+         Starting [0;1;39mHome Area Manager[0m...
+         Starting [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Started [0;1;39mHome Area Manager[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mHome Area Activation[0m.
+[[0;32m  OK  [0m] Started [0;1;39mUser Login Management[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mNightmare OS: give every account its Nightmare ID[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mNetfilter Tables[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Network[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mNetwork Management Resolve Hook Socket[0m.
+         Starting [0;1;39mNetwork Manager[0m...
+         Starting [0;1;39mNetwork Management[0m...
+[[0;32m  OK  [0m] Listening on [0;1;39mLoad/Save RF Kill Switch Status /dev/rfkill Watch[0m.
+         Starting [0;1;39mHostname Service[0m...
+[[0;32m  OK  [0m] Started [0;1;39mHostname Service[0m.
+         Starting [0;1;39mNetwork Manager Script Dispatcher Service[0m...
+[[0;32m  OK  [0m] Started [0;1;39mNetwork Manager Script Dispatcher Service[0m.
+[[0;32m  OK  [0m] Started [0;1;39mNetwork Manager[0m.
+[[0;32m  OK  [0m] Started [0;1;39mNetwork Management[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mNetwork[0m.
+         Starting [0;1;39mEnable Persistent Storage in systemd-networkd[0m...
+         Starting [0;1;39mPermit User Sessions[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mEnable Persistent Storage in systemd-networkd[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mPermit User Sessions[0m.
+         Starting [0;1;39mHold until boot process finishes up[0m...
+         Starting [0;1;39mTerminate Plymouth Boot Screen[0m...
+[!p]104\[0m[?7h[1G[0J[18t7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J[18t7[32766;32766H[6n8]3008;start=35c451a5123a4119815ebaa1464bdb70;user=root;hostname=nightmare;machineid=5d707ae19d3a450e9ad93f4767aac488;bootid=c82af180349b4fda8c5c635878b65382;pid=711;pidfdid=4216;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=30db11e1ed8447fc92949364352d50ec;type=service\P+q6E616D65\[c
+Nightmare OS 0.1.0-dev (DEV EDITION) 7.3.11-arch1-2 (ttyS0)
+
+nightmare login: Secret
+Senha: 
+]3008;start=75c4dac623fc4d639b4cbe42f865dda3;user=root;hostname=nightmare;machineid=5d707ae19d3a450e9ad93f4767aac488;bootid=c82af180349b4fda8c5c635878b65382;pid=711;pidfdid=4216;comm=login;targetuser=Secret;sessionid=2;type=session\Recomendacao: a senha da conta Secret e publica. Troque quando quiser com: passwd (nao e obrigatorio).
+]3008;start=1a20573d-5b0c-4a31-aba9-b4f7c6f545db;type=shell;machineid=5d707ae19d3a450e9ad93f4767aac488;user=Secret;hostname=nightmare;bootid=c82af180-349b-4fda-8c5c-635878b65382;pid=835;cwd=/home/Secret\[?2004h[1;31m[nightmare][0m [0;37mSecret[90m@nightmare[0m:[33m~[0m $ findmnt -no SOURCE,FSTYPE /run/archiso/cowspace; df -h --output=size,used,avail /run/archiso/cowspace; echo CHECK-$((1+1))
+[?2004l]3008;start=237ab6bf-14a7-4273-b3fd-5297a2fdf27f;type=command;machineid=5d707ae19d3a450e9ad93f4767aac488;user=Secret;hostname=nightmare;bootid=c82af180-349b-4fda-8c5c-635878b65382;pid=835;cwd=/home/Secret\/dev/vda ext4
+ Size  Used Avail
+ 118G   26M  112G
+CHECK-2
+]3008;end=237ab6bf-14a7-4273-b3fd-5297a2fdf27f;exit=success\]3008;start=1a20573d-5b0c-4a31-aba9-b4f7c6f545db;type=shell;machineid=5d707ae19d3a450e9ad93f4767aac488;user=Secret;hostname=nightmare;bootid=c82af180-349b-4fda-8c5c-635878b65382;pid=835;cwd=/home/Secret\echo salvo > ~/marcador.txt; sync; echo WROTE-$((1+1))
+[?2004h[1;31m[nightmare][0m [0;37mSecret[90m@nightmare[0m:[33m~[0m $ echo salvo > ~/marcador.txt; sync; echo WROTE-$((1+1))
+[?2004l]3008;start=417f2093-04d7-4d2d-ab9c-e2be49a1a8b5;type=command;machineid=5d707ae19d3a450e9ad93f4767aac488;user=Secret;hostname=nightmare;bootid=c82af180-349b-4fda-8c5c-635878b65382;pid=835;cwd=/home/Secret\WROTE-2
+]3008;
