@@ -196,13 +196,19 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 - "Gráficos seguros" corrigido em BIOS e UEFI; atalho do ExifTool corrigido.
 - Três papéis de parede com personagens originais (gerados por IA no Canva) em rotação na área de trabalho, na tela de bloqueio e no login com zoom e transição. Efeitos de janela gelatinosa e lâmpada mágica, desligáveis no Modo Desempenho.
 
+### v0.12 (2026-12-31): persistência, visual de jogo e vídeo
+
+- Opção "Live com persistência" no menu de boot e app "Persistência". Teste em máquina virtual: num disco virtual de 129 GB (120 GiB) sobraram 120 GB livres (112 GiB) e um arquivo salvo continuou lá depois de reiniciar. Para ter isso de verdade, pendrive ou SSD de 256 GB; num de 128 GB sobram cerca de 110 GB (estimativa). Pendrive real e Ventoy não testados. Sem criptografia.
+- Login com moldura de HUD, tela de abertura com barra de carregamento (ainda não vista em captura) e ícones próprios da Loja e do Painel do Dono.
+- Correções: a tecla Windows abre o menu; a Loja e o Painel do Dono não somem mais quando o arsenal está oculto. Conferido nas capturas da ISO nova.
+- ISO `iso-dev-52950116320`: 4.380.919.808 bytes, em 3 partes. 76 itens de menu conferidos, 0 problemas.
+- Vídeo novo de 48 s com duas vozes em português (síntese local) e trilha própria.
+
 ## O que falta
 
-1. Confirmar o desktop Plasma depois do login e guardar a captura de tela como evidência legível.
-2. Verificar a aparência real (painel, menu, papel de parede, login) em imagem.
-3. Checar a sintaxe do QML do plasmoid e do SDDM no CI (`qmllint`).
-4. Resolver o autoboot do menu BIOS e entender por que o teste de boot termina como falha.
-5. Instalador de verdade, que copie a camada Nightmare para o disco.
-6. Construir e testar a edição de produção.
-7. Barra de tarefas e tema de desktop próprios (hoje continua a `icontasks` original).
-8. Testar em VirtualBox, VMware e hardware real.
+1. Testar em computador e pendrive reais (boot, Wi-Fi, vídeo, persistência).
+2. Testar jogos; o driver proprietário da NVIDIA não está incluído.
+3. Instalador de verdade, que copie a camada Nightmare para o disco.
+4. Construir e testar a edição de produção.
+5. Painel do dono publicando atualizações de segurança assinadas.
+6. Número de WhatsApp e chave pública do dono para os códigos de acesso.
