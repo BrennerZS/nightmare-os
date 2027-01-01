@@ -1,6 +1,6 @@
 {
 "version": 1,
-"count": 150,
+"count": 151,
 "chunks": [
 {
 "source": "docs/ARCHITECTURE.md",
@@ -314,6 +314,11 @@
 },
 {
 "source": "docs/HISTORICO_DE_VERSOES.md",
+"title": "v0.13 (2027-01-01): persistência não trava mais",
+"text": "- Sem a partição NIGHTMAREDATA, a opção de persistência avisa e liga sem salvar, no lugar de cair num console de emergência (menu UEFI; no menu BIOS continua como antes). - Conferido só por testes de arquivo. Boot ainda não testado."
+},
+{
+"source": "docs/HISTORICO_DE_VERSOES.md",
 "title": "O que falta",
 "text": "1. Testar em computador e pendrive reais (boot, Wi-Fi, vídeo, persistência). 2. Testar jogos; o driver proprietário da NVIDIA não está incluído. 3. Instalador de verdade, que copie a camada Nightmare para o disco. 4. Construir e testar a edição de produção. 5. Painel do dono publicando atualizações de segurança assinadas. 6. Número de WhatsApp e chave pública do dono para os códigos de acesso."
 },
@@ -400,7 +405,7 @@
 {
 "source": "docs/PERSISTENCIA.md",
 "title": "Limites",
-"text": "- Testado só em máquina virtual, pelo caminho 2: num disco virtual de 129 GB sobraram 120 GB livres. Em pendrive real e com o Ventoy ainda não foi testado. - A persistência não é criptografada: quem pegar o pendrive lê os arquivos. - Ao trocar de versão da ISO, faça cópia dos arquivos e formate a partição de novo."
+"text": "- Testado só em máquina virtual, pelo caminho 2: num disco virtual de 129 GB sobraram 120 GB livres. Em pendrive real e com o Ventoy ainda não foi testado. - A persistência não é criptografada: quem pegar o pendrive lê os arquivos. - Ao trocar de versão da ISO, faça cópia dos arquivos e formate a partição de novo. Se o menu não encontrar a partição NIGHTMAREDATA, ele avisa e liga sem persistência (nada é salvo)."
 },
 {
 "source": "docs/PHASE1-AUDIT.md",

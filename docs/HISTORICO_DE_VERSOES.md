@@ -204,6 +204,11 @@ Manutenção: a cada versão nova este arquivo é atualizado (nova seção de ve
 - ISO `iso-dev-52950116320`: 4.380.919.808 bytes, em 3 partes. 76 itens de menu conferidos, 0 problemas.
 - Vídeo novo de 48 s com duas vozes em português (síntese local) e trilha própria.
 
+### v0.13 (2027-01-01): persistência não trava mais
+
+- Sem a partição `NIGHTMARE_DATA`, a opção de persistência avisa e liga sem salvar, no lugar de cair num console de emergência (menu UEFI; no menu BIOS continua como antes).
+- Conferido só por testes de arquivo. Boot ainda não testado.
+
 ## O que falta
 
 1. Testar em computador e pendrive reais (boot, Wi-Fi, vídeo, persistência).

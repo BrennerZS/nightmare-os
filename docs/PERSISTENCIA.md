@@ -30,3 +30,5 @@ Se a partição não existir, essa opção para num console de emergência; rein
   Em pendrive real e com o Ventoy ainda não foi testado.
 - A persistência não é criptografada: quem pegar o pendrive lê os arquivos.
 - Ao trocar de versão da ISO, faça cópia dos arquivos e formate a partição de novo.
+
+Se o menu não encontrar a partição `NIGHTMARE_DATA`, ele avisa e liga **sem** persistência (nada é salvo).
